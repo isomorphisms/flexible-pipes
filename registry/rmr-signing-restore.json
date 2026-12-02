@@ -15,9 +15,15 @@
     },
     "aici": {
       "repository": "isomorphisms/ai-ci",
-      "commit": "586c0c68be50b456e194dad8e386113c82846b68",
-      "zip_oracle": "reading-backup/verify.py",
-      "source_comparator": "reading-backup/compare_legacy.py"
+      "commit": "0bbaa05a783fc49d3e51f5ff275178063251be6a",
+      "zip_oracle": "reading-backup/verify.pi",
+      "source_comparator": "reading-backup/compare_legacy.pi",
+      "source_seed": "reading-backup/seed_legacy.pi",
+      "hostile_tests": "reading-backup/self-test.pi"
+    },
+    "ithon": {
+      "repository": "dilapidated-shed/ithon",
+      "commit": "d6e83969f82512e920fb17b44326cb54f31d015c"
     }
   },
   "required_stages": [

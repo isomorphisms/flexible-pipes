@@ -26,8 +26,8 @@
       "name": "source-preflight",
       "kind": "command",
       "argv": [
-        "python3",
-        "scripts/rmr-host-test.py",
+        "_reading/ithon/ithon",
+        "scripts/rmr-host-test.pi",
         "preflight"
       ],
       "cwd": "."
@@ -52,8 +52,8 @@
       "name": "producer-portable-artifact",
       "kind": "command",
       "argv": [
-        "python3",
-        "scripts/rmr-host-test.py",
+        "_reading/ithon/ithon",
+        "scripts/rmr-host-test.pi",
         "produce"
       ],
       "cwd": "."
@@ -62,8 +62,8 @@
       "name": "independent-zip-oracle",
       "kind": "command",
       "argv": [
-        "python3",
-        "_reading/aici/reading-backup/verify.py",
+        "_reading/ithon/ithon",
+        "_reading/aici/reading-backup/verify.pi",
         "_reading/evidence/portable.zip"
       ],
       "cwd": "."
@@ -72,8 +72,8 @@
       "name": "independent-legacy-comparator",
       "kind": "command",
       "argv": [
-        "python3",
-        "_reading/aici/reading-backup/compare_legacy.py",
+        "_reading/ithon/ithon",
+        "_reading/aici/reading-backup/compare_legacy.pi",
         "_reading/evidence/old.tar",
         "_reading/evidence/portable.zip"
       ],
@@ -83,15 +83,8 @@
       "name": "independent-hostile-tests",
       "kind": "command",
       "argv": [
-        "python3",
-        "-m",
-        "unittest",
-        "discover",
-        "-s",
-        "_reading/aici/reading-backup",
-        "-p",
-        "test_*.py",
-        "-v"
+        "_reading/ithon/ithon",
+        "_reading/aici/reading-backup/self-test.pi"
       ],
       "cwd": "."
     },
@@ -99,8 +92,8 @@
       "name": "seal",
       "kind": "command",
       "argv": [
-        "python3",
-        "scripts/rmr-host-test.py",
+        "_reading/ithon/ithon",
+        "scripts/rmr-host-test.pi",
         "seal"
       ],
       "cwd": "."
