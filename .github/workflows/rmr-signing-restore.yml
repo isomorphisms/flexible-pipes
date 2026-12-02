@@ -52,10 +52,10 @@ jobs:
           ref: d6e83969f82512e920fb17b44326cb54f31d015c
           path: _reading/ithon
           persist-credentials: false
-      - name: Execute registered Flexible Pipes producer and independent stages
+      - name: Execute host-only Flexible Pipes producer and independent stages
         env:
           ITHON_CHECK_RECEIPT: ${{ runner.temp }}/reading-backup-checked.jsonl
-        run: python3 scripts/run-pipeline rmr-signing-restore-host
+        run: python3 scripts/run-pipeline-legacy.py rmr-signing-restore-host
       - name: Retain real FP receipts and synthetic ZIP/TAR evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
