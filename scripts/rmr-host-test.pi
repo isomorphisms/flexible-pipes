@@ -1,0 +1,104 @@
+"""Run the pinned converter against the independent synthetic source fixture."""
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from builtins import SystemExit, dict, list
+
+SCRIPT ∈ object ← Path(__file__).resolve()
+PARENT ∈ list[object] ← list(SCRIPT.parents)
+ROOT ∈ object ← PARENT[1]
+REGISTRY ∈ object ← ROOT.joinpath("registry/rmr-signing-restore.json")
+CHECKOUTS ∈ dict[str, object] ← {
+    "producer": ROOT.joinpath("_reading/producer"),
+    "aici": ROOT.joinpath("_reading/aici"),
+    "ithon": ROOT.joinpath("_reading/ithon"),
+}
+
+
+def fail(message ∈ str) → None:
+    raise SystemExit(message)
+
+
+def pins() → dict[str, object]:
+    manifest ∈ dict[str, object] ← json.loads(REGISTRY.read_text())
+    sources ∈ dict[str, object] ← dict(manifest["sources"])
+    for key in ["producer", "aici", "ithon"]:
+        source ∈ dict[str, object] ← dict(sources[key])
+        checkout ∈ object ← CHECKOUTS[key]
+        if not checkout.is_dir():
+            fail("Missing " + key + " checked out source")
+        result ∈ object ← subprocess.run(["git", "-C", str(checkout), "rev-parse", "HEAD"],
+                                          capture_output=True, text=True, check=True)
+        actual ∈ str ← result.stdout.strip()
+        if actual != source["commit"]:
+            fail("Source pin mismatch: " + key + " observed " + actual + " expected " + str(source["commit"]))
+        print("source=" + key + " repository=" + str(source["repository"]) + " pinned_commit=" + actual)
+    if manifest["production_admission"] != "NOT_ACCEPTED" or manifest["physical_A1_C67"] != "NOT_RUN":
+        fail("Host-only pipeline may not claim product release or device acceptance")
+    return sources
+
+
+def produce() → None:
+    sources ∈ dict[str, object] ← pins()
+    producer ∈ dict[str, object] ← dict(sources["producer"])
+    oracle ∈ dict[str, object] ← dict(sources["aici"])
+    output ∈ object ← ROOT.joinpath("_reading/evidence")
+    output.mkdir(parents=True, exist_ok=True)
+    contents ∈ list[object] ← list(output.iterdir())
+    if contents:
+        fail("Evidence output must begin empty")
+    frontend ∈ object ← CHECKOUTS["ithon"]
+    observer ∈ object ← CHECKOUTS["aici"]
+    frontend_path ∈ str ← str(frontend.joinpath("ithon"))
+    seed ∈ str ← str(observer.joinpath(str(oracle["source_seed"])))
+    generated ∈ object ← subprocess.run([frontend_path, seed, str(output)],
+                                         capture_output=True, text=True, check=False)
+    source ∈ object ← output.joinpath("old.tar")
+    if int(generated.returncode) != 0 or not source.is_file():
+        fail("Checked fixture did not create the original TAR: " + str(generated.stderr))
+    candidate ∈ object ← output.joinpath("portable.zip")
+    producer_checkout ∈ object ← CHECKOUTS["producer"]
+    converter ∈ str ← str(producer_checkout.joinpath(str(producer["converter"])))
+    executable ∈ str ← sys.executable
+    result ∈ object ← subprocess.run([executable, converter, str(source), str(candidate)],
+                                      capture_output=True, text=True, check=False)
+    if int(result.returncode) != 0:
+        fail("Leaf converter failed: " + str(result.stderr))
+    if not candidate.is_file():
+        fail("Converter reported success without creating portable ZIP")
+    print(str(result.stdout).strip())
+    print("actual_producer=" + str(producer["converter"]))
+    print("origin=" + str(source.relative_to(ROOT)))
+    print("candidate=" + str(candidate.relative_to(ROOT)))
+
+
+def seal() → None:
+    pins()
+    output ∈ object ← ROOT.joinpath("_reading/evidence")
+    for name in ["old.tar", "portable.zip"]:
+        artifact ∈ object ← output.joinpath(name)
+        if not artifact.is_file():
+            fail("Host evidence missing")
+        digest ∈ str ← hashlib.sha256(artifact.read_bytes()).hexdigest()
+        print("artifact=" + str(artifact.relative_to(ROOT)) + " sha256=" + digest
+              + " bytes=" + str(artifact.stat().st_size))
+    print("status=HOST_ARCHIVE_ACCEPTED")
+    print("device_update_status=NOT_VERIFIED")
+    print("protected_signer_status=NOT_VERIFIED")
+    print("fp_platform_dispatch_status=NOT_VERIFIED")
+
+
+arguments ∈ list[str] ← sys.argv
+if len(arguments) != 2:
+    fail("Usage: rmr-host-test.pi preflight|produce|seal")
+command ∈ str ← arguments[1]
+if command == "preflight":
+    pins()
+elif command == "produce":
+    produce()
+elif command == "seal":
+    seal()
+else:
+    fail("Usage: rmr-host-test.pi preflight|produce|seal")
