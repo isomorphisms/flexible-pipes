@@ -22,7 +22,11 @@ stop before build. Previous output directories are refused rather than reused.
 The workflow builds the pinned native D Grease fixture runtime from source using
 ai-ci's shared action. The staged `_subpixel/grease` must match both the committed
 digest and the action's retained build receipt before any recipe runs. This is
-the disposable Linux x86_64 host fixture scope. The preexisting Python FP
+the disposable Linux x86_64 host fixture scope. The executable pin comes from
+repeated builds in the Flexible Pipes workspace. The same action built a
+different executable in the ai-ci workspace.
+
+The preexisting Python FP
 controller and the retained producer/ai-ci POSIX recipe interfaces remain
 explicit migration debt.
 Host GCC/Make build ICK itself; only ICK compiles Ike and consumer/oracle C.

@@ -35,7 +35,7 @@
     "action": "isomorphisms/ai-ci/grease-fixtures@626b63efbb4142024b845bbce9b888592c03387c",
     "scope": "host-fixtures-only",
     "entry": "_subpixel/grease",
-    "executable_sha256": "10d0d03154272e995323429ef2487a1c5176a002f2f77249247f89b71dc47fd0"
+    "executable_sha256": "3ae83b4c6b3f57c460e751b878e62890b41c3f7a3b9fcffce321f4ab332e156b"
   },
   "required_stages": [
     "job-envelope",
