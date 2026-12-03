@@ -13,7 +13,8 @@ def fixture(root ∈ object, name ∈ str, fps ∈ int, count ∈ int, width ∈
     write_rows(directory.joinpath('controls.tsv'),controls)
     write_rows(directory.joinpath('events.tsv'),events)
     # Plans are authored source, not inferred afterward from generated frames.
-    authored ∈ object ← Path(__file__).resolve().parents[3].joinpath('tasks/wiggle-video/examples',name,'motion-plan.tsv')
+    control ∈ object ← Path(__file__).resolve().parent.parent.parent.parent
+    authored ∈ object ← control.joinpath('tasks/wiggle-video/examples',name,'motion-plan.tsv')
     shutil.copyfile(authored,directory.joinpath('motion-plan.tsv'))
 
 def main() → None:

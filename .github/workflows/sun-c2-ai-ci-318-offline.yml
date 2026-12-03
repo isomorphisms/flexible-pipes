@@ -1,0 +1,48 @@
+name: SUN C2 AI-CI 318 offline movie replay
+
+on:
+  push:
+    branches: [qualification/sun-c2-ai-ci-318]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-movies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - name: Check out the exact qualification commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build the pinned Grease fixture runtime
+        id: grease
+        uses: isomorphisms/ai-ci/grease-fixtures@9b608a1c6b6db5e9f293dbb562dd261f4bd6cd64
+      - name: Select the qualified native ICK compiler
+        id: ick
+        uses: isomorphisms/ai-ci/ick-host@903b2cb27ea572c9c6cb2ffa9f39e0fbf06ec9f8
+      - name: Install host media and offscreen GLES dependencies
+        run: sudo apt-get install -y ffmpeg libegl-dev libgles-dev libegl-mesa0 libgl1-mesa-dri
+      - name: Prepare the archival inputs and replay all five offline stages
+        env:
+          GREASE_BINARY: ${{ steps.grease.outputs.executable }}
+          ICK_COMPILER: ${{ steps.ick.outputs.compiler }}
+        run: >-
+          "$GREASE_BINARY" "$GITHUB_WORKSPACE/tasks/wiggle-video/qualify-offline.grease"
+          "$GITHUB_WORKSPACE" "$RUNNER_TEMP/wiggle-offline" "$JAVA_HOME_21_X64"
+          /usr/include /usr/lib/x86_64-linux-gnu
+      - name: Retain receipts and sealed offline films
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sun-c2-ai-ci-318-offline-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ steps.grease.outputs.receipt }}
+            ${{ runner.temp }}/wiggle-offline/evidence/*.*
+            ${{ runner.temp }}/wiggle-offline/evidence/runs/
+            ${{ runner.temp }}/wiggle-offline/evidence/output/completion.tsv
+            ${{ runner.temp }}/wiggle-offline/evidence/output/*/movie.mp4
+            ${{ runner.temp }}/wiggle-offline/evidence/output/*/*.tsv
+          if-no-files-found: error
