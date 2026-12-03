@@ -19,10 +19,12 @@ absolute parameter is checked by the pinned Kitchen recipe. Missing parameters,
 changed runtime/recipe digests and mismatched producer revisions are tested to
 stop before build. Previous output directories are refused rather than reused.
 
-Grease's compiled implementation in the published artifact uses the multicall
-basename `ysh`. Keep that verified basename; calling the copied binary `grease`
-fails. New orchestration is Grease; the preexisting Python FP controller and the
-retained producer/ai-ci POSIX recipe interfaces remain explicit migration debt.
+The workflow builds the pinned native D Grease fixture runtime from source using
+ai-ci's shared action. The staged `_subpixel/grease` must match both the committed
+digest and the action's retained build receipt before any recipe runs. This is
+the disposable Linux x86_64 host fixture scope. The preexisting Python FP
+controller and the retained producer/ai-ci POSIX recipe interfaces remain
+explicit migration debt.
 Host GCC/Make build ICK itself; only ICK compiles Ike and consumer/oracle C.
 The host driver then links those objects with the declared Linux runtime.
 
