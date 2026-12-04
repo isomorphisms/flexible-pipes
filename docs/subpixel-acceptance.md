@@ -2,7 +2,7 @@
 
 `subpixel-acceptance` is a concrete named pipeline, not another planning issue.
 Its immutable inputs are recorded in `registry/subpixel-acceptance.json` and
-materialized by `.github/workflows/subpixel-acceptance.yml`. Kitchen version 4
+materialized by `.github/workflows/subpixel-acceptance.yml`. Kitchen version 5
 performs source preflight, builds the pinned ICK compiler and Ike, runs the actual
 producer preview, then runs the independently pinned ai-ci oracle, four compiled
 source mutants and two forged-receipt negatives. FP captures each stage's real
@@ -19,10 +19,16 @@ absolute parameter is checked by the pinned Kitchen recipe. Missing parameters,
 changed runtime/recipe digests and mismatched producer revisions are tested to
 stop before build. Previous output directories are refused rather than reused.
 
-Grease's compiled implementation in the published artifact uses the multicall
-basename `ysh`. Keep that verified basename; calling the copied binary `grease`
-fails. New orchestration is Grease; the preexisting Python FP controller and the
-retained producer/ai-ci POSIX recipe interfaces remain explicit migration debt.
+The workflow builds the pinned native D Grease fixture runtime from source using
+ai-ci's shared action. The staged `_subpixel/grease` must match both the committed
+digest and the action's retained build receipt before any recipe runs. This is
+the disposable Linux x86_64 host fixture scope. The executable pin comes from
+repeated builds in the Flexible Pipes workspace. The same action built a
+different executable in the ai-ci workspace.
+
+The preexisting Python FP
+controller and the retained producer/ai-ci POSIX recipe interfaces remain
+explicit migration debt.
 Host GCC/Make build ICK itself; only ICK compiles Ike and consumer/oracle C.
 The host driver then links those objects with the declared Linux runtime.
 

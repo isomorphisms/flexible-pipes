@@ -1,18 +1,26 @@
 name: Subpixel registered host qualification
 on:
   push:
-    branches: ['work/subpixel-registration']
+    branches: ['main', 'work/subpixel-registration']
     paths:
       - 'pipelines/subpixel-acceptance.json'
       - 'registry/subpixel-acceptance.json'
       - 'tasks/subpixel/**'
       - 'tests/subpixel-registration.grease'
       - '.github/workflows/subpixel-acceptance.yml'
+      - 'scripts/run-pipeline-legacy.py'
+  pull_request:
+    paths:
+      - 'pipelines/subpixel-acceptance.json'
+      - 'registry/subpixel-acceptance.json'
+      - 'tasks/subpixel/**'
+      - 'tests/subpixel-registration.grease'
+      - '.github/workflows/subpixel-acceptance.yml'
+      - 'scripts/run-pipeline-legacy.py'
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   subpixel-host:
@@ -30,7 +38,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/kitchen
-          ref: f57ad8ce9ddbecde12c0d57e3d66939bd2b2e139
+          ref: 3469b4d760b76a8921da5f3fbb2cddb886081933
           path: _subpixel/kitchen
           persist-credentials: false
       - name: Materialize exact producer
@@ -63,32 +71,39 @@ jobs:
           ref: a92fe68bf8aad8dfcfe9f7a7abd84e07290f7fe0
           path: _subpixel/ike
           persist-credentials: false
-      # Narrow stage-zero shell boundary: acquire the real native Grease binary
-      # before Grease can execute. This does not implement product/build policy.
-      - name: Acquire and verify published native Grease runtime
+      - name: Build the pinned native Grease fixture runtime
+        id: grease
+        uses: isomorphisms/ai-ci/grease-fixtures@626b63efbb4142024b845bbce9b888592c03387c
+      # Stage-zero shell checks identity before the staged executable runs.
+      - name: Stage and verify the native Grease fixture runtime
         shell: sh
         env:
-          GH_TOKEN: ${{ github.token }}
+          GREASE_BINARY: ${{ steps.grease.outputs.executable }}
+          GREASE_RECEIPT: ${{ steps.grease.outputs.receipt }}
         run: |
           set -eu
-          gh api repos/dilapidated-shed/grease/actions/artifacts/11727693085/zip > "$RUNNER_TEMP/subpixel-grease.zip"
-          printf '%s  %s\n' 20c526c8bae5dc32a7b3d01a39eca5bdb7ee4c63fe540f34a07af7ba8b0d0039 "$RUNNER_TEMP/subpixel-grease.zip" | sha256sum -c -
-          unzip -p "$RUNNER_TEMP/subpixel-grease.zip" _bin/cxx-asan/ysh > _subpixel/ysh
+          test -x "$GREASE_BINARY"
+          test ! -e _subpixel/grease
+          test ! -L _subpixel/grease
+          install -m 0755 "$GREASE_BINARY" _subpixel/grease
           sha256sum -c tasks/subpixel/materials.sha256
-          chmod 755 _subpixel/ysh
+          actual=$(sha256sum _subpixel/grease)
+          recorded=$(awk -F '\t' '$1 == "executable_sha256" { print $2; rows++ } END { if (rows != 1) exit 1 }' "$GREASE_RECEIPT/build.tsv")
+          test "${actual%% *}" = "$recorded"
+          grep -Fx "$(printf 'scope\thost-fixtures-only')" "$GREASE_RECEIPT/build.tsv"
       - name: Install explicitly declared ICK stage-zero dependencies
         shell: sh
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential flex texinfo libgmp-dev libmpfr-dev libmpc-dev libisl-dev libzstd-dev binutils
       - name: Verify refusals before any compiler build
-        shell: '/usr/bin/env _subpixel/ysh {0}'
+        shell: '/usr/bin/env _subpixel/grease {0}'
         run: |
           var python = "$(command -v python3)"
           var workspace = ENV.GITHUB_WORKSPACE
-          _subpixel/ysh tests/subpixel-registration.grease "$workspace" "$workspace/_subpixel/ysh" "$python"
+          _subpixel/grease tests/subpixel-registration.grease "$workspace" "$workspace/_subpixel/grease" "$python"
       - name: Execute the named FP pipeline
-        shell: '/usr/bin/env _subpixel/ysh {0}'
+        shell: '/usr/bin/env _subpixel/grease {0}'
         run: |
           var python = "$(command -v python3)"
           var workspace = ENV.GITHUB_WORKSPACE
@@ -99,6 +114,7 @@ jobs:
         with:
           name: subpixel-host-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
+            ${{ steps.grease.outputs.receipt }}
             .flexible-pipes/runs/subpixel-acceptance-*/
             _subpixel/evidence/
           if-no-files-found: warn
