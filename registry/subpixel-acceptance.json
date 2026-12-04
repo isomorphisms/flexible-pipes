@@ -13,9 +13,9 @@
     },
     "kitchen": {
       "repository": "isomorphisms/kitchen",
-      "commit": "f57ad8ce9ddbecde12c0d57e3d66939bd2b2e139",
-      "recipe": "tasks/subpixel/4.grease",
-      "sha256": "efe3c372574381befaeef17321703e44b56452b8f78526eec31319c59bf8752c"
+      "commit": "3469b4d760b76a8921da5f3fbb2cddb886081933",
+      "recipe": "tasks/subpixel/5.grease",
+      "sha256": "d2ca08b27d50f7fc88cba053721e8a7e7ec2c2bd047fb46f6db94e547c7cc47e"
     },
     "aici": {
       "repository": "isomorphisms/ai-ci",

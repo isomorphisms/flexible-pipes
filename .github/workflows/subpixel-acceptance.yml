@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/kitchen
-          ref: f57ad8ce9ddbecde12c0d57e3d66939bd2b2e139
+          ref: 3469b4d760b76a8921da5f3fbb2cddb886081933
           path: _subpixel/kitchen
           persist-credentials: false
       - name: Materialize exact producer
