@@ -1,0 +1,106 @@
+#!/usr/bin/env grease
+set -o errexit -o nounset -o pipefail
+
+if (int($#) !== 1) { echo 'requires ABSOLUTE_FP_ROOT' >&2; exit 2 }
+var root = $1
+printf '%s\n' "$root" | grep -Eq '^/[A-Za-z0-9._/-]+$'
+test "$root" = "$(realpath -- "$root")"
+cd -- "$root"
+var expected_head = ENV.FP_SUBPIXEL_HEAD
+test "$(git rev-parse HEAD)" = "$expected_head"
+git diff HEAD --quiet
+var attempt = "$[ENV.GITHUB_RUN_ID]:$[ENV.GITHUB_RUN_ATTEMPT]:$[ENV.GITHUB_JOB]:$[ENV.GITHUB_EVENT_NAME]"
+printf '%s\n' "$attempt" | grep -Eq '^[0-9]+:[0-9]+:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+$'
+
+var inputs = "$root/_subpixel"
+var evidence = "$inputs/evidence"
+var observation = "$evidence/ike-caller"
+var ike = "$inputs/bin/ike"
+var compiler = "$inputs/ick/stage/bin/x86_64-linux-gnu-gcc"
+var verifier_source = "$inputs/receipt-verifier"
+var verifier_head = '830136013270d136f2c01a91f15e1add30a7df1b'
+var verifier = "$observation/verify-receipt"
+var guard = "$verifier_source/source-integrity/run.sh"
+var oracle = "$inputs/aici"
+var oracle_head = 'abcd1a657845badf539b9699da98d1e124ea2c6b'
+var ike_head = 'a92fe68bf8aad8dfcfe9f7a7abd84e07290f7fe0'
+var graph = "$oracle/subpixel/Ikefile"
+var receipt = "$evidence/independent.tsv"
+var caller = "$root/tasks/subpixel"
+
+test "$(git -C "$verifier_source" rev-parse HEAD)" = "$verifier_head"
+git -C "$verifier_source" diff HEAD --quiet
+sha256sum -c "$caller/caller-materials.sha256"
+sha256sum -c "$evidence/toolchain.sha256"
+test "$ike" = "$(realpath -- "$ike")"
+test ! -e "$receipt"
+test ! -L "$receipt"
+test -x /usr/bin/strace
+mkdir -m 700 "$observation"
+cp "$caller/caller-plan.tsv" "$observation/plan.tsv"
+install -m 500 "$ike" "$observation/ike.bin"
+cmp "$ike" "$observation/ike.bin"
+
+# Compile the separately pinned verifier with the exact driver the Kitchen
+# bootstrap supplied, then link the object using the existing host boundary.
+"$compiler" -std=c17 -Wall -Wextra -Werror -pedantic -O2 -fPIC \
+    -c "$verifier_source/ike/verify_receipt.c" -o "$observation/verifier.o"
+/usr/bin/x86_64-linux-gnu-gcc "$observation/verifier.o" -o "$verifier"
+
+var graph_digest = "$(sha256sum "$graph" | cut -d ' ' -f1)"
+var identity = "sha256:$graph_digest"
+var frontend = "$(realpath -- "$("$compiler" -print-prog-name=cc1)")"
+case "$frontend" in "$inputs"/ick/stage/libexec/gcc/x86_64-linux-gnu/*/cc1) ;; *) echo 'unowned ICK frontend' >&2; exit 2 ;; esac
+test -x "$frontend"
+sha256sum "$graph" "$observation/plan.tsv" "$caller/caller-plan.tsv" "$caller/caller-materials.sha256" \
+    "$caller/independent-acceptance.grease" "$caller/observe-ike-exec.awk" "$guard" \
+    "$inputs/grease" "$inputs/kitchen/tasks/subpixel/5.grease" /usr/bin/strace "$verifier" "$ike" "$observation/ike.bin" "$compiler" "$frontend" \
+    "$evidence/toolchain.sha256" "$evidence/producer.tsv" "$evidence/curve-3x3-vs-5x5.ppm" > "$observation/inputs.sha256"
+var admitted = "$(sha256sum "$observation/inputs.sha256" | cut -d ' ' -f1)"
+printf '%s\t%s\n' schema fp-subpixel-ike-host-attempt-v1 scope host-fixture attempt "$attempt" \
+    fp_commit "$expected_head" oracle_commit "$oracle_head" verifier_commit "$verifier_head" \
+    ike_commit "$ike_head" input_manifest_sha256 "$admitted" > "$observation/attempt.tsv"
+var attempt_digest = "$(sha256sum "$observation/attempt.tsv" | cut -d ' ' -f1)"
+
+# Trace from outside Kitchen and keep each process in a separate trace file.
+# Keep this observation separate from the raw receipt Ike writes.
+sh "$guard" "$inputs/ike" dilapidated-shed/ike "$ike_head" "$observation/ike-source" -- \
+    sh "$guard" "$oracle" isomorphisms/ai-ci "$oracle_head" "$observation/oracle-source" -- \
+    /usr/bin/strace -ff -s 4096 -e trace=execve,execveat -o "$observation/nested.exec" -- \
+    "$inputs/grease" "$inputs/kitchen/tasks/subpixel/5.grease" independent "$root"
+
+test "$(sha256sum "$observation/attempt.tsv" | cut -d ' ' -f1)" = "$attempt_digest"
+test "$(sha256sum "$observation/inputs.sha256" | cut -d ' ' -f1)" = "$admitted"
+sha256sum -c "$observation/inputs.sha256"
+find "$observation" -maxdepth 1 -type f -name 'nested.exec.*' | LC_ALL=C sort > "$observation/trace-files.txt"
+awk -v ike="$ike" -f "$caller/observe-ike-exec.awk" "$observation/trace-files.txt" > "$observation/launch.tsv"
+test -f "$receipt"
+test ! -L "$receipt"
+var accepted_receipt = "$(sha256sum "$receipt" | cut -d ' ' -f1)"
+"$verifier" verify-plan "$receipt" "$identity" "$observation/plan.tsv"
+test "$(sha256sum "$receipt" | cut -d ' ' -f1)" = "$accepted_receipt"
+
+# A real successful Ike invocation can omit all recipes on a future-dated
+# target. Exercise it separately and require the fresh verifier to reject it.
+var noop = "$observation/zero-recipe"
+mkdir -m 700 "$noop"
+cp "$graph" "$oracle/subpixel/accept.sh" "$oracle/subpixel/verify.c" "$oracle/subpixel/receipt_check.c" "$noop/"
+cd -- "$noop"
+touch -t 203801010000 accept
+env -u IKE_RECIPE_RUNNER IKE_IKEFILE_IDENTITY="$identity" IKE_RECEIPT="$noop/receipt.tsv" "$ike" accept
+try { "$verifier" verify-plan "$noop/receipt.tsv" "$identity" "$observation/plan.tsv" } > "$noop/reject.log" 2>&1
+if (_error.code !== 1) { echo 'fresh caller verifier accepted a zero-recipe build' >&2; exit 1 }
+grep -Fx 'aici-ike-receipt: missing required recipe in fresh build' "$noop/reject.log"
+test ! -e "$noop/build"
+test "$(sha256sum "$receipt" | cut -d ' ' -f1)" = "$accepted_receipt"
+
+sha256sum "$observation/attempt.tsv" "$observation/inputs.sha256" "$observation/launch.tsv" \
+    "$observation/trace-files.txt" \
+    "$observation/ike-source/before.tsv" "$observation/ike-source/command.tsv" "$observation/ike-source/after.tsv" \
+    "$observation/oracle-source/before.tsv" "$observation/oracle-source/command.tsv" "$observation/oracle-source/after.tsv" \
+    "$receipt" "$evidence/independent.log" "$evidence/receipt-negatives.tsv" \
+    "$evidence/mutant-3.log" "$evidence/mutant-5.log" "$evidence/mutant-plane.log" "$evidence/mutant-framebuffer.log" \
+    "$noop/receipt.tsv" "$noop/reject.log" > "$observation/result.sha256"
+xargs -r -d '\n' sha256sum < "$observation/trace-files.txt" >> "$observation/result.sha256"
+git -C "$root" diff HEAD --quiet
+printf 'accepted_receipt_sha256\t%s\ncaller_plan_verdict\tPASS\n' "$accepted_receipt" > "$observation/result.tsv"

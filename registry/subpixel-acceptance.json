@@ -13,13 +13,19 @@
     },
     "kitchen": {
       "repository": "isomorphisms/kitchen",
-      "commit": "f57ad8ce9ddbecde12c0d57e3d66939bd2b2e139",
-      "recipe": "tasks/subpixel/4.grease",
-      "sha256": "efe3c372574381befaeef17321703e44b56452b8f78526eec31319c59bf8752c"
+      "commit": "3469b4d760b76a8921da5f3fbb2cddb886081933",
+      "recipe": "tasks/subpixel/5.grease",
+      "sha256": "d2ca08b27d50f7fc88cba053721e8a7e7ec2c2bd047fb46f6db94e547c7cc47e"
     },
     "aici": {
       "repository": "isomorphisms/ai-ci",
       "commit": "abcd1a657845badf539b9699da98d1e124ea2c6b"
+    },
+    "receipt_verifier": {
+      "repository": "isomorphisms/ai-ci",
+      "commit": "830136013270d136f2c01a91f15e1add30a7df1b",
+      "source": "ike/verify_receipt.c",
+      "plan": "tasks/subpixel/caller-plan.tsv"
     },
     "ick": {
       "repository": "dilapidated-shed/ick",
@@ -32,11 +38,10 @@
     }
   },
   "runtime": {
-    "repository": "dilapidated-shed/grease",
-    "artifact_id": 11727693085,
-    "archive_sha256": "20c526c8bae5dc32a7b3d01a39eca5bdb7ee4c63fe540f34a07af7ba8b0d0039",
-    "entry": "_bin/cxx-asan/ysh",
-    "executable_sha256": "7e31cd05b7a9d8fb2a4a9e003a7f3fcb0159138506d17f0fb28da8cbe22aa85c"
+    "action": "isomorphisms/ai-ci/grease-fixtures@626b63efbb4142024b845bbce9b888592c03387c",
+    "scope": "host-fixtures-only",
+    "entry": "_subpixel/grease",
+    "executable_sha256": "3ae83b4c6b3f57c460e751b878e62890b41c3f7a3b9fcffce321f4ab332e156b"
   },
   "required_stages": [
     "job-envelope",
@@ -55,6 +60,10 @@
   "outputs": [
     "producer.tsv",
     "independent.tsv",
+    "ike-caller/attempt.tsv",
+    "ike-caller/launch.tsv",
+    "ike-caller/result.tsv",
+    "ike-caller/result.sha256",
     "curve-3x3-vs-5x5.ppm",
     "result.tsv",
     "result.sha256"
