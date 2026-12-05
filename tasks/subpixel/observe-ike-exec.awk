@@ -4,6 +4,9 @@ BEGIN {
     alternate = ", \"" ike "\", "
 }
 function observe(line, trace) {
+    if (trace == actual && line ~ /^(execve(at)?\(|<\.\.\. execve(at)? resumed>).* = 0$/) {
+        replaced = 1
+    }
     if (index(line, executable) == 1 || (index(line, "execveat(") == 1 && index(line, alternate))) {
         launches++
         if (index(line, expected) == 1 && line ~ / = 0$/) {
@@ -25,7 +28,7 @@ function observe(line, trace) {
     close($0)
 }
 END {
-    if (invalid_trace || launches != 1 || !completed) {
+    if (invalid_trace || launches != 1 || replaced || !completed) {
         print "expected one successful pinned Ike accept launch and its zero exit" > "/dev/stderr"
         exit 1
     }

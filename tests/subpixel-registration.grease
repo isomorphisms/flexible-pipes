@@ -61,3 +61,24 @@ find "$work" -maxdepth 1 -type f -name 'duplicate.exec.*' > "$work/duplicate-tra
 try { awk -v ike="$fixture_ike" -f "$observer" "$work/duplicate-trace-files.txt" } > "$work/duplicate.log" 2>&1
 if (_error.code !== 1) { echo 'FAIL duplicate execution accepted' >&2; exit 1 }
 grep -Fx 'expected one successful pinned Ike accept launch and its zero exit' "$work/duplicate.log"
+
+# A trace's exit belongs to the last successful executable in that process.
+var replaced_trace = "$work/replaced.exec.1"
+printf '%s\n' \
+    "execve(\"$fixture_ike\", [\"$fixture_ike\", \"accept\"], []) = 0" \
+    'execve("/usr/bin/true", ["/usr/bin/true"], []) = 0' \
+    '+++ exited with 0 +++' > "$replaced_trace"
+printf '%s\n' "$replaced_trace" > "$work/replaced-trace-files.txt"
+try { awk -v ike="$fixture_ike" -f "$observer" "$work/replaced-trace-files.txt" } > "$work/replaced.log" 2>&1
+if (_error.code !== 1) { echo 'FAIL replacement process exit attributed to Ike' >&2; exit 1 }
+grep -Fx 'expected one successful pinned Ike accept launch and its zero exit' "$work/replaced.log"
+
+# An unsuccessful replacement attempt leaves the original executable running.
+var failed_replace_trace = "$work/failed-replace.exec.1"
+printf '%s\n' \
+    "execve(\"$fixture_ike\", [\"$fixture_ike\", \"accept\"], []) = 0" \
+    'execve("/missing", ["/missing"], []) = -1 ENOENT (No such file or directory)' \
+    '+++ exited with 0 +++' > "$failed_replace_trace"
+printf '%s\n' "$failed_replace_trace" > "$work/failed-replace-trace-files.txt"
+awk -v ike="$fixture_ike" -f "$observer" "$work/failed-replace-trace-files.txt" > "$work/failed-replace.out"
+grep -Fx "$(printf 'ike_exec_target\taccept')" "$work/failed-replace.out"
