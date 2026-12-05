@@ -21,6 +21,12 @@
       "repository": "isomorphisms/ai-ci",
       "commit": "abcd1a657845badf539b9699da98d1e124ea2c6b"
     },
+    "receipt_verifier": {
+      "repository": "isomorphisms/ai-ci",
+      "commit": "830136013270d136f2c01a91f15e1add30a7df1b",
+      "source": "ike/verify_receipt.c",
+      "plan": "tasks/subpixel/caller-plan.tsv"
+    },
     "ick": {
       "repository": "dilapidated-shed/ick",
       "commit": "c61e448251744a2f40ad743ebef1a027bdcd2f9d",
@@ -54,6 +60,10 @@
   "outputs": [
     "producer.tsv",
     "independent.tsv",
+    "ike-caller/attempt.tsv",
+    "ike-caller/launch.tsv",
+    "ike-caller/result.tsv",
+    "ike-caller/result.sha256",
     "curve-3x3-vs-5x5.ppm",
     "result.tsv",
     "result.sha256"

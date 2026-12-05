@@ -9,7 +9,8 @@ source mutants and two forged-receipt negatives. FP captures each stage's real
 exit status, output hashes and the executing control commit. Child timeouts bound
 the compiler build and subsequent executions.
 
-On a fresh host prepared by that workflow, invoke the existing maintained runner:
+The disposable workflow invokes the existing maintained runner with the selected
+FP head and GitHub run attempt in its environment:
 
 `python3 /absolute/fp/scripts/run-pipeline-legacy.py subpixel-acceptance --param workspace=/absolute/fp`
 
@@ -18,6 +19,21 @@ its own source, so the caller's launch directory does not select inputs. The one
 absolute parameter is checked by the pinned Kitchen recipe. Missing parameters,
 changed runtime/recipe digests and mismatched producer revisions are tested to
 stop before build. Previous output directories are refused rather than reused.
+
+In the independent phase, Flexible Pipes supplies `tasks/subpixel/caller-plan.tsv`
+for the committed `accept` rule and its one `sh accept.sh` recipe, using the
+literal `POSIX-system()` runner. It compiles the independently pinned ai-ci
+verifier with ICK, checks the committed Ikefile and previously observed Ike
+digests, and freezes the attempt inputs before invoking Kitchen. The Ike digest
+comes from two independent runs of the same pinned FP bootstrap. An external
+process trace requires exactly one successful launch of the pinned Ike
+executable with target `accept` and records its process exit. The caller checks
+the fresh receipt against its plan and separately rejects an actual successful
+Ike run with no recipe events. The numerical oracle and existing receipt
+negatives still run inside Kitchen. The retained `ike-caller/` observations
+bind the attempt, plan, source guards, launch, accepted receipt and oracle
+outputs. The trace observes a source-pinned disposable host fixture running
+under one runner account.
 
 The workflow builds the pinned native D Grease fixture runtime from source using
 ai-ci's shared action. The staged `_subpixel/grease` must match both the committed

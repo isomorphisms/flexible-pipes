@@ -87,8 +87,7 @@
         "--kill-after=10s",
         "5m",
         "_subpixel/grease",
-        "_subpixel/kitchen/tasks/subpixel/5.grease",
-        "independent",
+        "tasks/subpixel/independent-acceptance.grease",
         "{{workspace}}"
       ],
       "cwd": "."

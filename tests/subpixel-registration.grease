@@ -18,7 +18,9 @@ mkdir -p "$work/fp/pipelines" "$work/fp/tasks/subpixel" "$work/fp/scripts" "$wor
 cp "$root/pipelines/subpixel-acceptance.json" "$work/fp/pipelines/"
 cp "$root/tasks/subpixel/assignment.txt" "$work/fp/tasks/subpixel/"
 cp "$root/scripts/run-pipeline-legacy.py" "$work/fp/scripts/"
-cp "$root/tasks/subpixel/materials.sha256" "$work/fp/tasks/subpixel/"
+cp "$root/tasks/subpixel/materials.sha256" "$root/tasks/subpixel/caller-materials.sha256" \
+    "$root/tasks/subpixel/caller-plan.tsv" "$root/tasks/subpixel/observe-ike-exec.awk" \
+    "$root/tasks/subpixel/independent-acceptance.grease" "$work/fp/tasks/subpixel/"
 cp "$root/_subpixel/kitchen/tasks/subpixel/5.grease" "$work/fp/_subpixel/kitchen/tasks/subpixel/"
 printf '#!%s\ntouch "%s"\n' "$grease" "$work/EXECUTED" > "$work/fp/_subpixel/grease"
 chmod 755 "$work/fp/_subpixel/grease"
@@ -38,3 +40,24 @@ grep -F 'producer revision mismatch' "$work/wrong.err"
 test ! -e "$work/wrong/_subpixel/evidence"
 
 printf '\033[32mPASS\033[0m missing parameters, corrupt runtime and wrong source stop before build\n'
+
+# Exercise the matching rule against actual trace files before ICK bootstrap.
+# This fixture checks the observer only. The pipeline traces the actual Ike.
+var fixture_ike = "$work/ike"
+var observer = "$root/tasks/subpixel/observe-ike-exec.awk"
+cp /usr/bin/true "$fixture_ike"
+/usr/bin/strace -ff -e trace=execve,execveat -o "$work/positive.exec" -- "$fixture_ike" accept
+find "$work" -maxdepth 1 -type f -name 'positive.exec.*' > "$work/positive-trace-files.txt"
+awk -v ike="$fixture_ike" -f "$observer" "$work/positive-trace-files.txt" > "$work/observe.out"
+grep -Fx "$(printf 'ike_exec_target\taccept')" "$work/observe.out"
+/usr/bin/strace -ff -e trace=execve,execveat -o "$work/absent.exec" -- /usr/bin/true
+find "$work" -maxdepth 1 -type f -name 'absent.exec.*' > "$work/absent-trace-files.txt"
+try { awk -v ike="$fixture_ike" -f "$observer" "$work/absent-trace-files.txt" } > "$work/absent.log" 2>&1
+if (_error.code !== 1) { echo 'FAIL missing execution accepted' >&2; exit 1 }
+grep -Fx 'expected one successful pinned Ike accept launch and its zero exit' "$work/absent.log"
+printf '%s\n' '"$1" accept' '"$1" accept' > "$work/duplicate.grease"
+/usr/bin/strace -ff -e trace=execve,execveat -o "$work/duplicate.exec" -- "$grease" "$work/duplicate.grease" "$fixture_ike"
+find "$work" -maxdepth 1 -type f -name 'duplicate.exec.*' > "$work/duplicate-trace-files.txt"
+try { awk -v ike="$fixture_ike" -f "$observer" "$work/duplicate-trace-files.txt" } > "$work/duplicate.log" 2>&1
+if (_error.code !== 1) { echo 'FAIL duplicate execution accepted' >&2; exit 1 }
+grep -Fx 'expected one successful pinned Ike accept launch and its zero exit' "$work/duplicate.log"

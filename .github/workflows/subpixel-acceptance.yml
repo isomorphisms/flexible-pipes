@@ -56,6 +56,13 @@ jobs:
           ref: abcd1a657845badf539b9699da98d1e124ea2c6b
           path: _subpixel/aici
           persist-credentials: false
+      - name: Materialize the caller-plan receipt verifier
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: 830136013270d136f2c01a91f15e1add30a7df1b
+          path: _subpixel/receipt-verifier
+          persist-credentials: false
       - name: Materialize owned ICK and retained GCC reference
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -91,11 +98,11 @@ jobs:
           recorded=$(awk -F '\t' '$1 == "executable_sha256" { print $2; rows++ } END { if (rows != 1) exit 1 }' "$GREASE_RECEIPT/build.tsv")
           test "${actual%% *}" = "$recorded"
           grep -Fx "$(printf 'scope\thost-fixtures-only')" "$GREASE_RECEIPT/build.tsv"
-      - name: Install explicitly declared ICK stage-zero dependencies
+      - name: Install declared ICK stage-zero dependencies and nested exec observer
         shell: sh
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential flex texinfo libgmp-dev libmpfr-dev libmpc-dev libisl-dev libzstd-dev binutils
+          sudo apt-get install -y build-essential flex texinfo libgmp-dev libmpfr-dev libmpc-dev libisl-dev libzstd-dev binutils strace
       - name: Verify refusals before any compiler build
         shell: '/usr/bin/env _subpixel/grease {0}'
         run: |
@@ -103,6 +110,8 @@ jobs:
           var workspace = ENV.GITHUB_WORKSPACE
           _subpixel/grease tests/subpixel-registration.grease "$workspace" "$workspace/_subpixel/grease" "$python"
       - name: Execute the named FP pipeline
+        env:
+          FP_SUBPIXEL_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         shell: '/usr/bin/env _subpixel/grease {0}'
         run: |
           var python = "$(command -v python3)"
