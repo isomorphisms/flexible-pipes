@@ -142,19 +142,36 @@ record("revoked-release", "UNQUALIFIED_ADAPTER", lambda: engine.verify_deploymen
 qualification["status"] ← "REVOKED"
 engine.atomic(qualification_path, qualification)
 record("revoked-qualification", "STALE_QUALIFICATION", lambda: engine.verify_materials(config, True))
-for state in ["inactive", "active"]:
-    client_config ∈ str ← output + "/client-" + state + ".json"
-    engine.atomic(client_config, {"state": state})
-    readiness ∈ object ← subprocess.run([sys.executable, runtime, root + "/scripts/github-event.pi", "readiness", client_config, output + "/readiness-" + state], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=15)
-    Path(output + "/readiness-" + state + ".stdout.bin").write_bytes(readiness.stdout)
-    Path(output + "/readiness-" + state + ".stderr.bin").write_bytes(readiness.stderr)
+readiness_cases ∈ list[tuple[str, bytes, str]] ← [
+    ("inactive", b'{"state":"inactive"}', "DEPLOYMENT_INACTIVE"),
+    ("active", b'{"state":"active"}', "CLIENT_RUNTIME_NOT_ADMITTED"),
+    ("missing", b"", "CLIENT_CONFIG_UNAVAILABLE"),
+    ("malformed", b'{"state":', "CLIENT_CONFIG_INVALID"),
+    ("invalid-encoding", b"\xff", "CLIENT_CONFIG_INVALID"),
+    ("non-object", b"[]", "CLIENT_CONFIG_INVALID"),
+    ("missing-state", b"{}", "CLIENT_CONFIG_INVALID"),
+    ("non-string-state", b'{"state":true}', "CLIENT_CONFIG_INVALID"),
+    ("unknown-state", b'{"state":"unknown"}', "CLIENT_CONFIG_INVALID"),
+]
+for readiness_case in readiness_cases:
+    case_name ∈ str ← readiness_case[0]
+    config_bytes ∈ bytes ← readiness_case[1]
+    expected_blocker ∈ str ← readiness_case[2]
+    client_config ∈ str ← output + "/client-" + case_name + ".json"
+    case_output ∈ str ← output + "/readiness-" + case_name
+    if case_name != "missing":
+        Path(client_config).write_bytes(config_bytes)
+    readiness ∈ object ← subprocess.run([sys.executable, runtime, root + "/scripts/github-event.pi", "readiness", client_config, case_output], env={"PATH": "/usr/bin:/bin"}, capture_output=True, timeout=15)
+    Path(case_output + ".stdout.bin").write_bytes(readiness.stdout)
+    Path(case_output + ".stderr.bin").write_bytes(readiness.stderr)
     if int(readiness.returncode) != 2:
-        raise ValueError("READINESS_DID_NOT_BLOCK: " + state + ":" + str(readiness.stderr.decode()))
-    blocked ∈ dict[str, object] ← json.loads(Path(output + "/readiness-" + state + "/result.json").read_bytes())
-    blocked_artifacts ∈ list[dict[str, object]] ← list(blocked["artifacts"])
-    if blocked["status"] != "BLOCKED" or len(blocked_artifacts) != 0:
-        raise ValueError("READINESS_CREATED_ACCEPTANCE")
-    rows.append("readiness-" + state + "\tPASS\t" + str(blocked["blocker"]))
+        raise ValueError("READINESS_DID_NOT_BLOCK: " + case_name + ":" + str(readiness.stderr.decode()))
+    expected_receipt ∈ dict[str, object] ← {"status": "BLOCKED", "blocker": expected_blocker, "artifacts": [], "acceptance_scope": "client-readiness", "excluded_claims": ["trusted-execution", "deployment"]}
+    blocked ∈ dict[str, object] ← json.loads(Path(case_output + "/result.json").read_bytes())
+    reported ∈ dict[str, object] ← json.loads(readiness.stdout)
+    if blocked != expected_receipt or reported != expected_receipt:
+        raise ValueError("READINESS_WRONG_RECEIPT: " + case_name)
+    rows.append("readiness-" + case_name + "\tPASS\t" + expected_blocker)
 Path(output + "/cases.tsv").write_text(str("\n".join(rows)) + "\n")
 interface ∈ list[str] ← ["path\tsha256"]
 for relative in ["scripts/run-pipeline", "scripts/registered-execution.pi", "scripts/admission.pi", "scripts/verify-admission.pi", "scripts/event_adapter.pi", "scripts/registered-service.pi", "scripts/github-event.pi", "scripts/delivery.pi", "scripts/install-client.pi", "registry/kitchen-transfer-script.contract.json", "registry/chatgpt-exporter-regression-acceptance.contract.json", ".github/workflows/run-pipeline.yml", ".github/workflows/pipeline-request-notice.yml", "tests/registered-execution/qualify-intake.pi", "tests/registered-execution/qualify-admission.pi"]:
