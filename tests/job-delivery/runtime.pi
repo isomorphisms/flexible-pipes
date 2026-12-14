@@ -228,6 +228,13 @@ attachment_name ∈ str ← "young-tableaux-arm64-v8a.apk"
 attachment_mime ∈ str ← "application/vnd.android.package-archive"
 provenance ∈ dict[str, object] ← {"provider": "github-actions", "resource": "functorial-games/young-tableaux", "revision": "20e075021b743909bc5c28764f787bae20381bc4", "reference": "artifact:11429847456"}
 
+def fixture_apk_release(record ∈ dict[str, object], payload ∈ bytes) → bool:
+    observed ∈ str ← str(record["payload_sha256"])
+    expected ∈ str ← str(handoff.digest(payload))
+    return payload == attachment_bytes and observed == expected
+
+apk_gate ∈ object ← SimpleNamespace(check=job_delivery.check, check_attachment=job_delivery.check_attachment, check_android_release_delivery=fixture_apk_release)
+
 def attachment_stage(source ∈ bytes, source_name ∈ str, member ∈ str) → dict[str, object]:
     attachment ∈ dict[str, object] ← {"file_name": attachment_name, "mime_type": attachment_mime, "sha256": handoff.digest(attachment_bytes), "source_name": source_name, "source_sha256": handoff.digest(source), "provenance": provenance}
     if member != "":
@@ -250,7 +257,8 @@ for source_kind in ["direct", "archive"]:
         member ← "c67/" + attachment_name
     mutation ← "none"
     effects.clear()
-    delivered ← handoff.deliver(attachment_stage(source, source_name, member), source, sink, dispatcher, gate, "")
+    apk_stage ∈ dict[str, object] ← attachment_stage(source, source_name, member)
+    delivered ← handoff.deliver(apk_stage, source, sink, dispatcher, apk_gate, "")
     delivered_handoff ∈ dict[str, object] ← dict(delivered["handoff"])
     if effects != ["visible"]:
         raise AssertionError("attachment delivery effects failed")
@@ -261,16 +269,80 @@ for source_kind in ["direct", "archive"]:
     if actual_sha != expected_sha:
         raise AssertionError("attachment delivery failed")
     passed("attachment " + source_kind + " exact visible bytes")
+    effects.clear()
+    caught_message ∈ str ← ""
+    try:
+        handoff.deliver(apk_stage, source, sink, dispatcher, gate, "")
+    except ValueError as error:
+        caught_message ← str(error)
+    if caught_message != "HANDOFF_ANDROID_RELEASE_GATE_REQUIRED" or len(effects) != 0:
+        raise AssertionError("APK reached a sink without release validation")
+    passed("attachment " + source_kind + " requires release validation before effects")
     for bad in ["attachment-bytes", "attachment-name", "attachment-mime"]:
         mutation ← bad
         caught ← False
         try:
-            handoff.deliver(attachment_stage(source, source_name, member), source, sink, dispatcher, gate, "")
+            handoff.deliver(apk_stage, source, sink, dispatcher, apk_gate, "")
         except ValueError:
             caught ← True
         if not caught:
             raise AssertionError("bad attachment reached acceptance")
         passed("attachment " + source_kind + " rejects " + bad)
+
+stream ← io.BytesIO()
+archive ← zipfile.ZipFile(stream, "w", zipfile.ZIP_STORED)
+archive.writestr("AndroidManifest.xml", b"fixture Android manifest")
+archive.close()
+renamed ∈ bytes ← stream.getvalue()
+renamed_attachment ∈ dict[str, object] ← {"file_name": "candidate.zip", "mime_type": "application/zip", "sha256": handoff.digest(renamed), "source_name": "candidate.zip", "source_sha256": handoff.digest(renamed), "provenance": provenance}
+renamed_spec ∈ dict[str, object] ← {"audience": "human", "model": "fixture", "source_context": "APK release gate", "request": {"id": "renamed-apk", "text": "Give me the APK"}, "attachment": renamed_attachment}
+renamed_stage ∈ dict[str, object] ← {"name": "apk", "kind": "command", "exit_code": 0, "stdout_sha256": handoff.digest(renamed)}
+renamed_stage ← handoff.compose(renamed_stage, renamed, renamed_spec)
+effects.clear()
+caught_message ← ""
+try:
+    handoff.deliver(renamed_stage, renamed, sink, dispatcher, apk_gate, "")
+except ValueError as error:
+    caught_message ← str(error)
+if caught_message != "HANDOFF_ANDROID_RELEASE_REFUSED" or len(effects) != 0:
+    raise AssertionError("APK with changed filename and MIME bypassed release validation")
+passed("APK body requires release validation despite misleading name and MIME")
+
+stream ← io.BytesIO()
+archive ← zipfile.ZipFile(stream, "w", zipfile.ZIP_STORED)
+archive.writestr("candidate/" + attachment_name, attachment_bytes)
+archive.close()
+if not bool(handoff.is_apk(renamed_attachment, stream.getvalue())):
+    raise AssertionError("ZIP containing an APK bypassed release classification")
+passed("APK archive requires release validation before delivery")
+
+with tempfile.TemporaryDirectory(prefix="catfood-release-admission-") as catfood_fixture:
+    catfood_checkout ∈ str ← str(catfood_fixture)
+    catfood_program ∈ Path ← Path(catfood_checkout).joinpath("catfood")
+    catfood_revision ∈ str ← "1111111111111111111111111111111111111111"
+    apk_revision ∈ str ← str(provenance["revision"])
+    apk_repository ∈ str ← str(provenance["resource"])
+    catfood_result ∈ str ← "schema\taici-android-release-delivery-v1\nresult\tPASS\nsigning_lane\trelease\n" + "catfood_sha\t" + catfood_revision + "\nrepository\t" + apk_repository + "\nsource_sha\t" + apk_revision + "\ntarget\tc67\napk_sha256\t" + str(handoff.digest(attachment_bytes)) + "\napk_bytes\t" + str(len(attachment_bytes)) + "\n"
+    Path(catfood_checkout).joinpath("release.apk").write_bytes(attachment_bytes)
+    apk_record ∈ dict[str, object] ← dict(attachment_stage(attachment_bytes, attachment_name, "")["handoff"])
+    for resolver_case in ["approved", "mismatched-policy", "substitution", "missing", "escaped-path"]:
+        shell ∈ str ← "#!/bin/sh\nset -eu\n[ \"$1\" = acquire-android-apk ]\n[ \"$4\" = c67 ]\n"
+        if resolver_case == "missing":
+            shell ← shell + "exit 2\n"
+        elif resolver_case == "escaped-path":
+            shell ← shell + "printf 'apk_path\\t%s\\n' \"${0%/*}/release.apk\"\n"
+        else:
+            if resolver_case == "substitution":
+                shell ← shell + "printf changed > \"$6/release.apk\"\n"
+            else:
+                shell ← shell + "cp \"${0%/*}/release.apk\" \"$6/release.apk\"\n"
+            shell ← shell + "printf 'apk_path\\t%s\\n' \"$6/release.apk\"\n"
+        catfood_program.write_text(shell + "cat <<'RECEIPT'\n" + catfood_result + "RECEIPT\n")
+        policy_revision ∈ str ← "2222222222222222222222222222222222222222" if resolver_case == "mismatched-policy" else catfood_revision
+        approved ∈ bool ← bool(handoff.catfood_release_check(apk_record, attachment_bytes, catfood_checkout, policy_revision, catfood_checkout, apk_repository, apk_revision, "c67"))
+        if approved != (resolver_case == "approved"):
+            raise AssertionError("Cat Food release adapter result: " + resolver_case)
+        passed("Cat Food release adapter " + resolver_case)
 
 mutation ← "none"
 caught ← False
@@ -333,8 +405,10 @@ with tempfile.TemporaryDirectory(prefix="job-delivery-") as temporary:
     plan ∈ dict[str, object] ← {"schema_version": 1, "name": "test-job-delivery", "stages": stages}
     try:
         pipeline.write_text(json.dumps(plan))
-        child ∈ object ← subprocess.run([sys.executable, str(root) + "/scripts/run-pipeline", "test-job-delivery", "--ithon", ithon, "--runs-root", work + "/runs"], capture_output=True)
+        child ∈ object ← subprocess.run([sys.executable, str(root) + "/scripts/run-pipeline-legacy.py", "test-job-delivery", "--ithon", ithon, "--runs-root", work + "/runs"], capture_output=True)
         result ∈ dict[str, object] ← json.loads(child.stdout)
+        if result["qualified_operation"] != False or result["acceptance_scope"] != "caller-supplied-command-execution":
+            raise AssertionError("exploratory handoff inherited registered acceptance")
         if int(child.returncode) == 0 or result["status"] != "AWAITING_HANDOFF_DELIVERY" or bool(Path(marker).exists()):
             raise AssertionError("internal composition passed/delivered/dispatched")
         if bytes(Path(str(result["response_artifact"])).read_bytes()) != payload:
@@ -342,7 +416,7 @@ with tempfile.TemporaryDirectory(prefix="job-delivery-") as temporary:
         passed("real pipeline holds at delivery boundary")
         spec["unknown_policy"] ← "unsafe"
         pipeline.write_text(json.dumps(plan))
-        child ← subprocess.run([sys.executable, str(root) + "/scripts/run-pipeline", "test-job-delivery", "--ithon", ithon, "--runs-root", work + "/invalid-runs"], capture_output=True)
+        child ← subprocess.run([sys.executable, str(root) + "/scripts/run-pipeline-legacy.py", "test-job-delivery", "--ithon", ithon, "--runs-root", work + "/invalid-runs"], capture_output=True)
         if int(child.returncode) == 0 or bool(Path(marker).exists()) or bool(Path(work + "/invalid-runs").exists()):
             raise AssertionError("invalid handoff reached effects")
         passed("real pipeline prevalidates handoff before effects")
@@ -366,8 +440,10 @@ with tempfile.TemporaryDirectory(prefix="attachment-delivery-") as temporary:
     plan ← {"schema_version": 1, "name": "test-attachment-delivery", "stages": stages}
     try:
         pipeline.write_text(json.dumps(plan))
-        child ← subprocess.run([sys.executable, str(root) + "/scripts/run-pipeline", "test-attachment-delivery", "--ithon", ithon, "--runs-root", work + "/runs"], capture_output=True)
+        child ← subprocess.run([sys.executable, str(root) + "/scripts/run-pipeline-legacy.py", "test-attachment-delivery", "--ithon", ithon, "--runs-root", work + "/runs"], capture_output=True)
         result ← json.loads(child.stdout)
+        if result["qualified_operation"] != False or result["acceptance_scope"] != "caller-supplied-command-execution":
+            raise AssertionError("exploratory attachment inherited registered acceptance")
         artifact ∈ Path ← Path(str(result["attachment_artifact"]))
         failed ∈ bool ← int(child.returncode) == 0
         failed ← failed or str(result["status"]) != "AWAITING_HANDOFF_DELIVERY"
@@ -411,7 +487,7 @@ def controlled_lookup(identity_value ∈ str) → dict[str, object]:
 
 reader ∈ object ← SimpleNamespace(read_text=read_text, read_attachment=read_attachment)
 controlled_dispatcher ∈ object ← SimpleNamespace(send=controlled_dispatch, lookup=controlled_lookup)
-controlled_gate ∈ object ← SimpleNamespace(check_authority=job_delivery.check_authority, check_actual=job_delivery.check_actual)
+controlled_gate ∈ object ← SimpleNamespace(check_authority=job_delivery.check_authority, check_actual=job_delivery.check_actual, check_android_release_delivery=fixture_apk_release)
 payload ← Path(str(root) + "/regressions/job-delivery/young-tableaux.txt").read_bytes()
 with tempfile.TemporaryDirectory(prefix="delivery-controller-") as temporary:
     for mode in ["display-only", "display-and-dispatch", "dispatch-only"]:

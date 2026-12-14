@@ -63,7 +63,7 @@ correction.
 
 ## Adoption and evidence boundary
 
-The maintained `scripts/run-pipeline` now prevalidates handoff metadata through
+The exploratory `scripts/run-pipeline-legacy.py` prevalidates handoff metadata through
 checked Ithon (`--ithon /verified/entrypoint`) before any command effects. When
 the producing stage completes it saves the extended stage and complete
 response artifact and returns nonzero `AWAITING_HANDOFF_DELIVERY`. Later stages
@@ -71,10 +71,14 @@ cannot execute. Neither that response file nor stdout is a visible receipt.
 The trusted transport controller completes the same stage using `deliver`.
 There is currently no deployed ChatGPT visible-sink adapter in this repository.
 The attachment contract makes that adapter implementable and independently
-checkable, but no platform delivery is inferred from local fixtures. The active registered
+checkable, but no platform delivery is inferred from local fixtures. The retained registered
 Kitchen/Android runtime work is separate; this change does not activate it or
-qualify its existing deployment blockers. Its controllers can consume the
+resolve its existing deployment blockers. Its controllers can consume the
 same captured-stage extension when they gain model-job operations.
+
+The generic runner receipt carries `qualified_operation: false`. Captured
+delivery checks prove the declared handoff bytes and lifecycle; they do not
+promote a caller-supplied pipeline into a registered operation.
 
 `review_packet` runs the deterministic gate before supplying actual artifact,
 actual response, original task, corrections and stage evidence to final review.
@@ -149,6 +153,24 @@ caller-created metadata. GitHub artifact metadata does not expose its run
 attempt; that limitation is retained as
 `artifact_attempt_binding=NOT_PROVIDED_BY_ARTIFACT_METADATA`, rather than
 inventing an artifact-to-attempt attestation.
+
+Before either the attachment sink or dispatcher sees an APK, the controller
+must provide `check_android_release_delivery(handoff, payload)`. The check
+receives the exact extracted bytes and must approve them against trusted
+product, target, source and release-signing policy. A successful workflow or
+matching archive digest cannot authorize this step. APK filename, APK MIME
+type, an Android manifest at the root of the payload ZIP, or an APK inside
+that ZIP triggers the check. Missing approval stops delivery before any send. The runtime fixture
+checks this ordering with an isolated fake approval, while composition still
+supports inspection of historical APKs.
+
+For device delivery, bind that callback to `catfood_release_check` with the
+controller's approved Cat Food checkout and commit, AICI checkout, and the
+requested repository, source revision, and device target. It runs
+`catfood acquire-android-apk` in a fresh directory, compares the receipt with
+those coordinates, and requires the returned file to equal the payload to be
+sent. The caller remains responsible for choosing the trusted checkouts and
+installing the platform attachment adapter.
 
 The maintained `fp35-delivery-acceptance` pipeline captures the implementation
 envelope, FP runtime/effect tests and independent AI-CI cases as separate stage
