@@ -9,10 +9,15 @@ explicit absolute paths. `session` names a session established by the command
 sequence. Use a fresh fictional state directory and request output file for
 the demonstration; the independent oracle creates its own cases.
 
-The canonical local invocation is `python3 scripts/run-pipeline
-yente-conversation`, with one `--param NAME=VALUE` for each parameter and an
-absolute `--runs-root`. The invocation is resolved against this checkout by
-the existing runner. Its receipt records this repository revision, the
+Use the [exploratory runner](invocation.md#existing-generic-execution) from this
+checkout with `python3 scripts/run-pipeline-legacy.py yente-conversation`,
+one `--param NAME=VALUE` per parameter and an absolute `--runs-root`.
+For fresh inference, use the same runner with `yente-live-conversation`.
+Both pipelines run locally with caller-supplied programs. Neither is a
+registered operation. The installed `scripts/run-pipeline` accepts GitHub
+events only and the deployed client remains inactive.
+
+The exploratory receipt records this repository revision, the
 pipeline digest, resolved argv, exit status, and hashes of actual stage
 stdout and stderr. Compilation is an independently recorded prerequisite.
 
