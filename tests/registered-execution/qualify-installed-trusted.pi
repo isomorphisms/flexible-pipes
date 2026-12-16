@@ -90,7 +90,7 @@ def former_resolved_only_protection(path ∈ str, symlink_allowed ∈ bool) → 
             raise ValueError("CLIENT_PATH_UNPROTECTED")
 
 def client_process(label ∈ str, expected ∈ str, expected_scope ∈ str, revision ∈ str) → None:
-    environment ∈ dict[str, str] ← {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "GITHUB_REF": "refs/heads/main", "GITHUB_SHA": revision, "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ID": label, "GITHUB_RUN_ATTEMPT": "1", "ACTIONS_ID_TOKEN_REQUEST_URL": "sentinel:no-token-acquisition", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "not-a-token"}
+    environment ∈ dict[str, str] ← {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "GITHUB_REF": "refs/heads/flexible-pipes", "GITHUB_SHA": revision, "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ID": label, "GITHUB_RUN_ATTEMPT": "1", "ACTIONS_ID_TOKEN_REQUEST_URL": "sentinel:no-token-acquisition", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "not-a-token"}
     command ∈ list[str] ← ["/usr/bin/python3", runtime + "/ithon/ithon_host.py", root + "/scripts/github-event.pi", event_path]
     child ∈ object ← subprocess.run(command, env=environment, capture_output=True, timeout=30)
     code ∈ int ← int(child.returncode)

@@ -56,7 +56,7 @@ with open(base + "/server.stderr.bin", "xb") as server_log:
         request ∈ dict[str, object] ← json.loads(str(envelope["request"]))
         request["request_id"] ← "tls-dispatch"
         envelope["request"] ← json.dumps(request, sort_keys=True)
-        context ∈ dict[str, str] ← {"GITHUB_REF": "refs/heads/main", "GITHUB_SHA": str(config["control_commit"]), "GITHUB_RUN_ID": "fixture", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_EVENT_NAME": "workflow_dispatch"}
+        context ∈ dict[str, str] ← {"GITHUB_REF": "refs/heads/flexible-pipes", "GITHUB_SHA": str(config["control_commit"]), "GITHUB_RUN_ID": "fixture", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_EVENT_NAME": "workflow_dispatch"}
         mapped ∈ dict[str, object] ← event_envelope({"inputs": {"request": envelope["request"]}}, context, "disposable-non-authorizing-token")
         envelope ← dict(mapped["envelope"])
         first ∈ dict[str, object] ← submit(url, str(config["tls_certificate"]), "workflow_dispatch", envelope, base + "/dispatch", accepted_release)

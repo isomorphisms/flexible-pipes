@@ -306,7 +306,7 @@ write(config_path, config)
 inputs ∈ dict[str, object] ← {"source_owner": "source", "repository": "sample", "destination_owner": "destination", "expected_login": "login", "expected_repository_id": 123, "target_context": "linux-x86_64-grease-v1"}
 request ∈ dict[str, object] ← {"schema_version": 1, "request_id": "qualification-dispatch", "pipeline": "kitchen-transfer-script", "inputs": inputs}
 request_text ∈ str ← json.dumps(request, sort_keys=True)
-envelope ∈ dict[str, object] ← {"workflow_ref": "refs/heads/main", "workflow_sha": config["control_commit"], "repository_id": 1405888814, "request": request_text}
+envelope ∈ dict[str, object] ← {"workflow_ref": "refs/heads/flexible-pipes", "workflow_sha": config["control_commit"], "repository_id": 1405888814, "request": request_text}
 envelope_path ∈ str ← output + "/dispatch-envelope.json"
 write(envelope_path, envelope)
 command ∈ list[str] ← list(ithon_command)

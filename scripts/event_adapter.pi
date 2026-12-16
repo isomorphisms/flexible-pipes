@@ -1,7 +1,7 @@
 """Data-only GitHub event mapping shared by the public client and fixtures."""
 from builtins import dict, ValueError, isinstance
 def envelope(event ∈ dict[str, object], environment ∈ dict[str, str], token ∈ str) → dict[str, object]:
-    if environment["GITHUB_REF"] != "refs/heads/main":
+    if environment["GITHUB_REF"] != "refs/heads/flexible-pipes":
         raise ValueError("UNQUALIFIED_WORKFLOW_REF")
     value ∈ dict[str, object] ← {"provider_token": token, "workflow_ref": environment["GITHUB_REF"], "workflow_sha": environment["GITHUB_SHA"], "repository_id": 1405888814, "run_id": environment["GITHUB_RUN_ID"], "run_attempt": environment["GITHUB_RUN_ATTEMPT"]}
     route ∈ str ← "workflow_dispatch"
