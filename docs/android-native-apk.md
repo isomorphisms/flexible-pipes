@@ -32,7 +32,8 @@ Cat Food #128, android-NDK #18 and AICI #230 are now accepted on main,
 at merge commits 395cdb37a542e653b77d606879bcb78362f2485e,
 2b93dc9a84641e5f7eeb373c4360ff0538facd78 and
 35cb2749be232e6cd0ac9d9ae3e33266b1d19aa3 respectively. The producer checks
-main ancestry for all three policy checkouts before execution. Wegert #72
+ancestry against the `catfood`, `android-NDK` and `ai-ci` branches,
+respectively, before execution. Wegert #72
 retains unique paired NativeActivity work after #73 and is being reconciled
 against actual main. Current-head missing-input, tampered-object and
 unregistered-recipe negatives pass, as do the existing preflight fixtures.

@@ -2,7 +2,7 @@ name: BC-FP01-S02 disposable installed-client qualification
 on:
   pull_request:
   push:
-    branches: [main, sun/bc-fp01-s02]
+    branches: [flexible-pipes, sun/bc-fp01-s02]
 permissions:
   contents: read
 jobs:

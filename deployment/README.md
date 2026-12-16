@@ -34,7 +34,7 @@ dropping worker UIDs; workers receive no credentials. Accepted storage is
 to the supervisor's artifact export step.
 
 Both dispatch adapters use the same checked engine. Request-branch intake
-compares immutable objects against the currently admitted canonical-main
+compares immutable objects against the currently admitted canonical `flexible-pipes`
 base and reads precisely one regular request blob. It executes no request
 worktree. A workflow dispatched at an old ref is rejected against the active
 control commit before generation. Distinct retries are authenticated transport
@@ -60,7 +60,7 @@ source provenance; the client matches it to the exact submission before export.
 The inspected owner evidence supplies no production host, TLS endpoint,
 certificate or approved actor set. Those specific choices belong to the
 Flexible Pipes deployment maintainer/operator. After installed-context promotion,
-the canonical-main registered workflow and data-only inbox baseline must be
+the canonical `flexible-pipes` registered workflow and data-only inbox baseline must be
 installed, followed by an actual signed routed request. The native ChatGPT tool
 and captured response adapter are separate caller integration requirements;
 this repository cannot force every ordinary ChatGPT response through itself.
