@@ -8,10 +8,23 @@ from resume import run
 from build import build
 
 if __name__ == "__main__":
-    for name in ("2026-51", "2026-39", "2025-51", "2024-51", "2023-50"):
+    for name in (
+        "2026-51",
+        "2026-39",
+        "2026-34",
+        "2025-51",
+        "2024-51",
+        "2023-50",
+        "2022-49",
+    ):
         scan("CC-MAIN-" + name)
         if blocked.is_set():
             sys.exit("Archive refused a request. Resume later from cache.")
+    from opaque import search
+
+    search()
+    if blocked.is_set():
+        sys.exit("Archive paused")
     inventory()
     run()
     if blocked.is_set():

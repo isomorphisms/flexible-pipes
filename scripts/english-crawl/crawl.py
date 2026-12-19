@@ -112,7 +112,7 @@ def scan(crawl):
             print("ERROR", job, e, flush=True)
 
     (out / "blocks.json").write_text(json.dumps(jobs))
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(5) as pool:
         list(pool.map(part, jobs))
 
 

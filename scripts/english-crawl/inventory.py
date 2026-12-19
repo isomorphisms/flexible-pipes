@@ -3,7 +3,9 @@ import collections
 
 
 def inventory():
-    rows = list(candidates())
+    from opaque import identified
+
+    rows = list(candidates()) + list(identified())
     unique = {r["digest"]: r for r in sorted(rows, key=lambda x: x["timestamp"])}
     Path("inventory.json").write_text(json.dumps(list(unique.values())))
     paths = collections.defaultdict(list)

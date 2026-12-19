@@ -5,6 +5,8 @@ from programs import sources
 
 schools = {x[2]: x[1] for x in csv.reader(open("schools.tsv"), delimiter="\t")}
 selected = {x[0]: x[1:] for x in csv.reader(open("selections.tsv"), delimiter="\t")}
+reviewed = {x[0]: x[1:] for x in csv.reader(open("reviewed.tsv"), delimiter="\t")}
+discoveries = {x[0]: x[1:] for x in csv.reader(open("discoveries.tsv"), delimiter="\t")}
 tyler = {x[0]: x[1:] for x in csv.reader(open("tyler.tsv"), delimiter="\t")}
 texas = dict(
     zip(
@@ -27,7 +29,41 @@ texas = dict(
 )
 
 
-def mapping(domain, code):
+def mapping(domain, code, prefix="ENGL"):
+    if (
+        domain == "utep.edu"
+        and prefix in ("ENGL", "ENG")
+        and code in "3311 3316 3323 3374 4316 4317".split()
+    ):
+        return "Listed option"
+    if domain == "tamusa.edu":
+        if code in "2370 3310 3312 3315".split():
+            return "Named course"
+        if code in "3304 3325 3331 3344 4398 4341".split():
+            return "Listed option"
+    if domain == "apus.edu":
+        label = prefix + code
+        if label in "ENGL115 ENGL210 ENGL235 LITR319 ENGL300 ENGL402 LITR410".split():
+            return "Named course"
+        if label in "LITR311 LITR315 LITR350 LITR354".split():
+            return "Listed option"
+        if (
+            label
+            in "LITR215 LITR218 LITR222 LITR225 LITR231 LITR233 LITR331 LITR333 LITR335 LITR336 LITR339 LITR357 LITR403 LITR408 ENGL125 ENGL220 ENGL221 ENGL226 ENGL280 ENGL320 ENGL322 ENGL420".split()
+        ):
+            return "General concentration option"
+    if domain == "msutexas.edu":
+        if code in ("2013", "4001"):
+            return "Named course"
+        if code in "3513 4513 4523 4533 4553".split():
+            return "Listed option"
+        if re.fullmatch("[34][0-9]{3}", code):
+            return "Advanced elective"
+    if domain == "dickinson.edu":
+        if code in ("101", "220", "403", "404"):
+            return "Named course"
+        if code in ("221", "222") or re.fullmatch("3[0-9]{2}", code):
+            return "Listed option"
     if domain == "sulross.edu":
         if code in "3312 3303 3316 4300 2322 2323".split():
             return "Named course"
@@ -78,6 +114,14 @@ def compact(s):
     return " ".join(s.split())
 
 
+def safe_text(raw):
+    return re.sub(
+        r"(?im)^.*(?:passcode|meeting id|zoom\.us/|meeting password).*$",
+        "[online meeting details omitted]",
+        raw,
+    )
+
+
 def analyze(r):
     u = r["url"]
     h = urllib.parse.urlparse(u).hostname
@@ -110,6 +154,7 @@ def analyze(r):
         lines="",
         program=sources.get(domain, ""),
         chars=0,
+        opaque=False,
         prefix="",
     )
     if p.exists():
@@ -145,6 +190,11 @@ def analyze(r):
     row["prefix"] = {"ENG": "ENGL", "LIT": "LITR", "CRW": "CRW"}.get(prefix, "")
     if m and m[0].upper().startswith("ENG") and not m[0].upper().startswith("ENGL"):
         row["prefix"] = "ENG"
+    if domain == "chaminade.edu":
+        found = re.search(r"\b(?:EN|English)\s*([1-4]\d\d)\b", text[:470], re.I)
+        if found:
+            code = found[1]
+            row["prefix"] = "EN"
     term = re.search(
         r"(?i)\b(spring|fall|summer|winter)\s*(?:i{1,2}\s*)?20\d\d", text[:950]
     )
@@ -179,6 +229,13 @@ def analyze(r):
     elif h == "ocw.mit.edu":
         title = u.split("/courses/")[-1].split("/")[0].replace("-", " ")
         code = ""
+    if domain == "njit.edu" and code in ("340", "352"):
+        title = {"340": "Oral Presentation", "352": "Technical Writing"}[code]
+    if domain == "chaminade.edu" and code in ("101", "102"):
+        title = {
+            "101": "Introduction to Expository Writing",
+            "102": "Expository Writing",
+        }[code]
     if not title:
         title = urllib.parse.unquote(u.split("/")[-1])[:105] or "Course page"
     materials = ""
@@ -270,8 +327,19 @@ def analyze(r):
         kind = "Graduate / other"
     if row["prefix"] == "CRW" and domain != "utep.edu":
         kind = "Related writing"
+    if key[:6] in ("EPZHHR", "BU4KXH"):
+        kind = "Public outline"
+    if key[:6] in ("M5SHVM", "C5IRBY"):
+        kind = "Syllabus candidate"
+    if domain == "utep.edu" and "crw" in urllib.parse.unquote(u).lower():
+        row["prefix"] = "CRW"
+    if key[:6] in reviewed:
+        row["prefix"], code, title = reviewed[key[:6]]
+        kind = "Syllabus candidate"
+    if h == "www.english.txst.edu" and u.endswith("first-year.html"):
+        kind = "Course descriptions"
     role = (
-        mapping(domain, code)
+        mapping(domain, code, row["prefix"])
         if kind in ("Syllabus candidate", "Public outline")
         else ""
     )
@@ -283,9 +351,20 @@ def analyze(r):
         role=role,
         materials=materials,
         schedule=schedule,
-        chars=len(s),
+        chars=len(safe_text(s)),
     )
     prefix = key[:6]
+    from opaque import pooled
+
+    row["opaque"] = (
+        pooled(r)
+        and domain != "utep.edu"
+        and bool(code)
+        and kind in ("Syllabus candidate", "Public outline")
+    )
+    if prefix in discoveries:
+        title, loc, note = discoveries[prefix]
+        row.update(title=title, lines=loc, notes=note)
     if prefix in tyler:
         expected, title, loc, note = tyler[prefix]
         assert h == "www.uttyler.edu" and row["observed"] == key and code == expected
@@ -370,14 +449,22 @@ def build():
 
     def captured(row):
         if row["source"] == "WARC":
-            return (Path("texts") / row["digest"]).read_text()
-        return json.loads((Path("origin") / row["digest"]).read_text())["text"]
+            raw = (Path("texts") / row["digest"]).read_text()
+            return safe_text(raw)
+        return safe_text(
+            json.loads((Path("origin") / row["digest"]).read_text())["text"]
+        )
 
     featured = list(picks.values()) + [
         row
         for row in rows
-        if row["domain"] in ["ysu.edu", "uttyler.edu", "sulross.edu"]
-        and row["role"]
+        if (
+            (row["domain"] not in ("tamiu.edu", "sjsu.edu") and row["role"])
+            or row["opaque"]
+            or row["digest"][:6] in reviewed
+            or row["digest"][:6] in discoveries
+            or row["kind"] == "Open course page"
+        )
         and row["observed"] == row["digest"]
     ]
     for row in featured:
@@ -395,6 +482,8 @@ def build():
             "evidence.tsv",
             "selections.tsv",
             "tyler.tsv",
+            "discoveries.tsv",
+            "reviewed.tsv",
             "inventory.json",
         ]:
             z.write(name)

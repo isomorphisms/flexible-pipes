@@ -141,7 +141,8 @@
     <nav>
       <button class="on">San José State</button
       ><button>Texas A&amp;M International</button><button>All documents</button
-      ><button>Coverage</button><button>Partial programs</button>
+      ><button>Coverage</button><button>Partial programs</button
+      ><button>MIT Literature</button><button>Numeric archives</button>
     </nav>
     <div id="intro"></div>
     <div id="filters" class="filters">
@@ -178,7 +179,7 @@
           Course codes and term labels outside the two routes are automatic.
           Candidate screening checks length, URL, course code and at least four
           signals such as grading, assignments and a schedule. A major match
-          compares codes to selected catalog lists at five schools, including
+          compares codes to selected catalog lists at ten schools, including
           Youngstown State and UT Tyler. Codes can change meaning across years.
           Public outlines may omit restricted material. Line references count
           newlines in the extracted text, starting at 1. Materials and schedule
@@ -270,6 +271,50 @@
         "</details></article>"
       );
     }
+    const grouped = new Map();
+    for (const r of data.rows) {
+      if (r.kind !== "Open course page" || !verified(r)) continue;
+      const key = r.url.split("/courses/")[1].split("/")[0],
+        part = r.url.split("/pages/")[1].split("/")[0];
+      if (!grouped.has(key))
+        grouped.set(key, { title: key.replaceAll("-", " "), parts: {} });
+      const group = grouped.get(key);
+      if (!group.parts[part] || r.capture > group.parts[part].capture)
+        group.parts[part] = r;
+    }
+    const modules = [...grouped.values()].map((g) => ({
+      ...g,
+      body: Object.values(g.parts)
+        .map((p) => p.body)
+        .join(" "),
+    }));
+    const pairs = modules.filter((g) => g.parts.syllabus && g.parts.readings);
+    function literature(g) {
+      return (
+        "<article><h3>" +
+        esc(g.title) +
+        "</h3>" +
+        ["syllabus", "readings", "calendar"]
+          .map((k) => {
+            const r = g.parts[k];
+            return r
+              ? "<details><summary>" +
+                  esc(k) +
+                  " · " +
+                  esc(r.capture.slice(0, 8)) +
+                  "</summary>" +
+                  link(r.url, "Open original") +
+                  "<pre>" +
+                  esc(r.body || "") +
+                  "</pre><small>" +
+                  esc(r.digest) +
+                  "</small></details>"
+              : "<small>" + esc(k) + " missing</small>";
+          })
+          .join("") +
+        "</article>"
+      );
+    }
     function render() {
       const q = $("query").value.trim().toLowerCase(),
         d = $("school").value,
@@ -282,18 +327,40 @@
           ? "<h2>English BA · 2026–27</h2>Thirteen distinct courses cover the 39 major hours. ENGL 2328 is shown separately for the core. The two advanced electives use different courses from the other requirements. Textbook entries retain the university’s wording and ISBNs."
           : "<h2>English BA · general literature</h2>Seven core choices, two named courses and three four-unit literature electives illustrate the 2025 plan. Preparation, language study and general education are outside this selection. The reading notes distinguish assigned texts from recommendations.";
         desc += "<p>" + link(a[0].program, "Read the degree plan") + "</p>";
+      } else if (page === 5) {
+        desc =
+          "<h2>MIT · Literature</h2><p>" +
+          pairs.length +
+          " offerings have both syllabus and readings. " +
+          pairs.filter((g) => g.parts.calendar).length +
+          " also have a calendar. The latest verified copy of each component is grouped by the course and term in its URL. Missing pages stay visible. This is a separate BS in Literature.</p>" +
+          link(
+            "https://catalog.mit.edu/schools/humanities-arts-social-sciences/literature/",
+            "Literature program",
+          );
+        a = modules
+          .slice()
+          .sort(
+            (x, y) =>
+              Object.keys(y.parts).length - Object.keys(x.parts).length ||
+              x.title.localeCompare(y.title),
+          );
+      } else if (page === 6) {
+        desc =
+          "<h2>Courses behind numeric links</h2>English course codes found inside documents whose addresses give little indication of the subject. Two short USC outlines preserve reading information. Contact and meeting details may be omitted from the text.";
+        a = data.rows.filter((r) => r.opaque && verified(r));
       } else if (page === 4) {
         desc =
-          "<h2>Three partial programs</h2>Sul Ross State has matches for 11 of 12 slots in the 2021–22 plan, across campuses and terms. The additional British literature choice, ENG 3304 or 4305, is missing. Titles there summarize degree slots. UT Tyler’s 2025–26 plan includes textual analysis and choices in writing and literature. Youngstown State’s literary studies concentration has five matches in the public outlines. Login-only portions are missing. ISBNs are transcribed as printed and may be incomplete.";
+          "<h2>Eight partial programs</h2>Sul Ross State has matches for 11 of 12 slots in the 2021–22 plan, across campuses and terms. The additional British literature choice, ENG 3304 or 4305, is missing. Titles there summarize degree slots. UT Tyler’s 2025–26 plan includes textual analysis and choices in writing and literature. Youngstown State exposes partial outlines. Also included are Dickinson, American Public University System, Midwestern State, UT El Paso and Texas A&amp;M San Antonio. Level-based elective matches still need individual advising checks. Login-only portions are missing. ISBNs are transcribed as printed and may be incomplete.";
         a = data.rows.filter(
           (r) =>
-            ["ysu.edu", "uttyler.edu", "sulross.edu"].includes(r.domain) &&
+            !["tamiu.edu", "sjsu.edu"].includes(r.domain) &&
             r.role &&
             verified(r),
         );
       } else if (page === 2) {
         desc =
-          "Choose a school or search across programs. Major matches include required courses and options from the five catalog comparisons. Public outlines are separate.";
+          "Choose a school or search across programs. Major matches include required courses and options from the ten catalog comparisons. Public outlines are separate.";
         a = data.rows.filter(
           (r) =>
             (!d || r.domain === d) &&
@@ -349,7 +416,12 @@
             .includes(q),
         );
       $("result").textContent =
-        a.length + (page === 3 ? " schools" : " records");
+        a.length +
+        (page === 3
+          ? " schools"
+          : page === 5
+            ? " course offerings"
+            : " records");
       $("list").innerHTML = a
         .slice(0, limit)
         .map((r) =>
@@ -369,7 +441,9 @@
                   '">See records</button>'
                 : "") +
               "</article>"
-            : card(r),
+            : page === 5
+              ? literature(r)
+              : card(r),
         )
         .join("");
       $("more").hidden = a.length <= limit;

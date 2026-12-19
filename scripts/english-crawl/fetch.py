@@ -13,8 +13,8 @@ def doc_skip(u, code):
     )
 
 
-def candidates():
-    for path in sorted(Path(".").glob("CC-MAIN-*/cdx*.jsonl"), reverse=True):
+def candidates(pattern="CC-MAIN-*/cdx*.jsonl"):
+    for path in sorted(Path(".").glob(pattern), reverse=True):
         for line in path.open():
             r = json.loads(line)
             u = urllib.parse.unquote_plus(r["url"]).lower()
@@ -92,6 +92,32 @@ def parse(payload, r):
             timeout=25,
             check=True,
         ).stdout.decode()
+    if (
+        payload.startswith(bytes.fromhex("D0CF11E0A1B11AE1"))
+        and r["mime"] == "application/msword"
+    ):
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            document = root / "source.doc"
+            document.write_bytes(payload)
+            subprocess.run(
+                [
+                    "soffice",
+                    "-env:UserInstallation=" + (root / "profile").as_uri(),
+                    "--headless",
+                    "--convert-to",
+                    "txt:Text (encoded):UTF8",
+                    "--outdir",
+                    folder,
+                    str(document),
+                ],
+                capture_output=True,
+                timeout=45,
+                check=True,
+            )
+            return (root / "source.txt").read_text(encoding="utf-8-sig")
     if payload.startswith(b"PK"):
         import zipfile
         from xml.etree import ElementTree as ET

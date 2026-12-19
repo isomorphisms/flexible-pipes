@@ -36,4 +36,15 @@ with zipfile.ZipFile("English-syllabi.zip") as z:
             assert len(z.read("texts/" + a["digest"] + ".txt").decode()) == int(
                 a["chars"]
             )
-    print("All evidence checks passed")
+for source in ["tyler.tsv", "discoveries.tsv", "reviewed.tsv", "selections.tsv"]:
+    for line in csv.reader(open(source), delimiter="\t"):
+        matches = [row for row in rows if row["digest"].startswith(line[0])]
+        assert (
+            len(matches) == 1 and matches[0]["observed"] == matches[0]["digest"]
+        ), line
+assert mapping("utep.edu", "3374", "CRW") == ""
+assert mapping("utep.edu", "3374", "ENGL") == "Listed option"
+assert mapping("apus.edu", "319", "LITR") == "Named course"
+assert mapping("apus.edu", "319", "ENGL") == ""
+assert mapping("dickinson.edu", "403") == "Named course"
+print("All evidence checks passed")
