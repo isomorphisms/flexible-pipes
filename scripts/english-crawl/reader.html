@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>English major • Blackball</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f4eb;
+      color: #182d2b;
+      font: 16px/1.55 system-ui;
+    }
+    main {
+      max-width: 960px;
+      margin: auto;
+      padding: 25px 5% 100px;
+    }
+    header {
+      padding: 30px 0 12px;
+      border-top: 4px solid #163f3b;
+    }
+    h1,
+    h2,
+    h3 {
+      font: normal 2rem/1.13 Georgia;
+      margin: 0.45em 0;
+    }
+    h1 {
+      font-size: clamp(3rem, 9vw, 5.8rem);
+      letter-spacing: -0.055em;
+    }
+    h3 {
+      font-size: 1.45rem;
+    }
+    small,
+    .tag {
+      font-size: 0.83rem;
+      color: #506562;
+    }
+    b,
+    .tag {
+      color: #963e21;
+    }
+    .tag {
+      font-weight: 650;
+      letter-spacing: 0.05em;
+    }
+    a {
+      color: #006052;
+      text-underline-offset: 3px;
+    }
+    button,
+    input,
+    select {
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #a7b9b3;
+      border-radius: 5px;
+      color: inherit;
+      background: #fffdf8;
+      font: inherit;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button.on {
+      background: #163f3b;
+      color: white;
+    }
+    nav,
+    .filters {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    article {
+      border-top: 1px solid #bdc8bf;
+      padding: 18px 0;
+      overflow-wrap: anywhere;
+    }
+    p {
+      max-width: 74ch;
+      margin: 0.65em 0;
+    }
+    details {
+      font-size: 0.91rem;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+    #intro {
+      padding: 15px 0 22px;
+    }
+    #list small {
+      display: block;
+    }
+    input {
+      width: 100%;
+    }
+    #more {
+      margin-top: 15px;
+    }
+    summary {
+      color: #006052;
+    }
+    #result {
+      margin-bottom: 10px;
+    }
+    footer {
+      margin-top: 32px;
+      border-top: 2px solid #163f3b;
+    }
+    pre {
+      font: 15px/1.5 system-ui;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 60vh;
+      overflow: auto;
+      background: white;
+      padding: 12px;
+    }
+  </style>
+  <main>
+    <header>
+      <div class="tag">
+        BLACKBALL &nbsp; / &nbsp; CURRICULA &nbsp; / &nbsp; DEC 2026
+      </div>
+      <h1>English major</h1>
+      <p>
+        What would you read? Two possible routes through the major, assembled
+        from individual syllabi. Each route combines terms and instructors.
+        Neither describes a single student’s transcript.
+      </p>
+    </header>
+    <nav>
+      <button class="on">San José State</button
+      ><button>Texas A&amp;M International</button><button>All documents</button
+      ><button>Coverage</button><button>Partial programs</button>
+    </nav>
+    <div id="intro"></div>
+    <div id="filters" class="filters">
+      <select id="school" aria-label="School"></select
+      ><select id="view" aria-label="Evidence type">
+        <option>Major matches</option>
+        <option>Syllabi and candidates</option>
+        <option>Public outlines</option>
+        <option>Open course pages</option>
+        <option>Index only</option>
+        <option>Everything</option>
+      </select>
+    </div>
+    <input
+      id="query"
+      type="search"
+      placeholder="Search titles, course numbers or reading notes"
+      aria-label="Search"
+    />
+    <p id="result"></p>
+    <section id="list"></section>
+    <button id="more">Show 40 more</button>
+    <footer>
+      <details>
+        <summary>How to read the evidence</summary>
+        <p>
+          WARC means the archive record’s target URL and payload digest were
+          checked. Matching campus copies have the indexed digest. Different
+          copies have changed and are excluded from the default major view. An
+          index entry alone establishes no syllabus content. A link opens the
+          university’s live URL, which may have changed or disappeared.
+        </p>
+        <p>
+          Course codes and term labels outside the two routes are automatic.
+          Candidate screening checks length, URL, course code and at least four
+          signals such as grading, assignments and a schedule. A major match
+          compares codes to selected catalog lists at five schools, including
+          Youngstown State and UT Tyler. Codes can change meaning across years.
+          Public outlines may omit restricted material. Line references count
+          newlines in the extracted text, starting at 1. Materials and schedule
+          headings are machine-detected.
+        </p>
+        <p>
+          Documents are grouped by archive digest. Several versions of one
+          course or page may remain. A single syllabus may cover several
+          sections. Reading notes are selective. Search covers displayed
+          metadata, notes and embedded texts. Text extraction can lose tables
+          and images.
+        </p>
+      </details>
+    </footer>
+  </main>
+  <script>
+    const data = DATA_HERE;
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+    const link = (url, label) =>
+      /^https?:[/][/]/.test(url)
+        ? '<a target="_blank" rel="noopener" href="' +
+          esc(url) +
+          '">' +
+          esc(label) +
+          "</a>"
+        : "";
+    const docs = (r) =>
+        ["Selected syllabus", "Syllabus candidate"].includes(r.kind),
+      verified = (r) => ["WARC", "Matching campus copy"].includes(r.source);
+    let page = 0,
+      limit = 40;
+    const entries = Object.entries(data.schools).sort((a, b) =>
+      a[1].localeCompare(b[1]),
+    );
+    $("school").add(new Option("All schools", ""));
+    entries.forEach(([d, n]) => $("school").add(new Option(n, d)));
+    const picks = data.picks.map((id) =>
+      data.rows.find((r) => r.digest.startsWith(id)),
+    );
+    function card(r) {
+      const when =
+        r.capture.slice(0, 4) +
+        "-" +
+        r.capture.slice(4, 6) +
+        "-" +
+        r.capture.slice(6, 8);
+      return (
+        '<article><div class="tag">' +
+        esc(page < 2 ? r.slot : r.school + " · " + r.kind) +
+        "</div><h3>" +
+        esc((r.code ? r.prefix + " " + r.code + "  ·  " : "") + r.title) +
+        "</h3><small>" +
+        esc([r.term, r.source, when, r.role].filter(Boolean).join("   ·   ")) +
+        "</small>" +
+        (r.notes ? "<p>" + esc(r.notes) + "</p>" : "") +
+        link(r.url, r.kind === "Lead" ? "Indexed URL" : "University source") +
+        (r.program && r.role
+          ? " &nbsp; " + link(r.program, "Degree requirements")
+          : "") +
+        (r.body
+          ? "<details><summary>Read extracted text</summary><pre>" +
+            esc(r.body) +
+            "</pre></details>"
+          : "") +
+        "<details><summary>Capture and line references</summary>" +
+        esc(
+          [
+            r.lines ? "Notes, lines " + r.lines : "",
+            r.materials ? "Materials heading, line " + r.materials : "",
+            r.schedule ? "Schedule heading, line " + r.schedule : "",
+            r.chars + " extracted characters",
+            r.filename,
+            "Offset " + r.offset + " • length " + r.length,
+            "CDX digest " + r.digest,
+            r.retrieved
+              ? "Campus copy " + r.retrieved + " • " + r.observed
+              : "",
+            r.landing,
+          ]
+            .filter(Boolean)
+            .join(" | "),
+        ) +
+        "</details></article>"
+      );
+    }
+    function render() {
+      const q = $("query").value.trim().toLowerCase(),
+        d = $("school").value,
+        v = $("view").selectedIndex;
+      $("filters").style.display = page === 2 ? "flex" : "none";
+      let a, desc;
+      if (page < 2) {
+        a = picks.filter((r) => r.domain === (page ? "tamiu.edu" : "sjsu.edu"));
+        desc = page
+          ? "<h2>English BA · 2026–27</h2>Thirteen distinct courses cover the 39 major hours. ENGL 2328 is shown separately for the core. The two advanced electives use different courses from the other requirements. Textbook entries retain the university’s wording and ISBNs."
+          : "<h2>English BA · general literature</h2>Seven core choices, two named courses and three four-unit literature electives illustrate the 2025 plan. Preparation, language study and general education are outside this selection. The reading notes distinguish assigned texts from recommendations.";
+        desc += "<p>" + link(a[0].program, "Read the degree plan") + "</p>";
+      } else if (page === 4) {
+        desc =
+          "<h2>Three partial programs</h2>Sul Ross State has matches for 11 of 12 slots in the 2021–22 plan, across campuses and terms. The additional British literature choice, ENG 3304 or 4305, is missing. Titles there summarize degree slots. UT Tyler’s 2025–26 plan includes textual analysis and choices in writing and literature. Youngstown State’s literary studies concentration has five matches in the public outlines. Login-only portions are missing. ISBNs are transcribed as printed and may be incomplete.";
+        a = data.rows.filter(
+          (r) =>
+            ["ysu.edu", "uttyler.edu", "sulross.edu"].includes(r.domain) &&
+            r.role &&
+            verified(r),
+        );
+      } else if (page === 2) {
+        desc =
+          "Choose a school or search across programs. Major matches include required courses and options from the five catalog comparisons. Public outlines are separate.";
+        a = data.rows.filter(
+          (r) =>
+            (!d || r.domain === d) &&
+            [
+              docs(r) && verified(r) && r.role && r.role !== "Preparation",
+              docs(r),
+              r.kind === "Public outline",
+              r.kind === "Open course page",
+              r.source === "Index only",
+              true,
+            ][v],
+        );
+      } else {
+        desc =
+          "<h2>Where the search reached</h2><p>167 schools with history paths plus eight additional regional studies schools. Each fraction counts downloaded index ranges against planned ranges. URL filtering misses some syllabi, including opaque file names. Zero means no qualifying document identified here.</p>" +
+          data.scans
+            .map((x) => esc(x[0]) + " &nbsp; " + x[1] + " / " + x[2])
+            .join("<br>");
+        a = entries
+          .map(([domain, school]) => {
+            let all = data.rows.filter((r) => r.domain === domain);
+            return {
+              school,
+              domain,
+              total: all.length,
+              count: all.filter((r) => verified(r) && docs(r)).length,
+              major: all.filter(
+                (r) =>
+                  verified(r) && docs(r) && r.role && r.role !== "Preparation",
+              ).length,
+            };
+          })
+          .sort((a, b) => b.count - a.count);
+      }
+      $("intro").innerHTML = desc;
+      if (q)
+        a = a.filter((r) =>
+          [
+            r.title,
+            r.school,
+            r.code,
+            r.term,
+            r.notes,
+            r.url,
+            r.domain,
+            r.slot,
+            r.body,
+            r.prefix + " " + r.code,
+            "ENGL " + r.code,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(q),
+        );
+      $("result").textContent =
+        a.length + (page === 3 ? " schools" : " records");
+      $("list").innerHTML = a
+        .slice(0, limit)
+        .map((r) =>
+          page === 3
+            ? "<article><strong>" +
+              esc(r.school) +
+              "</strong><small>" +
+              r.total +
+              " leads · " +
+              r.count +
+              " digest-verified syllabi or candidates · " +
+              r.major +
+              " major matches</small>" +
+              (r.total
+                ? '<button data-domain="' +
+                  esc(r.domain) +
+                  '">See records</button>'
+                : "") +
+              "</article>"
+            : card(r),
+        )
+        .join("");
+      $("more").hidden = a.length <= limit;
+    }
+    function change(i) {
+      page = i;
+      limit = i === 4 ? 100 : 40;
+      $("query").value = "";
+      document
+        .querySelectorAll("nav button")
+        .forEach((b, j) => b.classList.toggle("on", j === i));
+      render();
+    }
+    document
+      .querySelectorAll("nav button")
+      .forEach((b, i) => (b.onclick = () => change(i)));
+    $("list").onclick = (e) => {
+      if (e.target.dataset.domain) {
+        $("school").value = e.target.dataset.domain;
+        $("view").selectedIndex = 5;
+        change(2);
+        $("intro").scrollIntoView();
+      }
+    };
+    $("more").onclick = () => {
+      limit += 40;
+      render();
+    };
+    ["query", "school", "view"].forEach(
+      (id) =>
+        ($(id).oninput = () => {
+          limit = 40;
+          render();
+        }),
+    );
+    render();
+  </script>
+</html>

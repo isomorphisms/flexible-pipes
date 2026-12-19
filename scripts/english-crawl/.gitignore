@@ -1,0 +1,10 @@
+__pycache__/
+CC-MAIN-*
+texts/
+origin/
+*.edu.txt
+inventory.json
+evidence.tsv
+English-major.html
+English-syllabi.zip
+node_modules/
