@@ -25,6 +25,8 @@ def candidates(pattern="CC-MAIN-*/cdx*.jsonl"):
             subject = code or re.search(
                 r"english[./]|/english|shakespeare|literature|creative.writ|/21l-", u
             )
+            if "honors.ufl.edu/calendar/" in u:
+                continue
             if "longwood.edu" in u and "calendar" in u:
                 continue
             if "/feed/" in u:
@@ -138,6 +140,7 @@ def parse(payload, r):
 
 
 def save(r):
+    Path("texts").mkdir(exist_ok=True)
     path = Path("texts") / r["digest"]
     if path.exists():
         return

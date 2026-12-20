@@ -8,6 +8,14 @@ selected = {x[0]: x[1:] for x in csv.reader(open("selections.tsv"), delimiter="\
 reviewed = {x[0]: x[1:] for x in csv.reader(open("reviewed.tsv"), delimiter="\t")}
 discoveries = {x[0]: x[1:] for x in csv.reader(open("discoveries.tsv"), delimiter="\t")}
 tyler = {x[0]: x[1:] for x in csv.reader(open("tyler.tsv"), delimiter="\t")}
+sulross = {x[0]: x[1:] for x in csv.reader(open("sulross.tsv"), delimiter="\t")}
+corrections = {
+    x[0]: x[1:] for x in csv.reader(open("review-extra.tsv"), delimiter="\t")
+}
+plans = {
+    tuple(x[:3]): x[3:]
+    for x in csv.reader(open("additional-plans.tsv"), delimiter="\t")
+}
 texas = dict(
     zip(
         "PHOH57 HWIPPI YG3KSI ZQV44S DDTKS5 2IW6FK EV3OFT WLOS3C 2UUOPT O35XMC 5FBVOD 7T7TS5 J3A2N7 3NWGYM".split(),
@@ -338,11 +346,27 @@ def analyze(r):
         kind = "Syllabus candidate"
     if h == "www.english.txst.edu" and u.endswith("first-year.html"):
         kind = "Course descriptions"
+    if domain in {"kennesaw.edu", "umd.edu"} and code.startswith("7"):
+        kind = "Graduate / other"
+    if domain == "utep.edu" and row["prefix"] == "CRW":
+        filename_code = re.search(r"/CRW[ _-]*(\d{4})", urllib.parse.unquote(u), re.I)
+        if filename_code and filename_code[1] != code and kind == "Syllabus candidate":
+            kind = "Code needs review"
+    if key in corrections:
+        row["prefix"], code, title, kind, row["notes"] = corrections[key]
+    if domain == "sulross.edu":
+        file_code = re.search(r"/ENGL?_(\d{4})_", u, re.I)
+        if file_code and code and file_code[1] != code and kind == "Syllabus candidate":
+            kind = "Code needs review"
     role = (
         mapping(domain, code, row["prefix"])
         if kind in ("Syllabus candidate", "Public outline")
         else ""
     )
+    match = plans.get((domain, row["prefix"], code))
+    if match and kind in ("Syllabus candidate", "Public outline"):
+        role, year, plan, row["program"], reason = match
+
     row.update(
         kind=kind,
         code=code,
@@ -393,6 +417,12 @@ def analyze(r):
         )
         if note:
             row.update(notes=note, lines=f"{i+1}–{end}")
+    if prefix in sulross:
+        expected, title, term, slot, loc, note = sulross[prefix]
+        assert (
+            expected == code and domain == "sulross.edu" and row["observed"] == key
+        ), (prefix, code)
+        row.update(title=title, term=term, slot=slot, lines=loc, notes=note)
     if prefix in selected:
         expected, title, term, slot, loc, note = selected[prefix]
         assert expected == code and domain == "sjsu.edu" and row["observed"] == key, (
@@ -401,6 +431,22 @@ def analyze(r):
         )
         row.update(title=title, term=term, slot=slot, lines=loc, notes=note)
     if prefix in texas:
+        row["title"] = {
+            "2322": "British Literature through Neoclassicism",
+            "2323": "British Literature from the Romantics to the Present",
+            "2327": "American Literature to the Civil War",
+            "2328": "American Literature from the Civil War to the Present",
+            "3326": "British Literature from 1900 to World War II",
+            "3333": "Late Twentieth-Century American Literature",
+            "3334": "Early Nineteenth-Century American Literature",
+            "3390": "History of the English Language",
+            "4307": "Creative Writing Workshop · Poetry",
+            "4321": "Major British Authors · Ulysses",
+            "4323": "Shakespeare in Performance",
+            "4330": "Studies in American Literature",
+            "4342": "The Bible as Literature",
+            "4399": "Senior Seminar",
+        }[code]
         assert h == "catalog.tamiu.edu" and row["observed"] == key
         i = lines.index("Textbooks")
         end = next(
@@ -414,6 +460,8 @@ def analyze(r):
             if compact(x)
         )
         row.update(slot=texas[prefix], notes=note, lines=f"{i+1}–{end}")
+    if match and role:
+        row["notes"] = " ".join([row["notes"], plan, "(" + year + ").", reason]).strip()
     if row["slot"]:
         assert role and kind == "Syllabus candidate", (prefix, role, kind)
         row["kind"] = "Selected syllabus"
@@ -424,8 +472,8 @@ def build():
     rows = [analyze(r) for r in json.load(open("inventory.json"))]
     rows.sort(key=lambda a: (a["school"], a["code"], a["term"], a["url"]))
     picks = {a["digest"][:6]: a for a in rows if a["slot"]}
-    assert len(picks) == 26
-    assert len({(r["domain"], r["code"]) for r in picks.values()}) == 26
+    assert len(picks) == 38
+    assert len({(r["domain"], r["code"]) for r in picks.values()}) == 38
     scans = []
     for p in sorted(Path(".").glob("CC-MAIN-*/blocks.json")):
         jobs = json.loads(p.read_text())
@@ -434,7 +482,10 @@ def build():
         )
         scans.append([p.parent.name, done, len(jobs)])
     data = dict(
-        rows=rows, schools=schools, scans=scans, picks=list(selected) + list(texas)
+        rows=rows,
+        schools=schools,
+        scans=scans,
+        picks=list(selected) + list(texas) + list(sulross),
     )
 
     def render():
@@ -467,6 +518,7 @@ def build():
         )
         and row["observed"] == row["digest"]
     ]
+    featured = list({row["digest"]: row for row in featured}.values())
     for row in featured:
         row["body"] = captured(row)
     Path("English-major.html").write_text(render())
@@ -481,12 +533,19 @@ def build():
             "schools.tsv",
             "evidence.tsv",
             "selections.tsv",
+            "review-extra.tsv",
+            "additional-plans.tsv",
+            "sulross.tsv",
+            "british/verified.json",
+            "british/snapshots.txt",
             "tyler.tsv",
             "discoveries.tsv",
             "reviewed.tsv",
             "inventory.json",
         ]:
             z.write(name)
+        for path in sorted(Path("british").glob("CC-MAIN-*.json")):
+            z.write(path)
         for path in Path(".").glob("CC-MAIN-*/blocks.json"):
             jobs = json.loads(path.read_text())
             z.writestr(

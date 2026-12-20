@@ -5,7 +5,11 @@ import collections
 def inventory():
     from opaque import identified
 
-    rows = list(candidates()) + list(identified())
+    rows = (
+        list(candidates())
+        + list(identified())
+        + json.loads(Path("british/verified.json").read_text())
+    )
     unique = {r["digest"]: r for r in sorted(rows, key=lambda x: x["timestamp"])}
     Path("inventory.json").write_text(json.dumps(list(unique.values())))
     paths = collections.defaultdict(list)

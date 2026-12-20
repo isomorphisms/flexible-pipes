@@ -73,6 +73,11 @@
       background: #163f3b;
       color: white;
     }
+    nav button:nth-child(1),
+    nav button:nth-child(2),
+    nav button:nth-child(8) {
+      order: -1;
+    }
     nav,
     .filters {
       display: flex;
@@ -133,16 +138,17 @@
       </div>
       <h1>English major</h1>
       <p>
-        What would you read? Two possible routes through the major, assembled
-        from individual syllabi. Each route combines terms and instructors.
-        Neither describes a single student’s transcript.
+        What would you read? Three possible routes through the major, assembled
+        from individual syllabi. Each route combines terms and instructors. Each
+        illustrates one selection of courses, with dates and sources below.
       </p>
     </header>
     <nav>
       <button class="on">San José State</button
       ><button>Texas A&amp;M International</button><button>All documents</button
       ><button>Coverage</button><button>Partial programs</button
-      ><button>MIT Literature</button><button>Numeric archives</button>
+      ><button>MIT Literature</button><button>Numeric archives</button
+      ><button>Sul Ross State</button>
     </nav>
     <div id="intro"></div>
     <div id="filters" class="filters">
@@ -176,14 +182,16 @@
           university’s live URL, which may have changed or disappeared.
         </p>
         <p>
-          Course codes and term labels outside the two routes are automatic.
-          Candidate screening checks length, URL, course code and at least four
-          signals such as grading, assignments and a schedule. A major match
-          compares codes to selected catalog lists at ten schools, including
-          Youngstown State and UT Tyler. Codes can change meaning across years.
-          Public outlines may omit restricted material. Line references count
-          newlines in the extracted text, starting at 1. Materials and schedule
-          headings are machine-detected.
+          Course codes and term labels outside the three routes are mostly
+          automatic. Candidate screening checks length, URL, course code and at
+          least four signals such as grading, assignments and a schedule. A
+          major match compares codes to selected catalog lists at 27 schools,
+          including Youngstown State and UT Tyler. Codes can change meaning
+          across years. Public outlines may omit restricted material. Line
+          references count newlines in the extracted text, starting at 1.
+          Materials and schedule headings are machine-detected. The public
+          screen also includes manually inspected syllabi. Some archive captures
+          end early.
         </p>
         <p>
           Documents are grouped by archive digest. Several versions of one
@@ -234,7 +242,7 @@
         r.capture.slice(6, 8);
       return (
         '<article><div class="tag">' +
-        esc(page < 2 ? r.slot : r.school + " · " + r.kind) +
+        esc(page < 2 || page === 7 ? r.slot : r.school + " · " + r.kind) +
         "</div><h3>" +
         esc((r.code ? r.prefix + " " + r.code + "  ·  " : "") + r.title) +
         "</h3><small>" +
@@ -304,9 +312,8 @@
                   esc(r.capture.slice(0, 8)) +
                   "</summary>" +
                   link(r.url, "Open original") +
-                  "<pre>" +
-                  esc(r.body || "") +
-                  "</pre><small>" +
+                  (r.body ? "<pre>" + esc(r.body) + "</pre>" : " ") +
+                  "<small>" +
                   esc(r.digest) +
                   "</small></details>"
               : "<small>" + esc(k) + " missing</small>";
@@ -321,10 +328,16 @@
         v = $("view").selectedIndex;
       $("filters").style.display = page === 2 ? "flex" : "none";
       let a, desc;
-      if (page < 2) {
+      if (page === 7) {
+        a = picks.filter((r) => r.domain === "sulross.edu");
+        desc =
+          "<h2>English BA · 2021–22</h2>Twelve classes cover the major slots on page 3 of the degree map. These sections come from several years and campuses, including Rio Grande College. The map also allows British Short Story in place of Shakespeare. Search for 4305 under All documents for that alternative. <p>" +
+          link(a[0].program + "#page=3", "Read the degree plan") +
+          "</p>";
+      } else if (page < 2) {
         a = picks.filter((r) => r.domain === (page ? "tamiu.edu" : "sjsu.edu"));
         desc = page
-          ? "<h2>English BA · 2026–27</h2>Thirteen distinct courses cover the 39 major hours. ENGL 2328 is shown separately for the core. The two advanced electives use different courses from the other requirements. Textbook entries retain the university’s wording and ISBNs."
+          ? "<h2>English BA · 2026–27</h2>Thirteen distinct courses cover the 39 major hours. ENGL 2328 is shown separately for the core. The two advanced electives use different courses from the other requirements. Course titles are expanded for readability. Textbook entries retain the university’s wording and ISBNs."
           : "<h2>English BA · general literature</h2>Seven core choices, two named courses and three four-unit literature electives illustrate the 2025 plan. Preparation, language study and general education are outside this selection. The reading notes distinguish assigned texts from recommendations.";
         desc += "<p>" + link(a[0].program, "Read the degree plan") + "</p>";
       } else if (page === 5) {
@@ -351,16 +364,16 @@
         a = data.rows.filter((r) => r.opaque && verified(r));
       } else if (page === 4) {
         desc =
-          "<h2>Eight partial programs</h2>Sul Ross State has matches for 11 of 12 slots in the 2021–22 plan, across campuses and terms. The additional British literature choice, ENG 3304 or 4305, is missing. Titles there summarize degree slots. UT Tyler’s 2025–26 plan includes textual analysis and choices in writing and literature. Youngstown State exposes partial outlines. Also included are Dickinson, American Public University System, Midwestern State, UT El Paso and Texas A&amp;M San Antonio. Level-based elective matches still need individual advising checks. Login-only portions are missing. ISBNs are transcribed as printed and may be incomplete.";
+          "<h2>Partial programs</h2>These courses match selected catalog requirements or possible electives. Some are conditional on campus, section or topic. Dates can differ between the catalog and the recovered syllabus. A public outline may leave readings behind a login. Check the linked requirements for each course.";
         a = data.rows.filter(
           (r) =>
-            !["tamiu.edu", "sjsu.edu"].includes(r.domain) &&
+            !["tamiu.edu", "sjsu.edu", "sulross.edu"].includes(r.domain) &&
             r.role &&
             verified(r),
         );
       } else if (page === 2) {
         desc =
-          "Choose a school or search across programs. Major matches include required courses and options from the ten catalog comparisons. Public outlines are separate.";
+          "Choose a school or search across programs. Major matches include required courses and options from selected catalogs. Public outlines are separate.";
         a = data.rows.filter(
           (r) =>
             (!d || r.domain === d) &&
@@ -375,7 +388,7 @@
         );
       } else {
         desc =
-          "<h2>Where the search reached</h2><p>167 schools with history paths plus eight additional regional studies schools. Each fraction counts downloaded index ranges against planned ranges. URL filtering misses some syllabi, including opaque file names. Zero means no qualifying document identified here.</p>" +
+          "<h2>Where the search reached</h2><p>167 schools with history paths plus eight additional regional studies schools. A separate check of 38 snapshots targeted Sul Ross 3304 and 4305. Some of those snapshots overlap the ten below. Each fraction counts downloaded index ranges against planned ranges. URL filtering misses some syllabi, including opaque file names. Zero means no qualifying document identified here.</p>" +
           data.scans
             .map((x) => esc(x[0]) + " &nbsp; " + x[1] + " / " + x[2])
             .join("<br>");
@@ -449,6 +462,10 @@
       $("more").hidden = a.length <= limit;
     }
     function change(i) {
+      if (i !== 2) {
+        $("school").value = "";
+        $("view").selectedIndex = 0;
+      }
       page = i;
       limit = i === 4 ? 100 : 40;
       $("query").value = "";

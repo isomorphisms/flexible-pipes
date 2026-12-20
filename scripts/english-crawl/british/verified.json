@@ -1,0 +1,122 @@
+[
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202220/ENGL_3304_D01.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "ANN4SNCNG2EXL3ISTD2EEQCQHPYS72BF",
+    "length": "823837",
+    "offset": "470854995",
+    "filename": "crawl-data/CC-MAIN-2024-22/segments/1715971684053.99/warc/CC-MAIN-20240530210614-20240531000614-00343.warc.gz",
+    "timestamp": "20240530224249",
+    "sha256": "ce08c59813c7efee2fec05ca3bd86733e7cd6ed67208b510fae955d79b31793e"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202310/ENG_4305_H04.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "QC6PQS6AFKIQ5TREXUL7UTWLSYISLG35",
+    "length": "885502",
+    "offset": "474321017",
+    "filename": "crawl-data/CC-MAIN-2024-22/segments/1715971684053.99/warc/CC-MAIN-20240530210614-20240531000614-00020.warc.gz",
+    "timestamp": "20240530231928",
+    "sha256": "001dac62531d33759a4ddfa4b7f4c03cf5def8ea63fe1c26518d9f19a6873cf8"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202310/ENGL_4305_H02.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "TUTRP32Q6YEZRWV2HLGZHMJQGVVO2TYY",
+    "length": "301725",
+    "offset": "458440910",
+    "filename": "crawl-data/CC-MAIN-2024-22/segments/1715971684053.99/warc/CC-MAIN-20240530210614-20240531000614-00334.warc.gz",
+    "timestamp": "20240530223627",
+    "sha256": "6613c4f8e09b0f98a63bf4a234685c881a34c2ed695df85fedd7928177479119"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202320/ENGL_3304_V01.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "EHIUR5LMIGXMSRTEIOSDLZACJNLDIGII",
+    "length": "295540",
+    "offset": "456275319",
+    "filename": "crawl-data/CC-MAIN-2024-22/segments/1715971684053.99/warc/CC-MAIN-20240530210614-20240531000614-00678.warc.gz",
+    "timestamp": "20240530230003",
+    "sha256": "f5e5f79f989921f758889d08605c7f547e1e1a3e751b0e7eea470994aae9f530"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202420/ENG_3304_W01.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "7FTYBF7JNVENXEM62DNYKCSBTVVZKOHA",
+    "length": "375424",
+    "offset": "463375522",
+    "filename": "crawl-data/CC-MAIN-2024-22/segments/1715971059221.97/warc/CC-MAIN-20240529072748-20240529102748-00232.warc.gz",
+    "timestamp": "20240529082903",
+    "sha256": "b6efb6e4931d13b4b6abe836fa060dc2c15da158101571b687e50eedc4fce6e0"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202420/ENGL_3304_W01.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "7FTYBF7JNVENXEM62DNYKCSBTVVZKOHA",
+    "length": "375427",
+    "offset": "459316453",
+    "filename": "crawl-data/CC-MAIN-2024-22/segments/1715971684053.99/warc/CC-MAIN-20240530210614-20240531000614-00324.warc.gz",
+    "timestamp": "20240530221443",
+    "sha256": "b6efb6e4931d13b4b6abe836fa060dc2c15da158101571b687e50eedc4fce6e0"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202520/ENG_3304_001.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "RVIA6BI3DUT3JOZIJJXME2NWQBKQIII7",
+    "length": "391537",
+    "offset": "460806475",
+    "filename": "crawl-data/CC-MAIN-2025-30/segments/1751906235605.94/warc/CC-MAIN-20250720052416-20250720082416-00116.warc.gz",
+    "timestamp": "20250720073634",
+    "sha256": "440d1f1e10cdced8816093b0fc47f53d7e8473eecbec4a8bd72b1ed7bf9896e1"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202420/ENG_3304_W01.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "7FTYBF7JNVENXEM62DNYKCSBTVVZKOHA",
+    "length": "375573",
+    "offset": "398683068",
+    "filename": "crawl-data/CC-MAIN-2025-47/segments/1762439647531.81/warc/CC-MAIN-20251117205931-20251117235931-00532.warc.gz",
+    "timestamp": "20251117215021",
+    "sha256": "b6efb6e4931d13b4b6abe836fa060dc2c15da158101571b687e50eedc4fce6e0"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202420/ENGL_3304_W01.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "7FTYBF7JNVENXEM62DNYKCSBTVVZKOHA",
+    "length": "375575",
+    "offset": "428218334",
+    "filename": "crawl-data/CC-MAIN-2025-47/segments/1762439647531.81/warc/CC-MAIN-20251117205931-20251117235931-00624.warc.gz",
+    "timestamp": "20251117220557",
+    "sha256": "b6efb6e4931d13b4b6abe836fa060dc2c15da158101571b687e50eedc4fce6e0"
+  },
+  {
+    "url": "https://srinfo.sulross.edu/hb2504/uploads/syllabi/202520/ENGL_3304_V01.pdf",
+    "mime": "application/pdf",
+    "mime-detected": "application/pdf",
+    "status": "200",
+    "digest": "RVIA6BI3DUT3JOZIJJXME2NWQBKQIII7",
+    "length": "391530",
+    "offset": "430490369",
+    "filename": "crawl-data/CC-MAIN-2025-47/segments/1762439343427.86/warc/CC-MAIN-20251113012000-20251113042000-00856.warc.gz",
+    "timestamp": "20251113031529",
+    "sha256": "440d1f1e10cdced8816093b0fc47f53d7e8473eecbec4a8bd72b1ed7bf9896e1"
+  }
+]

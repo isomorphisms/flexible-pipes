@@ -1,6 +1,6 @@
 import csv, zipfile, collections, json
 from pathlib import Path
-from build import mapping
+from build import mapping, plans
 
 assert mapping("sjsu.edu", "100WB") == ""
 assert mapping("sjsu.edu", "100W") == "Named course"
@@ -18,6 +18,7 @@ with zipfile.ZipFile("English-syllabi.zip") as z:
     assert collections.Counter(a["domain"] for a in feature) == {
         "sjsu.edu": 12,
         "tamiu.edu": 14,
+        "sulross.edu": 12,
     }
     assert all(a["source"] == "WARC" and a["observed"] == a["digest"] for a in feature)
     assert len([a for a in feature if a["slot"] == "Separate core survey"]) == 1
@@ -36,7 +37,14 @@ with zipfile.ZipFile("English-syllabi.zip") as z:
             assert len(z.read("texts/" + a["digest"] + ".txt").decode()) == int(
                 a["chars"]
             )
-for source in ["tyler.tsv", "discoveries.tsv", "reviewed.tsv", "selections.tsv"]:
+for source in [
+    "tyler.tsv",
+    "discoveries.tsv",
+    "reviewed.tsv",
+    "selections.tsv",
+    "sulross.tsv",
+    "review-extra.tsv",
+]:
     for line in csv.reader(open(source), delimiter="\t"):
         matches = [row for row in rows if row["digest"].startswith(line[0])]
         assert (
@@ -47,4 +55,13 @@ assert mapping("utep.edu", "3374", "ENGL") == "Listed option"
 assert mapping("apus.edu", "319", "LITR") == "Named course"
 assert mapping("apus.edu", "319", "ENGL") == ""
 assert mapping("dickinson.edu", "403") == "Named course"
+
+
+assert set(plans) <= set(
+    (r["domain"], r["prefix"], r["code"]) for r in rows if r["role"] and r["program"]
+)
+assert len(set(r["domain"] for r in rows if r["role"])) == 27
+assert len(set(r["slot"] for r in feature if r["domain"] == "sulross.edu")) == 12
+assert all(not r["role"] for r in rows if r["kind"] == "Code needs review")
+
 print("All evidence checks passed")
