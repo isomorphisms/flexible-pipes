@@ -10,3 +10,7 @@ A standalone research job. No model is needed to repeat downloads. Run from this
 6. `python build.py` emits the HTML and TSVs. Changed documents drop out until reviewed. Comparison uses normalized extracted text, so variants may remain and identical first 30 pages may collapse. Code, topic, term and name matching are heuristics. No course is automatically identified as required for a major.
 
 The raw cache stays local. The public outputs link to the institution. Large transfers include 108 MiB of index keys, about 559 MB of index ranges and the institutional responses. These scripts are exploratory and have no scheduled execution.
+
+## Assigned readings
+
+[Rehydrate the selected URLs and verify reviewed assignments](readings/README.md). This stage uses the original selection without another discovery pass.
