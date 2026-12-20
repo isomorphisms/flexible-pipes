@@ -14,3 +14,7 @@ The raw cache stays local. The public outputs link to the institution. Large tra
 ## Assigned readings
 
 [Rehydrate the selected URLs and verify reviewed assignments](readings/README.md). This stage uses the original selection without another discovery pass.
+
+## Major requirements
+
+[Rebuild the philosophy reporting frame and check campus coverage](curricula/README.md). Catalog work leaves the original syllabus selection unchanged.
