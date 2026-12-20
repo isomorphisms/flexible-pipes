@@ -115,6 +115,7 @@ def readme(rows):
     parts = [
         "# What would you read in an English major?",
         f"[Search the HTML reader]({PREVIEW}) · [Browse all 175 schools](schools.md) · [MIT Literature](mit.md) · [Scraping and assembly code]({RESEARCH})",
+        "If raw.githack.com shows an external content notice, choose **Open the page**. You can also read the course lists here on GitHub.",
         "Three possible selections follow. Each course links to the university’s original address. Instructors and years vary. No individual student’s transcript is implied. A current university page may have moved or changed.",
         f"Across ten Common Crawl snapshots and a separate 38-snapshot search for two Sul Ross courses, {n:,} distinct documents on {domains} school domains passed the syllabus screen. Of these, {matches:,} have a possible place in a reviewed curriculum, covering {codes:,} school, subject and number combinations. Some are electives or conditional matches. Different sections and versions can share a course number.",
         f"MIT’s separate Literature program has {len(pairs)} offerings with both a syllabus and readings. Of these, {calendar} also have a calendar.",

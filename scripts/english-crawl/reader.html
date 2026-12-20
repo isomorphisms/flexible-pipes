@@ -138,9 +138,9 @@
       </div>
       <h1>English major</h1>
       <p>
-        What would you read? Three possible routes through the major, assembled
-        from individual syllabi. Each route combines terms and instructors. Each
-        illustrates one selection of courses, with dates and sources below.
+        What would you read? Explore three possible course selections. Each
+        combines syllabi from different terms and instructors. Choose All
+        documents to search across schools.
       </p>
     </header>
     <nav>
@@ -428,13 +428,10 @@
             .toLowerCase()
             .includes(q),
         );
+      const unit =
+        page === 3 ? "school" : page === 5 ? "course offering" : "record";
       $("result").textContent =
-        a.length +
-        (page === 3
-          ? " schools"
-          : page === 5
-            ? " course offerings"
-            : " records");
+        a.length + " " + unit + (a.length === 1 ? "" : "s");
       $("list").innerHTML = a
         .slice(0, limit)
         .map((r) =>
