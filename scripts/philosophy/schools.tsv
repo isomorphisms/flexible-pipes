@@ -1,0 +1,168 @@
+school	domain	path
+Auburn University	auburn.edu	auburn-history-samples
+University of Alaska Fairbanks	uaf.edu	uaf-history-samples
+University of Arizona	arizona.edu	uarizona-history-samples
+Northern Arizona University	nau.edu	nau-history-samples
+University of Arkansas at Monticello	uamont.edu	uam-history-2023
+California Institute of Technology	caltech.edu	caltech-history-samples
+California State University-East Bay	csueastbay.edu	eastbay-history-samples
+California State University-Los Angeles	calstatela.edu	calstatela-history-samples
+California State University-Sacramento	csus.edu	sacstate-history-samples
+University of California-Santa Barbara	ucsb.edu	ucsb-history-samples
+Point Loma Nazarene University	pointloma.edu	plnu-history-samples
+San Diego State University	sdsu.edu	sdsu-history-samples
+San Jose State University	sjsu.edu	sjsu-history-samples
+Westmont College	westmont.edu	westmont-history-samples
+University of Colorado Boulder	colorado.edu	boulder-history-samples
+Colorado State University-Fort Collins	colostate.edu	colostate-history-samples
+Colorado Mesa University	coloradomesa.edu	coloradomesa-history-samples
+University of Connecticut	uconn.edu	uconn-history-samples
+Trinity College	trincoll.edu	trincoll-history-samples
+Yale University	yale.edu	yale-history-global-2024-2026
+University of Delaware	udel.edu	udel-history-samples
+American University	american.edu	american-history-samples
+University of Central Florida	ucf.edu	ucf-history-samples
+Florida Agricultural and Mechanical University	famu.edu	famu-history-samples
+Florida Atlantic University	fau.edu	fau-history-samples
+Florida International University	fiu.edu	fiu-history-samples
+Florida State University	fsu.edu	fsu-history-2026-example
+University of Florida	ufl.edu	ufl-history-samples
+University of North Florida	unf.edu	unf-history-samples
+University of South Florida	usf.edu	usf-history-2026-fuse
+University of West Florida	uwf.edu	uwf-history-samples
+Berry College	berry.edu	berry-history-samples
+Emory University	emory.edu	emory-history-samples
+Georgia Institute of Technology-Main Campus	gatech.edu	gatech-history-samples
+Wesleyan College	wesleyancollege.edu	wesleyanga-history-samples
+Chaminade University of Honolulu	chaminade.edu	chaminade-history-samples
+University of Hawaii at Hilo	hilo.hawaii.edu	hilo-history-samples
+Boise State University	boisestate.edu	boisestate-history-samples
+University of Idaho	uidaho.edu	uidaho-history-samples
+University of Chicago	uchicago.edu	chicago-history-sections
+University of Illinois Chicago	uic.edu	uic-history-samples
+Loyola University Chicago	luc.edu	luc-history-samples
+Southern Illinois University Edwardsville	siue.edu	siue-history-samples
+Hanover College	hanover.edu	hanover-history-samples
+Indiana State University	indianastate.edu	indianastate-history-samples
+Grinnell College	grinnell.edu	grinnell-history-2020-2023
+University of Iowa	uiowa.edu	uiowa-history-samples
+University of Northern Iowa	uni.edu	uni-history-samples
+University of Kansas	ku.edu	ku-history-samples
+University of Kentucky	uky.edu	uky-history-samples
+Lindsey Wilson University	lindsey.edu	lindsey-history-samples
+Western Kentucky University	wku.edu	wku-history-samples
+Loyola University New Orleans	loyno.edu	loyno-history-samples
+Bowdoin College	bowdoin.edu	bowdoin-history-samples
+Bowie State University	bowiestate.edu	bowiestate-history-samples
+University of Maryland-Baltimore County	umbc.edu	umbc-history-samples
+University of Maryland-College Park	umd.edu	umdcp-history-samples
+Boston University	bu.edu	bu-history-samples
+Clark University	clarku.edu	clarku-history-samples
+Harvard University	harvard.edu	harvard-history-samples
+College of the Holy Cross	holycross.edu	holycross-history-samples
+University of Massachusetts-Amherst	umass.edu	umassamherst-history-samples
+Massachusetts Institute of Technology	web.mit.edu	mit-history-2025-example
+Westfield State University	westfield.ma.edu	westfield-history-samples
+Andrews University	andrews.edu	andrews-history-samples
+Hope College	hope.edu	hope-history-samples
+University of Michigan-Ann Arbor	umich.edu	umich-history-samples
+Western Michigan University	wmich.edu	wmich-history-samples
+Bethany Lutheran College	blc.edu	blc-history-samples
+Macalester College	macalester.edu	macalester-history-samples
+University of Minnesota-Duluth	d.umn.edu	umduluth-history-samples
+Jackson State University	jsums.edu	jsums-history-samples
+University of Mississippi	olemiss.edu	olemiss-history-example
+Mississippi Valley State University	mvsu.edu	mvsu-history-2017-2019
+Calvary University	calvary.edu	calvary-history-samples
+Missouri Western State University	missouriwestern.edu	mwsu-history-samples
+University of Missouri-Columbia	missouri.edu	mizzou-history-samples
+Truman State University	truman.edu	truman-history-samples
+Missouri State University-Springfield	missouristate.edu	mostate-history-samples
+Montana State University	montana.edu	montana-history-samples
+University of Nebraska-Lincoln	unl.edu	unl-history-samples
+University of Nevada-Las Vegas	unlv.edu	unlv-history-samples
+University of New Hampshire-Main Campus	unh.edu	unh-history-samples
+New Jersey Institute of Technology	njit.edu	njit-history-samples
+Princeton University	princeton.edu	princeton-history-samples
+Rutgers University-Camden	camden.rutgers.edu	rutgers-camden-history-samples
+Rutgers University-New Brunswick	newbrunswick.rutgers.edu	rutgers-nb-history-samples
+Rutgers University-Newark	newark.rutgers.edu	rutgers-newark-history-samples
+William Paterson University of New Jersey	wpunj.edu	wpunj-history-samples
+University of New Mexico-Main Campus	unm.edu	unm-history-samples
+CUNY Bernard M Baruch College	baruch.cuny.edu	baruch-history-samples
+CUNY Hunter College	hunter.cuny.edu	hunter-history-samples
+CUNY York College	york.cuny.edu	york-cuny-history-samples
+University of Rochester	rochester.edu	rochester-history-samples
+SUNY Buffalo State University	suny.buffalostate.edu	buffalostate-history-samples
+State University of New York at Cortland	www2.cortland.edu	cortland-history-samples
+Yeshiva University	yu.edu	yeshiva-history-samples
+Fayetteville State University	uncfsu.edu	uncfsu-history-samples
+University of North Carolina at Greensboro	uncg.edu	uncg-history-samples
+University of North Dakota	und.edu	und-history-samples
+Kent State University at Kent	kent.edu	kent-history-samples
+Kenyon College	kenyon.edu	kenyon-history-samples
+Miami University-Oxford	miamioh.edu	miami-history-2026-example
+Oberlin College	oberlin.edu	oberlin-history-samples
+Ohio State University-Main Campus	osu.edu	osu-history-samples
+University of Toledo	utoledo.edu	utoledo-history-samples
+Wright State University-Main Campus	wright.edu	wright-history-samples
+Youngstown State University	ysu.edu	ysu-history-samples
+University of Oklahoma-Norman Campus	ou.edu	ounorman-history-samples
+Lewis & Clark College	lclark.edu	lclark-history-samples
+University of Oregon	uoregon.edu	uoregon-history-samples
+Portland State University	pdx.edu	pdx-history-samples
+Reed College	reed.edu	reed-history-2010-2014
+Willamette University	willamette.edu	willamette-history-samples
+Dickinson College	dickinson.edu	dickinson-history-samples
+King's College	kings.edu	kingspa-history-samples
+Moravian University	moravian.edu	moravian-history-samples
+University of Pittsburgh-Pittsburgh Campus	pitt.edu	pitt-history-samples
+University of Rhode Island	web.uri.edu	uri-history-samples
+College of Charleston	charleston.edu	charleston-history-samples
+Northern State University	northern.edu	northernstate-history-samples
+University of South Dakota	usd.edu	usouthdakota-history-samples
+Middle Tennessee State University	mtsu.edu	mtsu-history-samples
+The University of Tennessee-Chattanooga	utc.edu	utc-history-2016
+Texas A & M University-Corpus Christi	tamucc.edu	tamucc-history-samples
+University of Houston-Clear Lake	uhcl.edu	uhcl-history-samples
+University of Houston-Downtown	uhd.edu	uhd-history-samples
+University of Houston	uh.edu	uh-history-samples
+Texas A & M International University	tamiu.edu	tamiu-history-samples
+Midwestern State University	msutexas.edu	msutexas-history-samples
+University of North Texas	unt.edu	unt-history-samples
+Rice University	rice.edu	rice-history-samples
+Sam Houston State University	shsu.edu	shsu-history-samples
+Southern Methodist University	smu.edu	smu-history-samples
+Stephen F Austin State University	sfasu.edu	sfasu-history-samples
+Texas State University	txst.edu	txstate-history-samples
+Sul Ross State University	sulross.edu	sulross-history-samples
+Texas A&M University-College Station	tamu.edu	tamu-history-samples
+The University of Texas at Austin	utexas.edu	utexas-history-samples
+The University of Texas at Dallas	utdallas.edu	utdallas-history-samples
+The University of Texas at El Paso	utep.edu	utep-history-samples
+The University of Texas at Tyler	uttyler.edu	uttyler-history-samples
+Texas Southern University	tsu.edu	tsu-history-samples
+Southern Utah University	suu.edu	suu-history-samples
+Utah State University	usu.edu	usu-history-samples
+University of Utah	utah.edu	utah-history-samples
+Middlebury College	middlebury.edu	middlebury-history-samples
+George Mason University	gmu.edu	gmu-history-samples
+Longwood University	longwood.edu	longwood-history-samples
+Mary Baldwin University	marybaldwin.edu	marybaldwin-history-samples
+Norfolk State University	nsu.edu	nsu-history-samples
+Old Dominion University	odu.edu	odu-history-samples
+University of Washington-Seattle Campus	washington.edu	uwseattle-history-samples
+Marshall University	marshall.edu	marshall-history-samples
+University of Wisconsin-Madison	wisc.edu	uwmadison-history-samples
+University of Wisconsin-Milwaukee	uwm.edu	uwm-history-samples
+University of Wyoming	uwyo.edu	uwyo-history-samples
+University of Guam	uog.edu	uog-history-samples
+University of Puerto Rico-Mayaguez	uprm.edu	uprm-history-samples
+Purdue University-Main Campus	purdue.edu	purdue-history-samples
+Florida Gulf Coast University	fgcu.edu	fgcu-history-samples
+Georgia Gwinnett College	ggc.edu	ggc-history-samples
+American Public University System	apus.edu	apus-history-samples
+Texas A&M University-San Antonio	tamusa.edu	tamusa-history-samples
+University of North Georgia	ung.edu	ung-history-samples
+University of North Texas at Dallas	untdallas.edu	untdallas-history-samples
+Kennesaw State University	kennesaw.edu	kennesaw-history-samples
