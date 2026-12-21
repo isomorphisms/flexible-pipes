@@ -19,7 +19,7 @@
     },
     "kitchen_preparation": {
       "repository": "isomorphisms/kitchen",
-      "commit": "9f6655b09e13bbb8c4df088461f9b998f5d60fb9",
+      "commit": "ad55f2870e3edf052e4e5319762a40996180c428",
       "entry": "tasks/ike-build/prepare.grease",
       "body": "tasks/ike-build/2.grease"
     },
@@ -29,7 +29,7 @@
     },
     "prepared_oracle": {
       "repository": "isomorphisms/ai-ci",
-      "commit": "f273a67fcf50435894a21366b2ea1e86589c9915"
+      "commit": "73fadf1ed687ce6a4251d793028861ac86fd7088"
     },
     "receipt_verifier": {
       "repository": "isomorphisms/ai-ci",
