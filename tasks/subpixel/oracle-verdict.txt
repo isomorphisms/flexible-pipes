@@ -1,0 +1,2 @@
+aici independent subpixel curvature oracle: PASS
+AICI_SUBPIXEL_ACCEPT independent 3x3/5x5 rational coverage and four source mutants: PASS

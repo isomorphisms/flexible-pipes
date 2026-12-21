@@ -100,8 +100,7 @@
         "--kill-after=10s",
         "60s",
         "_subpixel/grease",
-        "_subpixel/kitchen/tasks/subpixel/5.grease",
-        "seal",
+        "tasks/subpixel/seal.grease",
         "{{workspace}}"
       ],
       "cwd": "."

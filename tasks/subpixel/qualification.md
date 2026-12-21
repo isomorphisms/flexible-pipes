@@ -1,7 +1,7 @@
 # Registration qualification
 
 The native Grease refusal suite exercises missing FP parameters, a corrupted
-runtime/recipe material set, and an actual mismatched producer commit. Each
+runtime and an actual mismatched producer commit. Each
 refusal must occur before build or evidence creation; unrelated runtime errors
 do not count as the expected refusal.
 
@@ -14,7 +14,9 @@ driver with the checked runtime path as its argument. This changes the runner
 interface, not the script interpreter. The failed attempt is not a build pass.
 
 Kitchen's versioned notes retain the native Grease strict-errexit/environment
-findings and exact generated-output boundary. The current recipe is version 4.
+findings and exact generated-output boundary. Recipe 5 handles the source, tool
+and producer phases. The shared Ike adapter handles independent acceptance.
+The adapter's launch is checked alongside the observed Ike process.
 
 A matching native-runtime probe also established that inherited variables are
 read through `ENV`, not as implicit shell locals. The workflow now binds

@@ -1,0 +1,27 @@
+#!/usr/bin/env grease
+set -o errexit -o nounset -o pipefail
+if (int($#) !== 1) { exit 2 }
+var root = "$1"
+var evidence = "$root/_subpixel/evidence"
+var observation = "$evidence/ike-caller"
+var invocation = "$(sha256sum < "$observation/invocation.grease" | cut -d ' ' -f1)"
+var receipt = "$(sha256sum < "$observation/build-attempt/ike.tsv" | cut -d ' ' -f1)"
+printf 'invocation_sha256\t%s\naccepted_receipt_sha256\t%s\ncaller_plan_verdict\tPASS\n' \
+    "$invocation" "$receipt" | cmp - "$observation/result.tsv"
+cmp "$observation/build-attempt/ike.tsv" "$evidence/independent.tsv"
+sha256sum -c "$observation/inputs.sha256"
+sha256sum -c "$observation/result.sha256"
+for result in "$evidence/result.tsv" "$evidence/result.sha256" {
+    test ! -e "$result"
+    test ! -L "$result"
+}
+var staging = "$(mktemp -d "$evidence/seal.XXXXXXXX")"
+sha256sum "$evidence/producer.tsv" "$evidence/independent.tsv" \
+    "$evidence/curve-3x3-vs-5x5.ppm" "$evidence/receipt-negatives.tsv" \
+    "$observation/result.tsv" "$observation/result.sha256" > "$staging/result.sha256"
+printf 'host_baseline\tPASS\nwhole_curve_engine\tNOT_IMPLEMENTED\nproduction_admission\tNOT_ACCEPTED\nphysical_A1_C67\tNOT_RUN\n' > "$staging/result.tsv"
+ln -T "$staging/result.sha256" "$evidence/result.sha256"
+ln -T "$staging/result.tsv" "$evidence/result.tsv"
+rm -- "$staging/result.sha256" "$staging/result.tsv"
+rmdir "$staging"
+printf '\033[32mPASS\033[0m pinned subpixel host qualification sealed\n'

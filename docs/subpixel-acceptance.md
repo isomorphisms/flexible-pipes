@@ -4,8 +4,9 @@
 Its immutable inputs are recorded in `registry/subpixel-acceptance.json` and
 materialized by `.github/workflows/subpixel-acceptance.yml`. Kitchen version 5
 performs source preflight, builds the pinned ICK compiler and Ike, runs the actual
-producer preview, then runs the independently pinned ai-ci oracle, four compiled
-source mutants and two forged-receipt negatives. FP captures each stage's real
+producer preview. Flexible Pipes seals the final result. The shared Kitchen Ike preparation
+adapter runs the independently pinned ai-ci oracle. The caller checks the four
+compiled source mutants and two forged-receipt negatives. FP captures each stage's real
 exit status, output hashes and the executing control commit. Child timeouts bound
 the compiler build and subsequent executions.
 
@@ -20,20 +21,43 @@ absolute parameter is checked by the pinned Kitchen recipe. Missing parameters,
 changed runtime/recipe digests and mismatched producer revisions are tested to
 stop before build. Previous output directories are refused rather than reused.
 
-In the independent phase, Flexible Pipes supplies `tasks/subpixel/caller-plan.tsv`
-for the committed `accept` rule and its one `sh accept.sh` recipe, using the
-literal `POSIX-system()` runner. It compiles the independently pinned ai-ci
-verifier with ICK, checks the committed Ikefile and previously observed Ike
-digests, and freezes the attempt inputs before invoking Kitchen. The Ike digest
-comes from two independent runs of the same pinned FP bootstrap. An external
-process trace requires exactly one successful launch of the pinned Ike
-executable with target `accept` and records its process exit. The caller checks
-the fresh receipt against its plan and separately rejects an actual successful
-Ike run with no recipe events. The numerical oracle and existing receipt
-negatives still run inside Kitchen. The retained `ike-caller/` observations
-bind the attempt, plan, source guards, launch, accepted receipt and oracle
-outputs. The trace observes a source-pinned disposable host fixture running
-under one runner account.
+The independent phase advances BUILD-CAMPAIGN-01 through the existing
+[Flexible Pipes Ike adoption job](https://github.com/isomorphisms/flexible-pipes/issues/79).
+Flexible Pipes owns the expected ordered rule and recipe events in
+`tasks/subpixel/caller-plan.tsv`. It binds the admitted Grease executable as
+Ike's external-source-file runner and supplies a digest-checked TSV of the four
+recipe input paths. Kitchen checks the committed `subpixel/Ikefile` and its
+checkout, then emits the standalone program. Two launches from unrelated
+directories must emit exactly the independently assembled prefix and the
+committed Kitchen body. The caller freezes the approved bytes and runs them
+under the existing process observer. The observer requires the prepared
+program's exact arguments and one successful launch of the pinned
+`ike accept` executable with exit zero.
+
+The ai-ci verifier checks the actual receipt against the caller plan, and the
+existing Subpixel receipt checker verifies the runner and graph identities.
+The caller rejects substituted programs, plans, bindings and Ike, stale source,
+reused attempts, forged receipts and an actual successful no-recipe Ike run.
+The final seal binds the observed launch, approved program, accepted receipt,
+inputs and outputs.
+
+The numeric oracle independently checks exact rational sample coverage and
+alpha blending. Its transcript and the exact diagnoses of all four compiled
+mutants are checked against caller expectations. The preview has an additional
+byte-level check. Its expected P6 header is `P6\n192 72\n255\n`, followed by two
+96 × 72 panels side by side in row order. For each `t = i/384` for
+`i = 0…384`, use the cubic point
+`P(t) = (8 + 57t + 69t² − 46t³, 62 − 168t + 360t² − 242t³)`.
+With `s = |P′|`, unit tangent `T = P′/s` and normal `N = (−T_y, T_x)`,
+the graph coefficients are `a₂ = (N·P″)/(2s²)` and
+`a₃ = ((N·P‴)/s³ − 3(T·P″)(N·P″)/s⁴)/6`.
+In panel `j ∈ {0,1}`, consider the radius-`(j+1)` neighborhood of each
+rounded point. For each in-bounds pixel, project its 8 × 8 midpoint samples
+(offsets `(2k−7)/16` on each axis) onto tangent/normal coordinates `u,v`
+relative to `P(t)`. Union the samples satisfying `|u| ≤ 1.5` and
+`|v − (a₂ + j a₃u)u²| ≤ 0.52` over `t`. A pixel with `n` occupied samples
+has RGB channels `floor((255(64−n)+32)/64)`. These bytes match the earlier
+host artifact and their SHA-256 is recorded in `caller-outputs.sha256`.
 
 The workflow builds the pinned native D Grease fixture runtime from source using
 ai-ci's shared action. The staged `_subpixel/grease` must match both the committed

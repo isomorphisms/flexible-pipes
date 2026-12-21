@@ -41,6 +41,13 @@ jobs:
           ref: 3469b4d760b76a8921da5f3fbb2cddb886081933
           path: _subpixel/kitchen
           persist-credentials: false
+      - name: Materialize pinned Kitchen Ike preparation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/kitchen
+          ref: 9f6655b09e13bbb8c4df088461f9b998f5d60fb9
+          path: _subpixel/kitchen-preparation
+          persist-credentials: false
       - name: Materialize exact producer
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -49,18 +56,25 @@ jobs:
           path: _subpixel/producer
           fetch-depth: 0
           persist-credentials: false
-      - name: Materialize independent oracle
+      - name: Materialize ai-ci source expected by Kitchen recipe 5
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
           ref: abcd1a657845badf539b9699da98d1e124ea2c6b
           path: _subpixel/aici
           persist-credentials: false
+      - name: Materialize independent oracle for shared preparation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: f273a67fcf50435894a21366b2ea1e86589c9915
+          path: _subpixel/prepared-oracle
+          persist-credentials: false
       - name: Materialize the caller-plan receipt verifier
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 830136013270d136f2c01a91f15e1add30a7df1b
+          ref: df61759fe40e78ffd0d06f8aac0ceedc013af4d6
           path: _subpixel/receipt-verifier
           persist-credentials: false
       - name: Materialize owned ICK and retained GCC reference

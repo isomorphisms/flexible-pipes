@@ -15,92 +15,221 @@ printf '%s\n' "$attempt" | grep -Eq '^[0-9]+:[0-9]+:[A-Za-z0-9_-]+:[A-Za-z0-9_-]
 var inputs = "$root/_subpixel"
 var evidence = "$inputs/evidence"
 var observation = "$evidence/ike-caller"
+var build_attempt = "$observation/build-attempt"
+var grease = "$inputs/grease"
 var ike = "$inputs/bin/ike"
 var compiler = "$inputs/ick/stage/bin/x86_64-linux-gnu-gcc"
+var linker = "$(realpath -e /usr/bin/x86_64-linux-gnu-gcc)"
+var leaf = "$inputs/producer"
+var kitchen = "$inputs/kitchen-preparation"
+var kitchen_head = '9f6655b09e13bbb8c4df088461f9b998f5d60fb9'
+var prepare = "$kitchen/tasks/ike-build/prepare.grease"
+var body = "$kitchen/tasks/ike-build/2.grease"
 var verifier_source = "$inputs/receipt-verifier"
-var verifier_head = '830136013270d136f2c01a91f15e1add30a7df1b'
+var verifier_head = 'df61759fe40e78ffd0d06f8aac0ceedc013af4d6'
 var verifier = "$observation/verify-receipt"
 var guard = "$verifier_source/source-integrity/run.sh"
-var oracle = "$inputs/aici"
-var oracle_head = 'abcd1a657845badf539b9699da98d1e124ea2c6b'
+var oracle = "$inputs/prepared-oracle"
+var oracle_head = 'f273a67fcf50435894a21366b2ea1e86589c9915'
 var ike_head = 'a92fe68bf8aad8dfcfe9f7a7abd84e07290f7fe0'
 var graph = "$oracle/subpixel/Ikefile"
-var receipt = "$evidence/independent.tsv"
 var caller = "$root/tasks/subpixel"
+var receipt = "$build_attempt/ike.tsv"
+var program = "$observation/invocation.grease"
+var expected_program = "$observation/expected-invocation.grease"
+var plan = "$observation/plan.tsv"
+var bindings = "$observation/bindings.tsv"
 
+proc hash (file) {
+    sha256sum < "$file" | cut -d ' ' -f1
+}
+proc hex (value) {
+    printf '%s' "$value" | od -An -v -tx1 | tr -d ' \n'
+}
+
+test "$(git -C "$kitchen" rev-parse HEAD)" = "$kitchen_head"
 test "$(git -C "$verifier_source" rev-parse HEAD)" = "$verifier_head"
 git -C "$verifier_source" diff HEAD --quiet
+sha256sum -c "$caller/materials.sha256"
 sha256sum -c "$caller/caller-materials.sha256"
 sha256sum -c "$evidence/toolchain.sha256"
-test "$ike" = "$(realpath -- "$ike")"
-test ! -e "$receipt"
-test ! -L "$receipt"
+test -s "$evidence/producer.tsv"
+test ! -e "$evidence/independent.tsv"
+test ! -L "$evidence/independent.tsv"
 test -x /usr/bin/strace
+# The oracle graph runs inside this checkout. Refuse even ignored inputs here.
+test -z "$(git -C "$oracle" ls-files --others)"
 mkdir -m 700 "$observation"
-cp "$caller/caller-plan.tsv" "$observation/plan.tsv"
 install -m 500 "$ike" "$observation/ike.bin"
 cmp "$ike" "$observation/ike.bin"
 
-# Compile the separately pinned verifier with the exact driver the Kitchen
-# bootstrap supplied, then link the object using the existing host boundary.
+# This plan comes from FP's expected events and the admitted external runner.
+printf 'schema\tike-fresh-plan-v1\nselected_target_hex\t616363657074\nrecipe_runner_mode\texternal-source-file\nrecipe_runner_identity_hex\t%s\n' \
+    "$(hex "$grease")" > "$plan"
+cat "$caller/caller-plan.tsv" >> "$plan"
+printf '%s\t%s\n' ICK_SOURCE_DIR "$inputs/ick" ICK_CC "$compiler" \
+    HOST_LINKER "$linker" LEAF_ROOT "$leaf" > "$bindings"
+
+# Compile the separately pinned verifier with the existing owned ICK driver.
 "$compiler" -std=c17 -Wall -Wextra -Werror -pedantic -O2 -fPIC \
     -c "$verifier_source/ike/verify_receipt.c" -o "$observation/verifier.o"
-/usr/bin/x86_64-linux-gnu-gcc "$observation/verifier.o" -o "$verifier"
+"$linker" "$observation/verifier.o" -o "$verifier"
 
-var graph_digest = "$(sha256sum "$graph" | cut -d ' ' -f1)"
+var ike_digest = "$(hash "$ike")"
+var grease_digest = "$(hash "$grease")"
+var graph_digest = "$(hash "$graph")"
+var verifier_digest = "$(hash "$verifier")"
+var plan_digest = "$(hash "$plan")"
+var bindings_digest = "$(hash "$bindings")"
 var identity = "sha256:$graph_digest"
 var frontend = "$(realpath -- "$("$compiler" -print-prog-name=cc1)")"
 case "$frontend" in "$inputs"/ick/stage/libexec/gcc/x86_64-linux-gnu/*/cc1) ;; *) echo 'unowned ICK frontend' >&2; exit 2 ;; esac
 test -x "$frontend"
-sha256sum "$graph" "$observation/plan.tsv" "$caller/caller-plan.tsv" "$caller/caller-materials.sha256" \
-    "$caller/independent-acceptance.grease" "$caller/observe-ike-exec.awk" "$guard" \
-    "$inputs/grease" "$inputs/kitchen/tasks/subpixel/5.grease" /usr/bin/strace "$verifier" "$ike" "$observation/ike.bin" "$compiler" "$frontend" \
-    "$evidence/toolchain.sha256" "$evidence/producer.tsv" "$evidence/curve-3x3-vs-5x5.ppm" > "$observation/inputs.sha256"
-var admitted = "$(sha256sum "$observation/inputs.sha256" | cut -d ' ' -f1)"
-printf '%s\t%s\n' schema fp-subpixel-ike-host-attempt-v1 scope host-fixture attempt "$attempt" \
-    fp_commit "$expected_head" oracle_commit "$oracle_head" verifier_commit "$verifier_head" \
-    ike_commit "$ike_head" input_manifest_sha256 "$admitted" > "$observation/attempt.tsv"
-var attempt_digest = "$(sha256sum "$observation/attempt.tsv" | cut -d ' ' -f1)"
 
-# Trace from outside Kitchen and keep each process in a separate trace file.
-# Keep this observation separate from the raw receipt Ike writes.
+proc prepare_invocation (source_commit, input_plan, input_bindings, input_ike, ...target) {
+    "$grease" "$prepare" --recipe-context subpixel "$input_bindings" "$bindings_digest" \
+        "$oracle" "$source_commit" "$input_ike" "$ike_digest" "$grease" "$grease_digest" \
+        "$graph_digest" "$verifier" "$verifier_digest" "$input_plan" "$plan_digest" accept @target
+}
+
+# Save the actual standalone bytes and independently specify the exact prefix.
+# Fixed host paths and hexadecimal digests require no additional quoting.
+var launch_a = "$observation/emit with spaces"
+var launch_b = "$observation/emit with 'quotes'"
+mkdir "$launch_a" "$launch_b"
+cd -- "$launch_a"
+prepare_invocation "$oracle_head" "$plan" "$bindings" "$ike" > "$program"
+cd -- "$launch_b"
+prepare_invocation "$oracle_head" "$plan" "$bindings" "$ike" accept > "$observation/explicit.grease"
+cd -- "$root"
+{
+    printf '%s\n' '#!/usr/bin/env grease'
+    printf "set -- run-context 'subpixel' '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s' '%s' 'accept' \"\$@\"\n" \
+        "$bindings" "$bindings_digest" "$oracle" "$oracle_head" "$ike" "$ike_digest" "$grease" \
+        "$grease_digest" "$graph_digest" "$verifier" "$verifier_digest" "$plan" "$plan_digest"
+    cat "$body"
+} > "$expected_program"
+cmp "$expected_program" "$program"
+cmp "$expected_program" "$observation/explicit.grease"
+
+var controls = "$observation/controls"
+mkdir "$controls"
+printf 'substituted plan\n' > "$controls/plan.tsv"
+printf 'substituted recipe inputs\n' > "$controls/bindings.tsv"
+install -m 500 /usr/bin/true "$controls/ike"
+try { prepare_invocation "$ike_head" "$plan" "$bindings" "$ike" } > "$controls/stale.stdout" 2> "$controls/stale.log"
+if (_error.code !== 2) { exit 1 }
+grep -F 'source revision mismatch' "$controls/stale.log"
+try { prepare_invocation "$oracle_head" "$controls/plan.tsv" "$bindings" "$ike" } > "$controls/plan.stdout" 2> "$controls/plan.log"
+if (_error.code !== 2) { exit 1 }
+grep -F 'plan digest mismatch' "$controls/plan.log"
+try { prepare_invocation "$oracle_head" "$plan" "$controls/bindings.tsv" "$ike" } > "$controls/bindings.stdout" 2> "$controls/bindings.log"
+if (_error.code !== 2) { exit 1 }
+grep -F 'bindings digest mismatch' "$controls/bindings.log"
+try { prepare_invocation "$oracle_head" "$plan" "$bindings" "$controls/ike" } > "$controls/ike.stdout" 2> "$controls/ike.log"
+if (_error.code !== 2) { exit 1 }
+grep -F 'Ike digest mismatch' "$controls/ike.log"
+for refused in stale plan bindings ike {
+    test ! -s "$controls/$refused.stdout"
+}
+cat "$program" > "$controls/invocation.grease"
+printf '\n# different bytes\n' >> "$controls/invocation.grease"
+try { cmp "$expected_program" "$controls/invocation.grease" } > "$controls/program.log" 2>&1
+if (_error.code !== 1) { exit 1 }
+test ! -e "$build_attempt"
+
+sha256sum "$graph" "$plan" "$bindings" "$program" "$expected_program" "$observation/explicit.grease" \
+    "$caller/caller-plan.tsv" "$caller/materials.sha256" "$caller/caller-materials.sha256" \
+    "$caller/caller-outputs.sha256" "$caller/oracle-verdict.txt" \
+    "$caller/independent-acceptance.grease" "$caller/observe-ike-exec.awk" "$guard" \
+    "$grease" "$prepare" "$body" "$oracle/subpixel/accept.sh" "$oracle/subpixel/verify.c" \
+    "$oracle/subpixel/receipt_check.c" /usr/bin/strace "$verifier" "$ike" "$observation/ike.bin" \
+    "$compiler" "$frontend" "$linker" "$evidence/toolchain.sha256" "$evidence/producer.tsv" \
+    "$evidence/curve-3x3-vs-5x5.ppm" > "$observation/inputs.sha256"
+var admitted = "$(hash "$observation/inputs.sha256")"
+var program_digest = "$(hash "$expected_program")"
+printf '%s\t%s\n' schema fp-subpixel-ike-host-attempt-v2 scope host-fixture attempt "$attempt" \
+    fp_commit "$expected_head" kitchen_preparation_commit "$kitchen_head" oracle_commit "$oracle_head" \
+    verifier_commit "$verifier_head" ike_commit "$ike_head" invocation_sha256 "$program_digest" \
+    input_manifest_sha256 "$admitted" > "$observation/attempt.tsv"
+var attempt_digest = "$(hash "$observation/attempt.tsv")"
+
+# Keep an observation of the actual generated entry point and its real Ike child.
+test "$(hash "$program")" = "$program_digest"
+sha256sum -c "$observation/inputs.sha256"
 sh "$guard" "$inputs/ike" dilapidated-shed/ike "$ike_head" "$observation/ike-source" -- \
     sh "$guard" "$oracle" isomorphisms/ai-ci "$oracle_head" "$observation/oracle-source" -- \
     /usr/bin/strace -ff -s 4096 -e trace=execve,execveat -o "$observation/nested.exec" -- \
-    "$inputs/grease" "$inputs/kitchen/tasks/subpixel/5.grease" independent "$root"
+    "$grease" "$program" "$build_attempt" > "$evidence/independent.log" 2>&1
 
-test "$(sha256sum "$observation/attempt.tsv" | cut -d ' ' -f1)" = "$attempt_digest"
-test "$(sha256sum "$observation/inputs.sha256" | cut -d ' ' -f1)" = "$admitted"
+test "$(hash "$observation/attempt.tsv")" = "$attempt_digest"
+test "$(hash "$observation/inputs.sha256")" = "$admitted"
 sha256sum -c "$observation/inputs.sha256"
+test -z "$(git -C "$oracle" ls-files --others)"
 find "$observation" -maxdepth 1 -type f -name 'nested.exec.*' | LC_ALL=C sort > "$observation/trace-files.txt"
-awk -v ike="$ike" -f "$caller/observe-ike-exec.awk" "$observation/trace-files.txt" > "$observation/launch.tsv"
+awk -v ike="$ike" -v grease="$grease" -v program="$program" -v attempt="$build_attempt" \
+    -f "$caller/observe-ike-exec.awk" "$observation/trace-files.txt" > "$observation/launch.tsv"
 test -f "$receipt"
 test ! -L "$receipt"
-var accepted_receipt = "$(sha256sum "$receipt" | cut -d ' ' -f1)"
-"$verifier" verify-plan "$receipt" "$identity" "$observation/plan.tsv"
-test "$(sha256sum "$receipt" | cut -d ' ' -f1)" = "$accepted_receipt"
+printf '0\n' | cmp - "$build_attempt/ike.exit"
+var accepted_receipt = "$(hash "$receipt")"
+"$verifier" verify-plan "$receipt" "$identity" "$plan"
 
-# A real successful Ike invocation can omit all recipes on a future-dated
-# target. Exercise it separately and require the fresh verifier to reject it.
+# Require the exact independent oracle verdicts, mutant diagnoses and preview.
+grep -E '^(aici independent subpixel curvature oracle:|AICI_SUBPIXEL_ACCEPT )' \
+    "$evidence/independent.log" > "$observation/oracle-verdict.txt"
+cmp "$caller/oracle-verdict.txt" "$observation/oracle-verdict.txt"
+var oracle_build = "$build_attempt/build"
+for mutant in 3 5 plane framebuffer {
+    cp "$oracle_build/mutant-$mutant.log" "$evidence/"
+}
+sha256sum -c "$caller/caller-outputs.sha256"
+
+# Keep the independent oracle's stricter leaf receipt checker as well.
+var receipt_checker = "$oracle_build/receipt-check"
+"$receipt_checker" "$receipt" "$identity" "$grease"
+awk '{ if ($0 == "final_result\tPASS") print "final_result\tFAIL"; else print }' "$receipt" > "$evidence/bad-final.tsv"
+try { "$receipt_checker" "$evidence/bad-final.tsv" "$identity" "$grease" } > "$evidence/bad-final.log" 2>&1
+if (_error.code !== 1) { echo 'forged final receipt accepted' >&2; exit 1 }
+grep -F 'AICI_SUBPIXEL_RECEIPT_REJECT final result' "$evidence/bad-final.log"
+awk -F '\t' '{ if ($1 == "selected_target_hex") print "selected_target_hex\t00"; else print }' "$receipt" > "$evidence/bad-target.tsv"
+try { "$receipt_checker" "$evidence/bad-target.tsv" "$identity" "$grease" } > "$evidence/bad-target.log" 2>&1
+if (_error.code !== 1) { echo 'forged selected-target receipt accepted' >&2; exit 1 }
+grep -F 'AICI_SUBPIXEL_RECEIPT_REJECT selected target' "$evidence/bad-target.log"
+printf 'receipt_negatives\tPASS\n' > "$evidence/receipt-negatives.tsv"
+
+try { "$grease" "$program" "$build_attempt" } > "$controls/reused.log" 2>&1
+if (_error.code !== 2) { exit 1 }
+grep -F 'attempt already exists' "$controls/reused.log"
+
+# A real matching-runner Ike invocation can succeed while skipping every recipe.
 var noop = "$observation/zero-recipe"
 mkdir -m 700 "$noop"
 cp "$graph" "$oracle/subpixel/accept.sh" "$oracle/subpixel/verify.c" "$oracle/subpixel/receipt_check.c" "$noop/"
 cd -- "$noop"
 touch -t 203801010000 accept
-env -u IKE_RECIPE_RUNNER IKE_IKEFILE_IDENTITY="$identity" IKE_RECEIPT="$noop/receipt.tsv" "$ike" accept
-try { "$verifier" verify-plan "$noop/receipt.tsv" "$identity" "$observation/plan.tsv" } > "$noop/reject.log" 2>&1
+env -i PATH=/usr/bin:/bin LC_ALL=C IKE_RECIPE_RUNNER="$grease" \
+    IKE_IKEFILE_IDENTITY="$identity" IKE_RECEIPT="$noop/receipt.tsv" "$ike" accept
+try { "$verifier" verify-plan "$noop/receipt.tsv" "$identity" "$plan" } > "$noop/reject.log" 2>&1
 if (_error.code !== 1) { echo 'fresh caller verifier accepted a zero-recipe build' >&2; exit 1 }
 grep -Fx 'aici-ike-receipt: missing required recipe in fresh build' "$noop/reject.log"
 test ! -e "$noop/build"
-test "$(sha256sum "$receipt" | cut -d ' ' -f1)" = "$accepted_receipt"
+test "$(hash "$receipt")" = "$accepted_receipt"
+cd -- "$root"
+cp "$receipt" "$evidence/independent.tsv"
+cmp "$receipt" "$evidence/independent.tsv"
 
 sha256sum "$observation/attempt.tsv" "$observation/inputs.sha256" "$observation/launch.tsv" \
-    "$observation/trace-files.txt" \
+    "$program" "$expected_program" "$observation/explicit.grease" "$plan" "$bindings" \
+    "$observation/oracle-verdict.txt" "$observation/trace-files.txt" \
     "$observation/ike-source/before.tsv" "$observation/ike-source/command.tsv" "$observation/ike-source/after.tsv" \
     "$observation/oracle-source/before.tsv" "$observation/oracle-source/command.tsv" "$observation/oracle-source/after.tsv" \
-    "$receipt" "$evidence/independent.log" "$evidence/receipt-negatives.tsv" \
+    "$receipt" "$build_attempt/ike.exit" "$evidence/independent.tsv" "$evidence/independent.log" \
+    "$receipt_checker" "$oracle_build/independent-verify" "$evidence/receipt-negatives.tsv" \
+    "$evidence/bad-final.tsv" "$evidence/bad-final.log" "$evidence/bad-target.tsv" "$evidence/bad-target.log" \
     "$evidence/mutant-3.log" "$evidence/mutant-5.log" "$evidence/mutant-plane.log" "$evidence/mutant-framebuffer.log" \
-    "$noop/receipt.tsv" "$noop/reject.log" > "$observation/result.sha256"
+    "$controls"/* "$noop/receipt.tsv" "$noop/reject.log" > "$observation/result.sha256"
 xargs -r -d '\n' sha256sum < "$observation/trace-files.txt" >> "$observation/result.sha256"
 git -C "$root" diff HEAD --quiet
-printf 'accepted_receipt_sha256\t%s\ncaller_plan_verdict\tPASS\n' "$accepted_receipt" > "$observation/result.tsv"
+printf 'invocation_sha256\t%s\naccepted_receipt_sha256\t%s\ncaller_plan_verdict\tPASS\n' \
+    "$program_digest" "$accepted_receipt" > "$observation/result.tsv"

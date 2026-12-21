@@ -18,10 +18,9 @@ mkdir -p "$work/fp/pipelines" "$work/fp/tasks/subpixel" "$work/fp/scripts" "$wor
 cp "$root/pipelines/subpixel-acceptance.json" "$work/fp/pipelines/"
 cp "$root/tasks/subpixel/assignment.txt" "$work/fp/tasks/subpixel/"
 cp "$root/scripts/run-pipeline-legacy.py" "$work/fp/scripts/"
-cp "$root/tasks/subpixel/materials.sha256" "$root/tasks/subpixel/caller-materials.sha256" \
-    "$root/tasks/subpixel/caller-plan.tsv" "$root/tasks/subpixel/observe-ike-exec.awk" \
-    "$root/tasks/subpixel/independent-acceptance.grease" "$work/fp/tasks/subpixel/"
-cp "$root/_subpixel/kitchen/tasks/subpixel/5.grease" "$work/fp/_subpixel/kitchen/tasks/subpixel/"
+cp "$root/tasks/subpixel/materials.sha256" "$work/fp/tasks/subpixel/"
+awk '$2 != "_subpixel/grease" {print $2}' "$root/tasks/subpixel/materials.sha256" |
+    xargs -d '\n' cp --parents -t "$work/fp"
 printf '#!%s\ntouch "%s"\n' "$grease" "$work/EXECUTED" > "$work/fp/_subpixel/grease"
 chmod 755 "$work/fp/_subpixel/grease"
 try { "$python" "$work/fp/scripts/run-pipeline-legacy.py" subpixel-acceptance --param "workspace=$work/fp" --runs-root "$work/corrupt" > "$work/corrupt.out" 2> "$work/corrupt.err" }
@@ -40,6 +39,20 @@ grep -F 'producer revision mismatch' "$work/wrong.err"
 test ! -e "$work/wrong/_subpixel/evidence"
 
 printf '\033[32mPASS\033[0m missing parameters, corrupt runtime and wrong source stop before build\n'
+
+# The final PASS cannot refer to an invocation or receipt different from the
+# observed files, even if it declares a passing caller verdict.
+var seal_root = "$work/seal"
+var seal_evidence = "$seal_root/_subpixel/evidence"
+var seal_caller = "$seal_evidence/ike-caller"
+mkdir -p "$seal_caller/build-attempt"
+printf '%s\n' 'fixture program' > "$seal_caller/invocation.grease"
+printf '%s\n' 'fixture receipt' > "$seal_caller/build-attempt/ike.tsv"
+printf 'invocation_sha256\twrong\naccepted_receipt_sha256\twrong\ncaller_plan_verdict\tPASS\n' > "$seal_caller/result.tsv"
+try { "$grease" "$root/tasks/subpixel/seal.grease" "$seal_root" } > "$work/seal.log" 2>&1
+if (_error.code !== 1) { echo 'FAIL unbound result accepted' >&2; exit 1 }
+test ! -e "$seal_evidence/result.tsv"
+test ! -e "$seal_evidence/result.sha256"
 
 # Exercise the matching rule against actual trace files before ICK bootstrap.
 # This fixture checks the observer only. The pipeline traces the actual Ike.
@@ -82,3 +95,20 @@ printf '%s\n' \
 printf '%s\n' "$failed_replace_trace" > "$work/failed-replace-trace-files.txt"
 awk -v ike="$fixture_ike" -f "$observer" "$work/failed-replace-trace-files.txt" > "$work/failed-replace.out"
 grep -Fx "$(printf 'ike_exec_target\taccept')" "$work/failed-replace.out"
+
+# The caller must observe the exact generated-program arguments, as well as Ike.
+var program_trace = "$work/prepared.exec.1"
+var invocation = "$work/invocation.grease"
+var attempt = "$work/attempt"
+printf '%s\n' "execve(\"$grease\", [\"$grease\", \"$invocation\", \"$attempt\"], []) = 0" \
+    '+++ exited with 0 +++' > "$program_trace"
+printf '%s\n' "$program_trace" "$failed_replace_trace" > "$work/prepared-trace-files.txt"
+awk -v ike="$fixture_ike" -v grease="$grease" -v program="$invocation" -v attempt="$attempt" \
+    -f "$observer" "$work/prepared-trace-files.txt" > "$work/prepared.out"
+grep -Fx "$(printf 'prepared_program\t%s' "$invocation")" "$work/prepared.out"
+try {
+    awk -v ike="$fixture_ike" -v grease="$grease" -v program="$invocation" -v attempt="$work/other-attempt" \
+        -f "$observer" "$work/prepared-trace-files.txt"
+} > "$work/stale-prepared.log" 2>&1
+if (_error.code !== 1) { echo 'FAIL wrong prepared invocation accepted' >&2; exit 1 }
+grep -Fx 'expected one successful launch of the prepared Grease program' "$work/stale-prepared.log"
