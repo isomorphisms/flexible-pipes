@@ -33,3 +33,13 @@ python3 scripts/run-pipeline-legacy.py history-leads --param "history=$HISTORY" 
 - The latest successful capture wins within a group of likely aliases. Scheme, leading www and trailing slash are ignored for comparison. Prior URLs come from discovery hits, November crawl candidates, follow-up queue and sources, portal sections and the first national course collections. The heuristic may collapse distinct pages or miss aliases. Query-bearing, opaque, atypically numbered and noninstitutional URLs can be missed. Adjacent fields, proposals and unrecognized graduate programs can pass.
 - The candidate UNITIDs are target units sharing a directory domain, including both ASU units and six Ohio University units. No URL assigns a campus, reading or major automatically. A capture date gives no catalog year. Blank periods indicate uncertain dates.
 - Archive retrieval uses the WARC filename under https://data.commoncrawl.org/ with the indicated compressed offset and length. The reader supports the selected complete unencoded HTTP 200 records. It checks target URI, timestamp, length, block and payload digests, CDX digest and the reviewed SHA-256. Its printed key names a private .body file containing the archived HTTP payload. Use Poppler pdftotext with layout preservation for PDF page references. Keep all source bodies, extracted text and runtime receipts outside Git.
+
+## Revisit the catalog evidence
+
+The Syllabus [History major table](https://github.com/bl4ckb4ll/syllabus/blob/research/history-rules-20261221/planning/2026-12-21-history/requirements/majors.tsv) includes direct reviews, earlier work, indexed excerpts and plans held outside the rule count. Set MAJORS to its absolute file path, PRIVATE to a private cache outside Git and REVISIT to a new output file. Run from this repository's root with Python 3.12, curl and Poppler.
+
+```
+python3 scripts/history/catalogs.py "$MAJORS" "$PRIVATE" "$REVISIT"
+```
+
+The [revisit](catalogs.py) uses the Philosophy project's bounded downloader and HTML/PDF text extraction. Shared URLs are checked once without fragments. Reuse the cache for offline comparisons after a complete pass. Use a fresh directory or add `--refresh` to issue new requests. The date, HTTP outcome, body hash and History text signal describe that retrieval only. Dynamic pages can change, a spreadsheet may need a separate reader, and the reviewed version may have come from an archived capture. Inspect the actual major heading, campus and catalog year before counting any rule. No request in this script supplies a new assignment.
