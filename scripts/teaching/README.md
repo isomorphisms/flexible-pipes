@@ -1,5 +1,7 @@
 # What did the instructor see, and what did the students learn?
 
+[Wayne State faculty documents](wayne/README.md) includes 26 teaching statements or philosophies, a department table, matched research and CVs, and an offline archive. Its person-level counts are separate from the initial search log.
+
 The [source log](sources.tsv) contains 313 URLs collected on 22 December 2026 while looking for a Wayne State mathematics postdoc. It includes 47 distinct teaching statements, instructor profiles and the records used to check appointments. The collection includes other institutions. Several pages can describe the same person.
 
 The [classroom accounts](classroom.tsv) separate an instructor’s observation, the response, the check for understanding and the question left open. Each account points back to a source and a passage. The last column records our questions.

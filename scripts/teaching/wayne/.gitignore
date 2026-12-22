@@ -1,0 +1,8 @@
+.flexible-pipes/
+*.key
+*.zip
+*.aes
+appointments.tsv
+people.tsv
+!catalog/people.tsv
+__pycache__/
