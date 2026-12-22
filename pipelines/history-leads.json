@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "history-leads",
+  "parameters": {
+    "history": {"required": true, "pattern": "/.+"},
+    "cache": {"required": true, "pattern": "/.+"}
+  },
+  "stages": [
+    {
+      "kind": "command",
+      "name": "test-selection",
+      "argv": ["python3", "scripts/history/test_history.py"]
+    },
+    {
+      "kind": "command",
+      "name": "replay-index",
+      "argv": ["python3", "scripts/history/history_index.py", "{{history}}", "{{cache}}"]
+    },
+    {
+      "kind": "command",
+      "name": "verify-captures",
+      "argv": ["python3", "scripts/history/archive.py", "{{cache}}"]
+    }
+  ]
+}
