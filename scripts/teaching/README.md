@@ -1,6 +1,6 @@
 # What did the instructor see, and what did the students learn?
 
-The [source log](sources.tsv) contains 309 URLs collected on 22 December 2026 while looking for a Wayne State mathematics postdoc. It includes 46 distinct teaching statements, instructor profiles and the records used to check appointments. The collection includes other institutions. Several pages can describe the same person.
+The [source log](sources.tsv) contains 313 URLs collected on 22 December 2026 while looking for a Wayne State mathematics postdoc. It includes 47 distinct teaching statements, instructor profiles and the records used to check appointments. The collection includes other institutions. Several pages can describe the same person.
 
 The [classroom accounts](classroom.tsv) separate an instructor’s observation, the response, the check for understanding and the question left open. Each account points back to a source and a passage. The last column records our questions.
 
@@ -8,9 +8,15 @@ For example, [Daniel Smolkin](https://math.ou.edu/~dsmolkin/files/teaching_state
 
 ## Sean Tilson’s teaching and research
 
+Tilson’s [archived homepage](https://web.archive.org/web/20220326065436/https://seantilson.com/) links all three documents. The [capture records](captures.tsv) give their original URLs, Wayback timestamps, archived file locations and SHA-256 checksums. All three captures date to December 6, 2021. The documents come from different years.
+
+- [Teaching statement, page 2](https://web.archive.org/web/20211206083151id_/https://seantilson.com/wp-content/uploads/2013/01/SeanTilson-TeachingStatement.pdf#page=2). In section 2, Tilson describes looking for “confused faces, frowns, and smiles” to decide whom to invite into the discussion and where to spend more time. He says this prepares students for their next mathematics course. He gives no results from that course. The passage describes his practice across classes without naming a particular section. The PDF creation date is in December 2012.
+- [Research statement, May 9, 2016](https://web.archive.org/web/20211206090204id_/https://seantilson.com/wp-content/uploads/2018/01/Sean-Tilson-Research-Statement.pdf). Section 2 examines Adams spectral sequences in stable homotopy theory.
+- [CV, pages 1 and 6](https://web.archive.org/web/20211206074335id_/https://seantilson.com/wp-content/uploads/2018/01/Sean-Tilson-CV.pdf#page=6). The teaching list distinguishes his work as primary instructor from his work as an assistant. It includes Calculus 2 in fall 2011.
+
 Wayne State awarded [Sean Michael Tilson’s PhD](https://digitalcommons.wayne.edu/oa_dissertations/800/) in 2013. He studied power operations in the Künneth and C₂-equivariant Adams spectral sequences. In his [employment history](https://www.xing.com/profile/Sean_Tilson), Tilson describes teaching undergraduate classes at Wayne State as a graduate student from 2007 to 2013. He lists postdoctoral appointments at MSRI, Osnabrück and Wuppertal through 2020. [Jens Hornbostel](https://www2.math.uni-wuppertal.de/~hornbost/ehemalige.html) lists him among former postdocs.
 
-The [2019–20 Wuppertal seminar syllabus](https://www2.math.uni-wuppertal.de/~wendt/lehre/ws1920/mathe-alltag-programm.pdf) names Tilson and Matthias Wendt as instructors. Tilson also [explained how he presents mathematics to nonspecialists](https://mathoverflow.net/questions/47214/how-to-present-mathematics-to-non-mathematicians/47221#47221). In a June 2023 comment he described spectral sequences. Neither source supplies the teaching statement about students’ expressions. The historical homepage linked from the Wuppertal directory now carries unrelated content. The original teaching and research statements remain unverified.
+The [2019–20 Wuppertal seminar syllabus](https://www2.math.uni-wuppertal.de/~wendt/lehre/ws1920/mathe-alltag-programm.pdf) names Tilson and Matthias Wendt as instructors. Tilson also [explained how he presents mathematics to nonspecialists](https://mathoverflow.net/questions/47214/how-to-present-mathematics-to-non-mathematicians/47221#47221). In a June 2023 comment he described spectral sequences.
 
 ## Wayne State, 2021–25
 
@@ -33,6 +39,7 @@ The table gives selected examples. The source log includes the other statements 
 
 | Author and source | Passage or subject |
 | --- | --- |
+| [Sean Tilson](https://web.archive.org/web/20211206083151id_/https://seantilson.com/wp-content/uploads/2013/01/SeanTilson-TeachingStatement.pdf#page=2) | Page 2, section 2. Infers possible questions from expressions and changes the pace of instruction. |
 | [Robert Davis](https://www.ms.uky.edu/~gsc/Resources/Sample_Teaching_Statements/Teaching_Davis) | Page 1. Davis relates a summation sign to a loop in a program. He reports immediate understanding. |
 | [Peter Samuelson](https://pi.math.cornell.edu/~psamuelson/teachingstatement.pdf) | Page 1. During a lesson on summation notation, the step students missed was why an even power of −1 equals 1. |
 | [Dimitrina Ninova Stavrova](https://stavrova.weebly.com/uploads/5/0/7/4/5074245/dstavrova_full_cv_19-08-2010.pdf#page=10) | Page 10. Stavrova describes looking for confusion during calculations and inviting questions by name. |
@@ -59,4 +66,4 @@ Related material includes [Ezra Brown’s personal statement](https://personal.m
 - `status=text` means the relevant text was inspected. `excerpt` means only an indexed passage or listing was available for review. `unavailable` preserves a cited address whose content could not be inspected. The review date is independent of a page’s publication or capture date.
 - Profiles, course lists, teaching statements, institutional recognition and third-party listings have different evidentiary uses. The log preserves leads from the search, including alternative names and appointments. It omits contact information, ratings and the text of student reviews.
 - For the faculty table, read the mathematics faculty lists in T320 through T329. Take the names before each colon and the final rank after the degree list. Compare both catalogs before combining the two records. Keep differences separate if the entries diverge in a later year.
-- The UTF-8 tables use the repository’s [tabular reader](../philosophy/curricula/frame.py). The `url` column can be revisited with the [shared source fetcher](../philosophy/curricula/sources.py). This is a discovery log. Original response bytes and capture hashes are absent. Preserve a separate receipt when retrieving source bytes, and recheck the relevant passage before promoting a lead to a claim about a specific course.
+- The UTF-8 tables use the repository’s [tabular reader](../philosophy/curricula/frame.py). The `url` column can be revisited with the [shared source fetcher](../philosophy/curricula/sources.py). This is a discovery log. The [capture records](captures.tsv) identify downloaded PDFs by source ID, exact archive URL, byte count and SHA-256. Add a record when retrieving a PDF and recheck the relevant passage before attributing it to a course.
