@@ -1,0 +1,172 @@
+source_id	reviewed	person	scope	kind	status	url	locator_and_observation
+L001	2026-12-22	Luke Wolcott	other	teaching_statement	text	https://forthelukeofmath.com/old/documents/Wolcott_ts.pdf	2011 packet, teaching and student feedback. Archived path for T001.
+L002	2026-12-22	Luke Wolcott	other	research_statement	text	https://forthelukeofmath.com/old/documents/Wolcott_rs.pdf	2011 packet, triangulated categories. Archived path for T009.
+L003	2026-12-22	Luke Wolcott	other	cv	text	https://www.forthelukeofmath.com/old/documents/cv-current.pdf	Teaching, pp. 1–2. Later academic CV under Frank Lucas “Luke” Wolcott. Updated route for T002.
+P001	2026-12-22	Sebastian Troncoso	other	profile	text	https://users.math.msu.edu/users/troncos1/	Documents on the author’s MSU page.
+P002	2026-12-22	Sebastian Troncoso	other	research_statement	text	https://users.math.msu.edu/users/troncos1/Research-Statement.pdf	Section 4. Proposed undergraduate projects on heights of algebraic numbers.
+P003	2026-12-22	Sebastian Troncoso	other	cv	text	https://users.math.msu.edu/users/troncos1/CV.pdf	Teaching Experience. MSU teaching assistant from 2011 to 2017 and Birmingham-Southern instructor from 2017 in this version.
+P004	2026-12-22	Jay Daigle	other	profile	text	https://jaydaigle.net/	Site index with academic documents.
+P005	2026-12-22	Jay Daigle	other	research_statement	text	https://jaydaigle.net/assets/daigle_research_statement.pdf	Page 1. Number theory and undergraduate research.
+P006	2026-12-22	Jay Daigle	other	cv	text	https://jaydaigle.net/assets/daigle_cv.pdf	Academic positions and teaching experience. Check the course date separately.
+P007	2026-12-22	Jay Daigle	other	course	text	https://jaydaigle.net/teaching/courses/2023-fall-2185/	August 29 assignment links sections 2.1 and 2.2.
+P008	2026-12-22	Jay Daigle	other	notes	text	https://jaydaigle.net/assets/courses/2023-fall/2185/course_notes_2185.pdf#page=11	Section 2.1, printed p. 8. Moving a vector to the origin.
+P009	2026-12-22	Jay Daigle	other	syllabus	text	https://jaydaigle.net/assets/courses/2023-fall/2185/2185_syllabus.pdf	Fall 2023 MATH 2185. Linked from August 24.
+P010	2026-12-22	Diana Davis	other	profile	text	https://dianadavis.github.io/	Professional homepage on the domain hosting both statements and CV.
+P011	2026-12-22	Diana Davis	other	research_statement	text	https://dianadavis.github.io/research-statement.pdf	2019. Billiard paths and translation surfaces.
+P012	2026-12-22	Diana Davis	other	cv	text	https://dianadavis.github.io/cv.pdf	Employment and teaching list. Multivariable calculus in several terms and institutions.
+P013	2026-12-22	Diana Davis	other	course	text	https://dianadavis.github.io/mv/index.html	Row 10 pairs the video and handwritten notes on directional derivatives.
+P014	2026-12-22	Diana Davis	other	notes	text	https://dianadavis.github.io/mv/34-10.pdf#page=2	February 12, 2018. Worked derivative followed by a contour plot and spaces to complete.
+P015	2026-12-22	Nina Juliana White	other	profile	text	https://sites.lsa.umich.edu/whitenj/	University of Michigan page linking CV.
+P016	2026-12-22	Nina Juliana White	other	research_statement	text	https://public.websites.umich.edu/whitenj/Research-Nina-White-2014-10.pdf	Section 2.1, p. 2. Compares drafts and student reflections from fall 2012. October 2014 appears in the filename.
+P017	2026-12-22	Nina Juliana White	other	cv	text	https://sites.lsa.umich.edu/whitenj/wp-content/uploads/sites/1077/2026/12/CV-2026-12.pdf	December 2026. Michigan appointments.
+P018	2026-12-22	Nina Juliana White	other	course	text	https://sites.lsa.umich.edu/wcmtc/program-information/2015-16-session/	Wayne County Math Teachers Circle, April 2016. Workshop listing and materials.
+P019	2026-12-22	Nina Juliana White	other	handout	text	https://sites.lsa.umich.edu/wcmtc/wp-content/uploads/sites/1040/2022/10/White_AddingGame.pdf	Adding Game, p. 1. Which player should go first and why?
+P020	2026-12-22	Daniel Smolkin	other	profile	text	https://math.ou.edu/~dsmolkin/	Document and course links on the author’s Oklahoma page.
+P021	2026-12-22	Daniel Smolkin	other	research_statement	text	https://math.ou.edu/~dsmolkin/files/research_stmt_pd.pdf	Page 1. Singularities in positive characteristic and algebraic statistics.
+P022	2026-12-22	Daniel Smolkin	other	cv	text	https://math.ou.edu/~dsmolkin/files/SmolkinCV.pdf	October 8, 2018. University of Utah.
+P023	2026-12-22	Daniel Smolkin	other	syllabus	text	https://math.ou.edu/~dsmolkin/files/teaching/3113f19/3113f19syllabus.pdf	Fall 2019. Grading on p. 1, quizzes on p. 2.
+P024	2026-12-22	Chun-Hung Liu	other	profile	text	https://people.tamu.edu/~chliu/	Texas A&M homepage. Princeton redirects here.
+P025	2026-12-22	Chun-Hung Liu	other	research_statement	text	https://web.math.princeton.edu/~chliu/research_statement.pdf	Section 1.1. Graph minors and well-quasi-ordering.
+P026	2026-12-22	Chun-Hung Liu	other	cv	text	https://people.tamu.edu/~chliu/Curriculum_Vitae.pdf	Page 1, appointments at Princeton and Texas A&M. Teaching list later in the CV.
+P027	2026-12-22	Chun-Hung Liu	other	course	text	https://people.tamu.edu/~chliu/teaching/spring26math689.html	Graduate course, spring 2026. Dated note links.
+P028	2026-12-22	Chun-Hung Liu	other	notes	text	https://people.tamu.edu/~chliu/teaching/spring26math689/2026_01_13.pdf#page=2	January 13. Section 2 defines a rooted tree and describes constructing one.
+P029	2026-12-22	Chun-Hung Liu	other	course	text	https://people.tamu.edu/~chliu/teaching/spring21math304.html	Undergraduate linear algebra, spring 2021. Homework links and Canvas instructions.
+P030	2026-12-22	Chun-Hung Liu	other	syllabus	text	https://people.tamu.edu/~chliu/teaching/spring21math304/syllabus_501.pdf#page=3	Section 501, p. 3. Prospective recording policy.
+P032	2026-12-22	Chun-Hung Liu	other	assignment	text	https://people.tamu.edu/~chliu/teaching/spring21math304/hw1.pdf	First homework lists required and optional exercises.
+P033	2026-12-22	Luke A. Wendt	other	profile	text	https://sites.google.com/site/lukeawendt/	Professional site with teaching and research tabs.
+P034	2026-12-22	Luke A. Wendt	other	research_statement	text	https://sites.google.com/site/lukeawendt/research	Opening statement on robotics, control and machine learning.
+P035	2026-12-22	Rin Ray	other	profile	text	https://rin.io/about/	About page, Proofs section and CV.
+P036	2026-12-22	Rin Ray	other	cv	text	https://rin.io/pdfs/RinRay-CV-Math.pdf	Page 2. Northwestern teaching assistant roles include linear algebra.
+P037	2026-12-22	Rin Ray	other	resources	text	https://rin.io/resources/	Linear algebra section credits Nicky Case’s interactive matrix demonstration.
+P038	2026-12-22	Rin Ray	other	demonstration	text	https://ncase.me/matrix/	Nicky Case is the author. Ray links the demonstration.
+P039	2026-12-22	Luke Hagar	other	profile	text	https://lmhagar.github.io/	Teaching and CV navigation. Research overview of simulation-based design.
+P031	2026-12-22	Luke Hagar	other	cv	text	https://lmhagar.github.io/_pages/LukeHagarCV_Dec26.pdf	December 2026 PDF inspected in the author’s source repository. Teaching experience lists Waterloo courses.
+P040	2026-12-22	Luke Kallberg	other	profile	text	https://slu.academia.edu/LukeKallberg/Papers	Philosophy profile and listing of papers.
+P041	2026-12-22	Luke Kallberg	other	cv	text	https://slu.academia.edu/LukeKallberg/CurriculumVitae	Author CV, updated August 25, 2020. Saint Louis University philosophy.
+P042	2026-12-22	Nkechi Nnadi	wayne	research_overview	text	https://nkechic.org/past-projects-essays/	Sections 1–2. Topological data analysis.
+M001	2026-12-22	Nkechi Nnadi	wayne	syllabus	text	https://msu-cmse-courses.github.io/CMSE801-F26/Course_Documents/Syllabus/syllabus.html	Later syllabus assigns August 31 through October 23 to Nnadi. The general pre-class deadline here is 8 p.m.
+M002	2026-12-22	Nkechi Nnadi	wayne	schedule	text	https://msu-cmse-courses.github.io/CMSE801-F26/Course_Documents/Schedule/schedule.html	September 28 and 30. Homework 2 scheduled for September 30, due October 9.
+M003	2026-12-22	Nkechi Nnadi	wayne	assignment	text	https://msu-cmse-courses.github.io/CMSE801-F26/Homework/HW2/HW-02_NumPyMatplotlibAndODE-STUDENT.html	Departmental homework 2. Sections 3.2–3.6. Month and year units, sensitivity to initial values and food supply.
+M004	2026-12-22	Nkechi Nnadi	wayne	notebook	text	https://msu-cmse-courses.github.io/CMSE801-F26/Day-08/Day-08_Pre-Class-IntroToODEs-STUDENT.html	Day 8 preparatory work, sections 3 and 4. Interpret the figure and supply code.
+M005	2026-12-22	Nkechi Nnadi	wayne	notebook	text	https://msu-cmse-courses.github.io/CMSE801-F26/Day-08/Day-08_In-Class_IntroToODEs-STUDENT.html	Day 8 group work. Compare answers, check pseudocode with an instructor.
+S001	2026-12-22	Nkechi Nnadi	wayne	syllabus	text	https://github.com/msu-cmse-courses/CMSE801-F26/blob/35a2bc4fa0c8836f13db453babc30f9f433a6aeb/Course_Documents/Syllabus/syllabus.md	September 23, lines 8 and 117. Nnadi and the original 11:59 p.m. deadline.
+S002	2026-12-22	Nkechi Nnadi	wayne	schedule	text	https://github.com/msu-cmse-courses/CMSE801-F26/blob/35a2bc4fa0c8836f13db453babc30f9f433a6aeb/Course_Documents/Schedule/schedule.md	September 23, lines 16–17. Day 8 scheduled for September 28.
+S004	2026-12-22	Nkechi Nnadi	wayne	notebook	text	https://github.com/msu-cmse-courses/CMSE801-F26/blob/35a2bc4fa0c8836f13db453babc30f9f433a6aeb/Day-08/Day-08_Pre-Class-IntroToODEs-STUDENT.ipynb	September 23, lines 35 and 262. Due the night before, question on initial population.
+S005	2026-12-22	Nkechi Nnadi	wayne	notebook	text	https://github.com/msu-cmse-courses/CMSE801-F26/blob/35a2bc4fa0c8836f13db453babc30f9f433a6aeb/Day-08/Day-08_In-Class_IntroToODEs-STUDENT.ipynb	September 23, lines 91 and 109. Compare pseudocode and consult an instructor.
+S006	2026-12-22	Nkechi Nnadi	wayne	contents	text	https://github.com/msu-cmse-courses/CMSE801-F26/blob/35a2bc4fa0c8836f13db453babc30f9f433a6aeb/_toc.yml	September 23, lines 143–147. Student notebooks listed in the book.
+W000	2026-12-22	Richard Wong	other	profile	text	https://richardwong.rice.edu/materials/	Job Application Materials. Dates and document links.
+W002	2026-12-22	Richard Wong	other	research_statement	text	https://richardwong.rice.edu/assets/Richard_Wong_Research_Statement.pdf	Page 1. Homotopy theory and modular representation theory.
+W003	2026-12-22	Richard Wong	other	cv	text	https://richardwong.rice.edu/assets/Richard_Wong_CV.pdf	Pages 1–2. UCLA Math 32AH and 32A/B.
+W004	2026-12-22	Richard Wong	other	teaching_page	text	https://richardwong.rice.edu/teaching/materials	Lecture Slides. Describes posting slides the day before and recordings and annotations afterward.
+W005	2026-12-22	Richard Wong	other	syllabus	text	https://richardwong.rice.edu/assets/syllabus/Math_32B_Syllabus.pdf	Spring 2023, pp. 2 and 4. Private Canvas and preparation instructions. The cover says Lecture 2, running heads say Lecture 3.
+W006	2026-12-22	Richard Wong	other	assignment	text	https://richardwong.rice.edu/assets/materials/23S_32B_Challenge_Report2.pdf	Math 32B, report 2, p. 1, question 2. Track a normal around the strip.
+W007	2026-12-22	Richard Wong	other	assignment	text	https://richardwong.rice.edu/assets/materials/22F_32AH_Challenge_Report1.pdf	Math 32AH, fall 2022, report 1, p. 1. Compare the first matrix with the formula below the grid.
+W008	2026-12-22	Richard Wong	other	slides	text	https://richardwong.rice.edu/assets/materials/23S_32B_lecture26annotated.pdf	Spring 2023 UCLA, lecture 26. Annotated slides on curl and divergence.
+H000	2026-12-22	Christopher L. Holland	other	profile	text	https://www.chrislholland.com/	Research, teaching and CV links.
+H001	2026-12-22	Christopher L. Holland	other	teaching_statement	text	https://www.chrislholland.com/teaching-statement.html	Closing paragraphs. Describes critiquing AI reasoning on a logic puzzle.
+H002	2026-12-22	Christopher L. Holland	other	research_statement	text	https://www.chrislholland.com/research-statement.html	Well-being and the good life. Considers a wealthy slaveholder.
+H003	2026-12-22	Christopher L. Holland	other	cv	text	https://www.chrislholland.com/cv.html	Sole Instructor, Saint Louis University. PHIL 1700 in spring 2025.
+H004	2026-12-22	Christopher L. Holland	other	syllabus	text	https://chrislholland.com/phil1700/2025--sp-syllabus.html	Spring 2025, section 25. Names Chris Holland and links course site.
+H005	2026-12-22	Christopher L. Holland	other	notes	text	https://chrislholland.com/phil1700/lectures/22-well-being-good-life.html	April 10 outline, section 3. Two vignettes credited to Kneer and Haybron.
+H006	2026-12-22	Christopher L. Holland	other	handout	text	https://chrislholland.com/phil1700/lectures/05-logic-1.pdf	January 22, Notes on Logic, section 2.2, p. 2. Five versions of a conditional.
+H007	2026-12-22	Christopher L. Holland	other	assignment	text	https://chrislholland.com/phil1700/in-class-activities/A02.html	January 30, activity two. Asks whether a model was used and, if so, how well it performed.
+H008	2026-12-22	Christopher L. Holland	other	teaching_page	text	https://www.chrislholland.com/teaching.html	Teaching statement and course links.
+D000	2026-12-22	Jason DeWitt	other	profile	text	https://jasondewitt.org/	Documents and sample syllabi.
+D001	2026-12-22	Jason DeWitt	other	teaching_statement	text	https://jasondewitt.org/files/TeachingPortfolio_2026.pdf	Portfolio, pp. 2–3. Asks students to revisit their reasoning.
+D002	2026-12-22	Jason DeWitt	other	research_statement	text	https://jasondewitt.org/files/Research_Statement_DeWitt.pdf	Page 1. Pragmatist realism and causation.
+D003	2026-12-22	Jason DeWitt	other	cv	text	https://jasondewitt.org/files/CV_Jason_DeWitt.pdf	Page 2. Ohio State, Philosophy of Science, spring 2025.
+D004	2026-12-22	Jason DeWitt	other	syllabus	text	https://jasondewitt.org/files/syllabus-philsci-sp25.pdf	PHIL 2650, pp. 1–3. Scientific realism, slides on Carmen and two reflection papers.
+B357a	2026-12-22	Asher Kach	other	profile	text	https://www.math.uchicago.edu/~kach/	Academic page. The CV links to his Chicago page and lists a 2011–12 postdoc. Both statements are in his university directory.
+B357b	2026-12-22	Asher Kach	other	research_statement	text	https://math.uchicago.edu/~kach/job/research.pdf	Section 1. Effective presentations of linear orders and Boolean algebras.
+B357c	2026-12-22	Asher Kach	other	cv	text	https://www.math.uchicago.edu/~kach/job/cv.pdf	The CV links to his Chicago page and lists a 2011–12 postdoc. Both statements are in his university directory.
+B358a	2026-12-22	Allan Yashinski	other	profile	text	https://math.hawaii.edu/~allan/	Academic page. His Hawaii page links all three. The CV lists Math 321 in fall 2013. The proof guide identifies the course without a specific term.
+B358b	2026-12-22	Allan Yashinski	other	research_statement	text	https://math.hawaii.edu/~allan/ResearchStatement.pdf	Section 1. Deformation theory in noncommutative geometry.
+B358c	2026-12-22	Allan Yashinski	other	cv	text	https://math.hawaii.edu/~allan/cv.pdf	His Hawaii page links all three. The CV lists Math 321 in fall 2013. The proof guide identifies the course without a specific term.
+B359a	2026-12-22	Jiří Lebl	other	profile	text	https://math.okstate.edu/people/lebl/	Academic page. The Oklahoma State page groups these documents together and the CV links back.
+B359b	2026-12-22	Jiří Lebl	other	research_statement	text	https://math.okstate.edu/people/lebl/rstmt.pdf	Complex analysis and CR geometry.
+B359c	2026-12-22	Jiří Lebl	other	cv	text	https://math.okstate.edu/people/lebl/CV.pdf	The Oklahoma State page groups these documents together and the CV links back.
+B363a	2026-12-22	Ellie Grano	other	profile	text	https://web.math.ucsb.edu/~ellie/	Academic page. The three documents share an author page at UCSB. The CV lists Stephen Bigelow and an expected doctorate in 2012.
+B363b	2026-12-22	Ellie Grano	other	research_statement	text	https://web.math.ucsb.edu/~ellie/research/researchstatement.pdf	Knot theory and planar algebras.
+B363c	2026-12-22	Ellie Grano	other	cv	text	https://web.math.ucsb.edu/~ellie/cv.pdf	The three documents share an author page at UCSB. The CV lists Stephen Bigelow and an expected doctorate in 2012.
+B367a	2026-12-22	Michael Tait	other	profile	text	https://mathweb.ucsd.edu/~mtait/	Academic page. His UC San Diego homepage links all three. The CV lists an associate instructor role in summer 2015.
+B367b	2026-12-22	Michael Tait	other	research_statement	text	https://mathweb.ucsd.edu/~mtait/rs.pdf	Section 1. Turán numbers and extremal graph theory.
+B367c	2026-12-22	Michael Tait	other	cv	text	https://mathweb.ucsd.edu/~mtait/cv_2.pdf	His UC San Diego homepage links all three. The CV lists an associate instructor role in summer 2015.
+B369a	2026-12-22	David Mehrle	other	profile	text	https://pi.math.cornell.edu/~dmehrle/	Academic page. The CV and research statement identify his Cornell site. This CV anticipates graduation in May 2022.
+B369b	2026-12-22	David Mehrle	other	research_statement	text	https://pi.math.cornell.edu/~dmehrle/david_mehrle_research_statement.pdf	Equivariant stable homotopy and Mackey functors.
+B369c	2026-12-22	David Mehrle	other	cv	text	https://pi.math.cornell.edu/~dmehrle/david_mehrle_cv.pdf	The CV and research statement identify his Cornell site. This CV anticipates graduation in May 2022.
+B371a	2026-12-22	James C. Cameron	other	profile	text	https://www.math.utah.edu/~cameron/CV/index.html	Academic page. The Utah application page dates the statements to fall 2020 and the CV to fall 2021.
+B371b	2026-12-22	James C. Cameron	other	research_statement	text	https://www.math.utah.edu/~cameron/CV/jamescameronresearchstatement.pdf	Tensor triangular geometry, homotopy and modular representations.
+B371c	2026-12-22	James C. Cameron	other	cv	text	https://www.math.utah.edu/~cameron/CV/jamescameroncv.pdf	The Utah application page dates the statements to fall 2020 and the CV to fall 2021.
+B374a	2026-12-22	Emily Peters	other	profile	text	https://webpages.math.luc.edu/~epeters3/	Academic page. The author groups all three as her 2011–12 application. The CV includes her work on the Haagerup subfactor.
+B374b	2026-12-22	Emily Peters	other	research_statement	text	https://webpages.math.luc.edu/~epeters3/16OCT2011ResearchStatement.pdf	Small-index and exotic subfactors.
+B374c	2026-12-22	Emily Peters	other	cv	text	https://webpages.math.luc.edu/~epeters3/31OCT2011EmilyCV.pdf	The author groups all three as her 2011–12 application. The CV includes her work on the Haagerup subfactor.
+B375a	2026-12-22	Jack S. Calcut	other	profile	text	https://www2.oberlin.edu/faculty/jcalcut/	Academic page. The CV points back to the Oberlin directory. Its teaching archive dates the statement to 2009 and the pendulum handouts to UT Austin in 2006.
+B375b	2026-12-22	Jack S. Calcut	other	research_statement	text	https://www2.oberlin.edu/faculty/jcalcut/jackres.pdf	Section 1.1. When is the topological fundamental group discrete?
+B375c	2026-12-22	Jack S. Calcut	other	cv	text	https://isis2.cc.oberlin.edu/faculty/jcalcut/CalcutCV.pdf	The CV points back to the Oberlin directory. Its teaching archive dates the statement to 2009 and the pendulum handouts to UT Austin in 2006.
+B382a	2026-12-22	Elizabeth Thoren	other	profile	text	https://web.math.ucsb.edu/~ethoren/	Academic page. Her CV and both signed statements share a UCSB directory. The CV lists talks on Euler instability.
+B382b	2026-12-22	Elizabeth Thoren	other	research_statement	text	https://web.math.ucsb.edu/~ethoren/images/research-Thoren.pdf	Stability of fluid flows and the Euler equations.
+B382c	2026-12-22	Elizabeth Thoren	other	cv	text	https://web.math.ucsb.edu/~ethoren/images/cv-Thoren.pdf	Her CV and both signed statements share a UCSB directory. The CV lists talks on Euler instability.
+B386a	2026-12-22	Angela Hanson	other	profile	text	https://uknow.uky.edu/node/235611	Academic page. Her Kentucky teaching, research and CV samples name her. The CV and research statement share the Wahl map topic.
+B386b	2026-12-22	Angela Hanson	other	research_statement	text	https://www.ms.uky.edu/~gsc/Resources/Sample_Research_Statements/Research_Hanson	Graph curves and the Wahl map.
+B386c	2026-12-22	Angela Hanson	other	cv	text	https://www.ms.uky.edu/~gsc/Resources/Sample_CVs/CV_Hanson	Her Kentucky teaching, research and CV samples name her. The CV and research statement share the Wahl map topic.
+B362b	2026-12-22	Arunima Ray	other	research_statement	text	https://people.brandeis.edu/~aruray/documents/research_statement_2016.pdf	2016. Knot concordance and satellite operators.
+B362c	2026-12-22	Arunima Ray	other	cv	text	https://people.brandeis.edu/~aruray/documents/cv_current.pdf	The archived Brandeis documents name Arunima Ray. Both statements are from 2016. Live access varies. Rin Ray has a separate record.
+B354b	2026-12-22	Dimitrina Ninova Stavrova	other	research_statement	text	https://stavrova.weebly.com/uploads/5/0/7/4/5074245/dstavrova_full_cv_19-08-2010.pdf#page=13	Research Statement and Plan, p. 13. Cardinal invariants of topological spaces.
+B354c	2026-12-22	Dimitrina Ninova Stavrova	other	cv	text	https://stavrova.weebly.com/uploads/5/0/7/4/5074245/dstavrova_full_cv_19-08-2010.pdf#page=1	A single dossier contains the CV, teaching statement on p. 10 and research statement on p. 13. These are three sections of one file.
+B378a	2026-12-22	Mark Skandera	other	profile	text	https://www.lehigh.edu/~mas906/	Academic page. His site links a research plan. The department supplies a third-person summary under a research statement heading. Neither counts here as a personal statement.
+B378c	2026-12-22	Mark Skandera	other	cv	text	https://www.lehigh.edu/~mas906/papers/lucvt.pdf	His site links a research plan. The department supplies a third-person summary under a research statement heading. Neither counts here as a personal statement.
+B356a	2026-12-22	Christopher Francisco	other	profile	text	https://pi.math.cornell.edu/~chris/	Academic page. The Cornell page links his teaching statement and CV. The research link points to PostScript that we could not inspect.
+B356c	2026-12-22	Christopher Francisco	other	cv	text	https://pi.math.cornell.edu/~chris/vita.pdf	The Cornell page links his teaching statement and CV. The research link points to PostScript that we could not inspect.
+B366c	2026-12-22	Peter Samuelson	other	cv	text	https://pi.math.cornell.edu/~psamuelson/CV_petersamuelson.pdf	His signed CV identifies the Cornell directory that hosts the teaching statement. No separate research statement verified.
+B370a	2026-12-22	John T. Nardini	other	profile	text	https://nardini.pages.tcnj.edu/teaching/	Academic page. The College of New Jersey hosts his teaching material and CV. A general page on modeling noisy data is available.
+B370c	2026-12-22	John T. Nardini	other	cv	text	https://nardini.pages.tcnj.edu/files/2025/07/CV-2.pdf	The College of New Jersey hosts his teaching material and CV. A general page on modeling noisy data is available.
+B372a	2026-12-22	Laura Zirbel	other	profile	text	https://web.math.ucsb.edu/~lzirbel/index.html	Academic page. The CV links to the same UCSB site. The research page describes projects without a verified statement.
+B372c	2026-12-22	Laura Zirbel	other	cv	text	https://web.math.ucsb.edu/~lzirbel/CV.pdf	The CV links to the same UCSB site. The research page describes projects without a verified statement.
+B373a	2026-12-22	Scott Schneider	other	profile	text	https://public.websites.umich.edu/sschnei/	Academic page. The Michigan page describes Borel equivalence relations. Neither a CV nor a separate statement was verified here.
+L004	2026-12-22	Luke Wolcott	other	teaching_page	text	https://forthelukeofmath.com/old/Past-projects.php.html	Job Search 2011–2012 section. Archived route for T170, dated links to both statements.
+A001	2026-12-22	Jack S. Calcut	other	teaching_page	text	https://www2.oberlin.edu/faculty/jcalcut/teaching.htm	Ideal Pendulum Handouts. UT Austin in 2006.
+A002	2026-12-22	Jack S. Calcut	other	handout	text	https://www2.oberlin.edu/faculty/jcalcut/pen1.pdf	Math 427K, four pages. Page 4 asks which assumptions were made.
+A003	2026-12-22	Jack S. Calcut	other	handout	text	https://www2.oberlin.edu/faculty/jcalcut/pen2.pdf	Math 427K, five pages. Pages 2–3 compare motion graphically.
+A004	2026-12-22	Jack S. Calcut	other	handout	text	https://www2.oberlin.edu/faculty/jcalcut/pen3.pdf	Math 427K, five pages. The last page revisits Galileo.
+A005	2026-12-22	Allan Yashinski	other	handout	text	https://math.hawaii.edu/~allan/HowToCreateAProof.pdf#page=5	Math 321. Pages 5–6 illustrate how quantifier order affects the proof.
+A006	2026-12-22	Mark Skandera	other	research_plan	text	https://www.lehigh.edu/~mas906/papers/resplan26.pdf	Research plan on Hecke algebra characters.
+A007	2026-12-22	Mark Skandera	other	research_overview	text	https://math.cas.lehigh.edu/faculty-staff/mark-skandera	Third-person summary from Lehigh Mathematics.
+A008	2026-12-22	Mark Skandera	other	course	text	https://www.lehigh.edu/~mas906/pex/pex.html	Practice exams index. Count only the calculus II links between the MATH 22 and MATH 205 headings.
+A009	2026-12-22	Mark Skandera	other	assignment	text	https://www.lehigh.edu/~mas906/pex/lu22pex0505integration.pdf	MATH 22. Basic integration.
+A010	2026-12-22	Mark Skandera	other	assignment	text	https://www.lehigh.edu/~mas906/pex/lu22pex1111taylorpolys.pdf	MATH 22. Taylor polynomials.
+A011	2026-12-22	Seth Althauser	other	assignment	text	https://web.math.ucsb.edu/~althauser/3A-Final-Paper.pdf	Math 3A final paper, pp. 1–2. Full document for T410.
+A012	2026-12-22	John T. Nardini	other	research_overview	text	https://nardini.pages.tcnj.edu/research/	Description of work on mathematical models and data.
+A013	2026-12-22	Laura Zirbel	other	research_overview	text	https://web.math.ucsb.edu/~lzirbel/research.html	General research page.
+A014	2026-12-22	Christopher Francisco	other	research_lead	unavailable	https://pi.math.cornell.edu/~chris/research.ps	Homepage link only. No statement text verified.
+B355a	2026-12-22	Carmen Anthony Bruni	other	profile	text	https://cs.uwaterloo.ca/~cbruni/aboutme.php	Academic page. His Waterloo page links a 2019 dossier containing two versions and a July 2026 CV. The earlier 2015 mirror remains in the discovery log.
+B355c	2026-12-22	Carmen Anthony Bruni	other	cv	text	https://cs.uwaterloo.ca/~cbruni/pdfs/CV.pdf	His Waterloo page links a 2019 dossier containing two versions and a July 2026 CV. The earlier 2015 mirror remains in the discovery log.
+B360a	2026-12-22	Rachel Arnold	other	profile	text	https://math.vt.edu/people/faculty/arnold-rachel.html	Academic page. The Virginia Tech profile links her CV and identifies her work on the Proofs Project that hosts the teaching statement.
+B360c	2026-12-22	Rachel Arnold	other	cv	text	https://math.vt.edu/content/dam/math_vt_edu/cv-folder/arnold-rachel.pdf	The Virginia Tech profile links her CV and identifies her work on the Proofs Project that hosts the teaching statement.
+B361a	2026-12-22	Jim Fowler	other	profile	text	https://kisonecat.com/	Academic page. Jim Fowler identifies the kisonecat site as his own. The HTML CV in his site archive lists Ohio State teaching roles.
+B361b	2026-12-22	Jim Fowler	other	research_statement	text	https://kisonecat.com/research/research-statement.pdf	Geometric topology of manifolds and geometric group theory.
+B361c	2026-12-22	Jim Fowler	other	cv	text	https://github.com/kisonecat/kisonecat.github.io/blob/bd473859e06a61e7376610d42ebbe15a616e41eb/cv.html	Jim Fowler identifies the kisonecat site as his own. The HTML CV in his site archive lists Ohio State teaching roles.
+B364a	2026-12-22	Robert Davis	other	profile	text	https://sites.google.com/site/rtda223/home	Academic page. Kentucky’s mathematics samples match his name and dissertation topic. His website links a CV whose text was unavailable.
+B364b	2026-12-22	Robert Davis	other	research_statement	text	https://www.ms.uky.edu/~gsc/Resources/Sample_Research_Statements/Research_Davis	Ehrhart theory of polytopes.
+B365b	2026-12-22	Dorian Croitoru	other	research_statement	text	https://web.mit.edu/~dorian/Public/researchst.pdf	Section 1. Convex polytopes and volumes of permutohedra.
+B365c	2026-12-22	Dorian Croitoru	other	cv	text	https://web.mit.edu/~dorian/Public/CV.pdf	All three MIT documents name Croitoru. The CV and teaching statement both describe summer linear algebra and Project Interphase.
+B368b	2026-12-22	Paul Apisa	other	research_statement	text	https://gauss.math.yale.edu/~pja34/research_statement.pdf#page=1	Section 1. Polygonal billiards and translation surfaces.
+B368c	2026-12-22	Paul Apisa	other	cv	text	https://gauss.math.yale.edu/~pja34/cv.pdf#page=1	The three indexed Yale documents share a name and directory. The CV and teaching statement describe Chicago calculus and linear algebra. Live access varies.
+B376a	2026-12-22	Christopher J. Bishop	other	profile	text	https://math.stonybrook.edu/~bishop/vita/	Academic page. The Stony Brook directory identifies the author. This entry retains the 2022 teaching portfolio. The directory also lists a 2025 edition.
+B376b	2026-12-22	Christopher J. Bishop	other	research_statement	text	https://math.stonybrook.edu/~bishop/vita/research_23.pdf	Page 1. Harmonic measure and geometric function theory.
+B376c	2026-12-22	Christopher J. Bishop	other	cv	text	https://math.stonybrook.edu/~bishop/vita/vita25.pdf	The Stony Brook directory identifies the author. This entry retains the 2022 teaching portfolio. The directory also lists a 2025 edition.
+B377a	2026-12-22	Alexander Tepper	other	profile	text	https://alexander-tepper.com/	Academic page. His homepage links the 2025 portfolio and CV. The teaching award at Georgia matches both. Page text was indexed, live retrieval varies.
+B377c	2026-12-22	Alexander Tepper	other	cv	text	https://alexander-tepper.com/wp-content/uploads/2026/01/alexander_tepper_cv2025.pdf	His homepage links the 2025 portfolio and CV. The teaching award at Georgia matches both. Page text was indexed, live retrieval varies.
+B379a	2026-12-22	Cynthia V. Flores	other	profile	text	https://web.math.ucsb.edu/~cvf32493/	Academic page. Her UCSB page links all three documents. The January 2014 CV gives the same dissertation subject.
+B379b	2026-12-22	Cynthia V. Flores	other	research_statement	text	https://web.math.ucsb.edu/~cvf32493/Flores%20Statement.pdf	The Benjamin–Ono initial value problem.
+B379c	2026-12-22	Cynthia V. Flores	other	cv	text	https://web.math.ucsb.edu/~cvf32493/CV_Flores_new.pdf	Her UCSB page links all three documents. The January 2014 CV gives the same dissertation subject.
+B380a	2026-12-22	Guadalupe I. Terán	other	profile	text	https://www.unm.edu/~guada/	Academic page. Her New Mexico page identifies her as Teran (Lozano). The teaching document dates itself December 2006 despite the index label. The CV dates from March 2008.
+B380c	2026-12-22	Guadalupe I. Terán	other	cv	text	https://www.unm.edu/~guada/documents/CV_GIT_March_08.pdf	Her New Mexico page identifies her as Teran (Lozano). The teaching document dates itself December 2006 despite the index label. The CV dates from March 2008.
+B381a	2026-12-22	Jesús A. De Loera	other	profile	text	https://www.math.ucdavis.edu/~deloera/bio.htm	Academic page. The UC Davis files name Jesús Antonio De Loera. His personal research summary is listed separately, along with the June 2022 CV.
+B381c	2026-12-22	Jesús A. De Loera	other	cv	text	https://www.math.ucdavis.edu/~deloera/currifull-profDeLoera.pdf	The UC Davis files name Jesús Antonio De Loera. His personal research summary is listed separately, along with the June 2022 CV.
+B384a	2026-12-22	Marie Meyer	other	profile	text	https://www.usf.edu/arts-sciences/departments/mathematics-statistics/people/faculty/marie-meyer.aspx	Academic page. Her Florida profile identifies her Kentucky doctorate and research on graph polytopes, consistent with the signed Kentucky samples.
+B384b	2026-12-22	Marie Meyer	other	research_statement	text	https://www.ms.uky.edu/~gsc/Resources/Sample_Research_Statements/Research_Meyer	Ehrhart theory and algebraic combinatorics.
+B368t	2026-12-22	Paul Apisa	other	teaching_statement	text	https://gauss.math.yale.edu/~pja34/teaching_statement.pdf#page=1	Indexed text for T368, sections 1.1 and 1.3. Opens by asking questions about the previous lecture.
+B355t	2026-12-22	Carmen Anthony Bruni	other	teaching_statement	text	https://cs.uwaterloo.ca/~cbruni/pdfs/Teaching%20Dossier.pdf#page=3	2019 dossier, section 2. Revised teaching statement. Section 3 includes an earlier version.
+B381s	2026-12-22	Jesús A. De Loera	other	research_overview	text	https://www.math.ucdavis.edu/~deloera/researchsummary/	July 2022 research summary. Computational discrete mathematics and triangulations.
+B364d	2026-12-22	Robert Davis	other	research	text	https://uknowledge.uky.edu/math_etds/28/	Kentucky doctoral dissertation. Ehrhart theory.
+B373c	2026-12-22	Scott Schneider	other	cv	text	https://public.websites.umich.edu/sschnei/CVsms5.13.pdf	Indexed Michigan CV, Education. Rutgers doctorate and thesis on Borel superrigidity.
