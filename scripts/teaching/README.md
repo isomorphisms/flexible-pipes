@@ -1,14 +1,20 @@
 # What did the instructor see, and what did the students learn?
 
-The [source log](sources.tsv) contains 241 URLs collected on 22 December 2026 while looking for a Wayne State mathematics postdoc. It includes 13 distinct teaching statements, instructor profiles and the records used to check appointments. The collection includes other institutions. Several pages can describe the same person.
+The [source log](sources.tsv) contains 309 URLs collected on 22 December 2026 while looking for a Wayne State mathematics postdoc. It includes 46 distinct teaching statements, instructor profiles and the records used to check appointments. The collection includes other institutions. Several pages can describe the same person.
 
 The [classroom accounts](classroom.tsv) separate an instructor’s observation, the response, the check for understanding and the question left open. Each account points back to a source and a passage. The last column records our questions.
 
 For example, [Daniel Smolkin](https://math.ou.edu/~dsmolkin/files/teaching_statement_3.pdf) describes a student near the top of his trigonometry class who could not start a derivation of the vector projection formula. He interpreted this as anxiety about unfamiliar mathematics. The account tells us what the student said. It leaves open whether she knew how to use the relevant trigonometry to construct the projection or whether anyone had taught her how to start such a derivation.
 
+## Sean Tilson’s teaching and research
+
+Wayne State awarded [Sean Michael Tilson’s PhD](https://digitalcommons.wayne.edu/oa_dissertations/800/) in 2013. He studied power operations in the Künneth and C₂-equivariant Adams spectral sequences. In his [employment history](https://www.xing.com/profile/Sean_Tilson), Tilson describes teaching undergraduate classes at Wayne State as a graduate student from 2007 to 2013. He lists postdoctoral appointments at MSRI, Osnabrück and Wuppertal through 2020. [Jens Hornbostel](https://www2.math.uni-wuppertal.de/~hornbost/ehemalige.html) lists him among former postdocs.
+
+The [2019–20 Wuppertal seminar syllabus](https://www2.math.uni-wuppertal.de/~wendt/lehre/ws1920/mathe-alltag-programm.pdf) names Tilson and Matthias Wendt as instructors. Tilson also [explained how he presents mathematics to nonspecialists](https://mathoverflow.net/questions/47214/how-to-present-mathematics-to-non-mathematicians/47221#47221). In a June 2023 comment he described spectral sequences. Neither source supplies the teaching statement about students’ expressions. The historical homepage linked from the Wuppertal directory now carries unrelated content. The original teaching and research statements remain unverified.
+
 ## Wayne State, 2021–25
 
-**Identification remains open.** The search requires a Wayne State postdoctoral appointment, a teaching account mentioning puzzled students’ faces, and a research statement about a spectral sequence by the same author. The remembered first name is Luke. No source here establishes that combination.
+The initial search used a possible first name of Luke and a possible Wayne State postdoctoral appointment between 2021 and 2025. The dates of an online discussion and an academic appointment can differ. Keep the following records separate from the evidence about Tilson.
 
 | Evidence | What it establishes | What remains open |
 | --- | --- | --- |
@@ -23,8 +29,13 @@ For a confirmed teaching assignment in the period, [Nkechi Nnadi’s CV](https:/
 
 ## Teaching statements
 
+The table gives selected examples. The source log includes the other statements under `kind=teaching_statement`.
+
 | Author and source | Passage or subject |
 | --- | --- |
+| [Robert Davis](https://www.ms.uky.edu/~gsc/Resources/Sample_Teaching_Statements/Teaching_Davis) | Page 1. Davis relates a summation sign to a loop in a program. He reports immediate understanding. |
+| [Peter Samuelson](https://pi.math.cornell.edu/~psamuelson/teachingstatement.pdf) | Page 1. During a lesson on summation notation, the step students missed was why an even power of −1 equals 1. |
+| [Dimitrina Ninova Stavrova](https://stavrova.weebly.com/uploads/5/0/7/4/5074245/dstavrova_full_cv_19-08-2010.pdf#page=10) | Page 10. Stavrova describes looking for confusion during calculations and inviting questions by name. |
 | [Chun-Hung Liu](https://web.math.princeton.edu/~chliu/teaching_statement.pdf#page=1) | Page 1, paragraph beginning In class. Describes spotting confusion among students who cannot put a question into words. |
 | [Daniel Smolkin](https://math.ou.edu/~dsmolkin/files/teaching_statement_3.pdf) | Page 1, opening anecdote. A high-performing trigonometry student cannot begin an unfamiliar vector projection derivation. |
 | [Diana Davis](https://dianadavis.github.io/teaching-statement.pdf) | Sections 1–2. Describes using student discussions to revise problems between classes. |

@@ -78,7 +78,7 @@ T111	2026-12-22	-	wayne	directory	excerpt	https://bulletins.wayne.edu/graduate/c
 T114	2026-12-22	Nkechi Nnadi	wayne	teaching_statement	text	https://drive.google.com/file/d/1VXk97i8yB4I1H_xQi3eqeSlGH-AKZ9Sa/view?usp=sharing	10 November 2026. Introduction, Teaching philosophy and Pedagogical practice. Separates giving explanations from checking student engagement. Linked from T088.
 T115	2026-12-22	Nkechi Nnadi	wayne	profile	text	https://nkechic.org/	Academic biography, Michigan State CMSE and Wayne State background.
 T116	2026-12-22	Daniel Isaksen	wayne	research	excerpt	https://digitalcommons.wayne.edu/math_reports/94/	Classical and Motivic Adams Charts. Technical report record.
-T117	2026-12-22	Sean Michael Tilson	wayne	research	excerpt	https://digitalcommons.wayne.edu/oa_dissertations/800/	Dissertation on power operations and equivariant Adams spectral sequences.
+T117	2026-12-22	Sean Michael Tilson	wayne	research	text	https://digitalcommons.wayne.edu/oa_dissertations/800/	Wayne State University, 2013 PhD. Abstract describes power operations in the Künneth and C₂-equivariant Adams spectral sequences.
 T119	2026-12-22	Luke Thominet	wayne	profile	excerpt	https://trustees.fiu.edu/_assets/docs/complete-e_agenda_apsa_6.15.232.pdf#page=42	FIU agenda, page 42. Writing and rhetoric professor with Wayne State doctorate.
 T127	2026-12-22	Cary Malkiewich	other	profile	text	https://people.math.binghamton.edu/malkiewich/	Binghamton faculty page. Algebraic topology, homotopy theory and current courses.
 T128	2026-12-22	-	wayne	guidance	excerpt	https://facaffairs.med.wayne.edu/promotion-tenure	Promotion and tenure materials supporting the medical school prompt.
@@ -148,7 +148,7 @@ T212	2026-12-22	Mohammad Behzad Kang	wayne	professional_profile	excerpt	https://
 T213	2026-12-22	Hieu Thai	other	professional_profile	excerpt	https://linkedin.com/in/hieu-thai-0a29b6ab	Lecturer profile lead. Departmental attribution requires verification.
 T214	2026-12-22	Michael Keogh	other	professional_profile	excerpt	https://linkedin.com/in/michael-keogh-750b801b6	Professional profile lead for comparison with T207.
 T215	2026-12-22	Sean Tilson	wayne	professional_profile	excerpt	https://linkedin.com/in/sean-tilson-b531a01ab	Professional biography. See T117 for the academic connection.
-T216	2026-12-22	Sean Tilson	other	professional_profile	excerpt	https://www.xing.com/profile/Sean_Tilson	Professional profile lead. Verify appointments separately.
+T216	2026-12-22	Sean Tilson	wayne	professional_profile	text	https://www.xing.com/profile/Sean_Tilson	Professional experience. Reports Wayne State graduate teaching and primary undergraduate instruction from September 2007 to July 2013, followed by postdocs at MSRI, Osnabrück and Wuppertal.
 T217	2026-12-22	Gunjeet Singh	wayne	professional_profile	excerpt	https://linkedin.com/in/gunjeet-singh	Graduate profile lead. See T106.
 T218	2026-12-22	Bogdan Gheorghe	wayne	professional_profile	excerpt	https://linkedin.com/in/bogdangheorghe	Professional profile lead. See T237 for the dissertation.
 T219	2026-12-22	Bogdan Gheorghe	other	professional_profile	excerpt	https://www.researchgate.net/profile/Bogdan-Gheorghe	ResearchGate profile lead. Teaching unverified.
@@ -240,3 +240,71 @@ T350	2026-12-22	-	wayne	directory	excerpt	https://iog.wayne.edu/about/2024-2025-
 T351	2026-12-22	Nicolas Ricka	other	profile	unavailable	https://sites.google.com/site/nicoricka/	Historical address from T330. Public text unavailable. Sign-in boundary reached.
 T352	2026-12-22	Nkechi Nnadi	other	profile	text	https://directory.natsci.msu.edu/Directory/Profiles/Person/104939	Michigan State faculty directory. Lists CMSE 314 and MTH 314, Matrix Algebra I.
 T353	2026-12-22	Nkechi Nnadi	wayne	cv	text	https://drive.google.com/file/d/14y79po-R9uoBzbpgy0Y0YqqA8IN9vyZx/view?usp=sharing	Wayne State teaching. MAT 2250 spring/summer 2021 and 2023. MAT 2020 fall 2022. Linked from T115.
+T354	2026-12-22	Dimitrina Ninova Stavrova	other	teaching_statement	text	https://stavrova.weebly.com/uploads/5/0/7/4/5074245/dstavrova_full_cv_19-08-2010.pdf#page=10	Page 10 of CV. Watches for confusion during proofs and invites individual students to ask questions.
+T355	2026-12-22	Carmen Anthony Bruni	other	teaching_statement	text	https://studylib.net/doc/8231427/here---cemc---university-of-waterloo	2015 teaching dossier, section 2 and MATH 103 account. Third-party copy.
+T356	2026-12-22	Christopher Francisco	other	teaching_statement	text	https://pi.math.cornell.edu/~chris/teaching.pdf	Opening. How students develop independent mathematical judgment.
+T357	2026-12-22	Asher Kach	other	teaching_statement	text	https://www.math.uchicago.edu/~kach/mathematics/teaching.pdf	First large calculus lecture after years of smaller classes.
+T358	2026-12-22	Allan Yashinski	other	teaching_statement	text	https://math.hawaii.edu/~allan/TeachingStatement.pdf	Opening. Teaching experience from introductory mathematics through linear algebra.
+T359	2026-12-22	Jiří Lebl	other	teaching_statement	text	https://math.okstate.edu/people/lebl/tstmt.pdf	Teaching Philosophy. Geometric interpretations of calculus.
+T360	2026-12-22	Rachel Arnold	other	teaching_statement	text	https://math.vt.edu/content/dam/math_vt_edu/proofs-project/website-images/Teaching%20Statement.pdf	Opening. Building flexible approaches to problems and arguments.
+T361	2026-12-22	Jim Fowler	other	teaching_statement	text	https://kisonecat.github.io/teaching/statement	Introduction. Access to rigorous mathematics and expectations of students.
+T362	2026-12-22	Arunima Ray	other	teaching_statement	text	https://people.brandeis.edu/~aruray/documents/teaching_statement_2016.pdf	2016 statement. Mathematical ability and a growth mindset.
+T363	2026-12-22	Ellie Grano	other	teaching_statement	text	https://web.math.ucsb.edu/~ellie/teaching/teachingstatement.pdf	Opening. Uses the motivation for a definition to guide discussion.
+T364	2026-12-22	Robert Davis	other	teaching_statement	text	https://www.ms.uky.edu/~gsc/Resources/Sample_Teaching_Statements/Teaching_Davis	Opening. Purpose of studying mathematics. Later links summation notation to a programming loop.
+T365	2026-12-22	Dorian Croitoru	other	teaching_statement	text	https://web.mit.edu/~dorian/Public/teachingst.pdf	Opening. How the instructor’s presentation affects interest in a subject.
+T366	2026-12-22	Peter Samuelson	other	teaching_statement	text	https://pi.math.cornell.edu/~psamuelson/teachingstatement.pdf	Freshman calculus example. A summation exercise assumes a fact about even powers that several students miss.
+T367	2026-12-22	Michael Tait	other	teaching_statement	text	https://mathweb.ucsd.edu/~mtait/TeachingStatement.pdf	Opening. Reconsiders his initial assumptions about the students he hopes to teach.
+T368	2026-12-22	Paul Apisa	other	teaching_statement	excerpt	https://gauss.math.yale.edu/~pja34/teaching_statement.pdf	Page 1. Undergraduate calculus, linear algebra and how a lesson begins.
+T369	2026-12-22	David Mehrle	other	teaching_statement	text	https://pi.math.cornell.edu/~dmehrle/david_mehrle_teaching_statement.pdf	Opening. Active participation and access to mathematics.
+T370	2026-12-22	John T. Nardini	other	teaching_statement	text	https://nardini.pages.tcnj.edu/files/2021/09/JTN_teaching_statement-2.pdf	Page 1. Applied problems and mathematical reasoning.
+T371	2026-12-22	James C. Cameron	other	teaching_statement	text	https://www.math.utah.edu/~cameron/CV/jccteachingstatement.pdf	Opening. Translating a problem into mathematics.
+T372	2026-12-22	Laura Zirbel	other	teaching_statement	text	https://web.math.ucsb.edu/~lzirbel/TS.pdf	Opening. Explores the place of discomfort in learning.
+T373	2026-12-22	Scott Schneider	other	teaching_statement	text	https://public.websites.umich.edu/~sschnei/TeachingStatement2014.pdf	Introduction. How tutoring informs classroom teaching.
+T374	2026-12-22	Emily Peters	other	teaching_statement	text	https://webpages.math.luc.edu/~epeters3/12OCT2011TeachingStatement.pdf	Opening. Connecting participation with solving problems.
+T375	2026-12-22	Jack S. Calcut	other	teaching_statement	text	https://www2.oberlin.edu/faculty/jcalcut/jacktch.pdf	Opening. Reconstructing what a concept looks like to a beginner.
+T376	2026-12-22	Christopher J. Bishop	other	teaching_statement	text	https://www.math.stonybrook.edu/~bishop/vita/teaching_portfolio_F22.pdf	Fall 2022 portfolio. Opening statement about faculty responsibilities.
+T377	2026-12-22	Alexander Tepper	other	teaching_statement	text	https://alexander-tepper.com/wp-content/uploads/2026/01/2025-excellence-in-teaching-portfolio-alexander-tepper.pdf	2025 portfolio, pages 6–7. Philosophy followed by examples of student work on pages 11–12.
+T378	2026-12-22	Mark Skandera	other	teaching_statement	text	https://www.lehigh.edu/~mas906/papers/teach22.pdf	First teaching goal. Identify students at risk of failing early.
+T379	2026-12-22	Cynthia V. Flores	other	teaching_statement	text	https://web.math.ucsb.edu/~cvf32493/teachingstatement.pdf	Opening. Teaching in undergraduate mathematics classrooms.
+T380	2026-12-22	Guadalupe I. Terán	other	teaching_statement	text	http://www.unm.edu/~guada/documents/TeachStat_GIT_Dec_06.pdf	December 2006. First course assignment at Arizona in 1997.
+T381	2026-12-22	Jesús A. De Loera	other	teaching_statement	text	https://www.math.ucdavis.edu/~deloera/teaching-stateJDL.pdf	Introduction. Teaching and mentoring across several countries.
+T382	2026-12-22	Elizabeth Thoren	other	teaching_statement	text	https://web.math.ucsb.edu/~ethoren/images/teaching-Thoren.pdf	Opening. Framing problems in mathematical research and applications.
+T383	2026-12-22	Richard Wong	other	teaching_statement	text	https://richardwong.rice.edu/assets/Richard_Wong_Teaching_Statement.pdf	Opening. Inquiry-based learning and empathy in the classroom.
+T384	2026-12-22	Marie Meyer	other	teaching_statement	text	https://www.ms.uky.edu/~gsc/Resources/Sample_Teaching_Statements/Teaching_Meyer	First paragraph. Conceptual understanding and confidence as separate goals.
+T385	2026-12-22	Seth Althauser	other	teaching_statement	text	https://web.math.ucsb.edu/~althauser/Teaching_Philosophy.pdf	Math 3A. Replaces a final exam with an essay on a course concept.
+T386	2026-12-22	Angela Hanson	other	teaching_statement	text	https://www.ms.uky.edu/~gsc/Resources/Sample_Teaching_Statements/Teaching_Hanson	Opening classroom scene. Discusses work schedules and responsibilities outside class.
+T387	2026-12-22	Sean Tilson	wayne	research	text	https://www2.cms.math.ca/Events/summer12/abs/pdf/ht-st.pdf	2012 Canadian Mathematical Society abstract. Wayne State affiliation and power operations in the Künneth spectral sequence.
+T388	2026-12-22	Sean Tilson	other	directory	text	https://www2.math.uni-wuppertal.de/~hornbost/ehemalige.html	Jens Hornbostel lists Tilson among former postdocs. The linked personal site now carries unrelated material.
+T389	2026-12-22	Sean Tilson	other	directory	text	https://grk2240.uni-wuppertal.de/members.html	Wuppertal graduate research group alumni.
+T390	2026-12-22	Sean Tilson	other	course	text	https://www2.math.uni-wuppertal.de/~wendt/lehre/ws1920/mathe-alltag-programm.pdf	Winter 2019–20. Mathematik im Alltag with Matthias Wendt. Page 1 gives the intended audience and prerequisites.
+T391	2026-12-22	Sean Tilson	other	course	text	https://www2.math.uni-wuppertal.de/~hornbost/lehreAGtop.html	Summer 2018. Characteristic classes seminar with Jens Hornbostel.
+T392	2026-12-22	Sean Tilson	other	course	text	https://www.grk2240.uni-wuppertal.de/workshop_WS1819.html	Winter 2018–19 workshop. November 29 session on descent.
+T393	2026-12-22	Sean Tilson	other	research	text	https://www2.math.uni-wuppertal.de/~hornbost/AG_dessins.pdf	Düsseldorf and Wuppertal seminar. June 22, 2017, talk 10. Scheduled speaker.
+T394	2026-12-22	Sean Tilson	other	teaching_essay	text	https://mathoverflow.net/questions/47214/how-to-present-mathematics-to-non-mathematicians/47221#47221	2010 answer on explaining mathematics to nonspecialists. June 27, 2023 comment on how to explain spectral sequences.
+T395	2026-12-22	Sean Tilson	other	profile	text	https://mathoverflow.net/users/3901/sean-tilson	Author profile. Describes former research on stable homotopy theory.
+T396	2026-12-22	Sean Tilson	other	profile	excerpt	https://matheducators.stackexchange.com/users/sean-tilson	Mathematics Educators community profile.
+T397	2026-12-22	Sean Tilson	other	profile	excerpt	https://math.stackexchange.com/users/sean-tilson	Mathematics community profile.
+T398	2026-12-22	Sean Tilson	wayne	third_party	text	https://www.ratemyprofessors.com/professor/1154211	Wayne State instructor listing. Discovery only.
+T399	2026-12-22	Sean Tilson	other	directory	text	https://sites.google.com/view/european-talbot/about	Past workshop organizers. Historical link to Tilson’s former website.
+T400	2026-12-22	Sean Tilson	other	directory	excerpt	https://www.uni-osnabrueck.de/fb6/mathematik/en/forschung/ag-topology-and-geometry	Osnabrück topology and geometry group. See T216 for appointment dates.
+T401	2026-12-22	Sean Tilson	other	research	excerpt	https://www2.math.uni-wuppertal.de/~top/projects.html	Project on equivariant Schubert calculus with Thomas Hudson.
+T402	2026-12-22	Sean Tilson	wayne	profile	excerpt	https://slmath-production-assets.sfo3.digitaloceanspaces.com/system/cms/files/189/files/original/2013-14_Annual-report_webversion.pdf#page=159	MSRI annual report for 2013–14. Tilson’s research and Wayne State doctorate.
+T403	2026-12-22	John R. Klein	wayne	directory	text	https://rezk.web.illinois.edu/algtop-l/archives2007-2023/2021q2/004049.html	April 2021 announcement. Five members of the algebraic topology group.
+T404	2026-12-22	Lixiong Wu	wayne	profile	text	https://wulx02.github.io/	Wayne State graduate student in algebraic topology advised by Dan Isaksen.
+T405	2026-12-22	Richard Wong	other	teaching_page	text	https://richardwong.rice.edu/teaching/	Teaching philosophy and course list.
+T406	2026-12-22	Diana Davis	other	guidance	text	https://dianadavis.github.io/davis-how-to-write-a-pbc.pdf	Designing a problem-based course.
+T407	2026-12-22	Francis Su	other	teaching_essay	text	https://math.hmc.edu/su/wp-content/uploads/sites/10/2019/06/Teaching-Research-Encouraging-Discoveries.pdf	Article on discovery in teaching and research.
+T408	2026-12-22	Seth Althauser	other	profile	text	https://web.math.ucsb.edu/~althauser/	University of California, Santa Barbara graduate profile.
+T409	2026-12-22	Seth Althauser	other	teaching_page	excerpt	https://web.math.ucsb.edu/~althauser/teaching	Course list includes Mathematics for Elementary Teaching.
+T410	2026-12-22	Seth Althauser	other	course	excerpt	https://web.math.ucsb.edu/~althauser/3A-Final-Paper.pdf	Math 3A final paper instructions. Compare the assignment with the teaching philosophy.
+T411	2026-12-22	Paul Apisa	other	cv	excerpt	https://gauss.math.yale.edu/~pja34/cv.pdf	Yale course list.
+T412	2026-12-22	Tseleung So	other	profile	excerpt	https://sites.google.com/view/larryso-math/home	Personal mathematics homepage.
+T413	2026-12-22	Elizabeth Tatum	other	profile	excerpt	https://elizabeth-tatum.github.io/	Personal mathematics homepage.
+T414	2026-12-22	Zhenyi Chen	other	profile	text	https://sites.google.com/view/zhenyi-chen	Former Michigan State topology postdoc.
+T415	2026-12-22	Vijay Higgins	other	profile	text	https://sites.google.com/view/vijayhiggins/home	Quantum topology. Previous Michigan State appointment.
+T416	2026-12-22	Zach Himes	other	profile	text	https://zachhimes.github.io/	Algebraic topology. Former University of Michigan postdoc.
+T417	2026-12-22	Bala Krishnamoorthy	other	profile	text	https://bala-krishnamoorthy.github.io/	Washington State University. Applied topology and supervision.
+T418	2026-12-22	Tobias Barthel	other	profile	text	https://sites.google.com/view/tobiasbarthel/home	European Talbot collaboration with Sean Tilson.
+T419	2026-12-22	Martin Frankland	other	research	text	https://www.home.uni-osnabrueck.de/mfrankland/research.html	Research statement link and work on the Adams spectral sequence.
+T420	2026-12-22	Luke Wolcott	other	mirror	text	https://www.forthelukeofmath.com/old/documents/Wolcott_ts.pdf	Alternate location of T001 in the old website.
+T421	2026-12-22	Luke Wolcott	other	mirror	text	https://www.forthelukeofmath.com/old/documents/Wolcott_rs.pdf	Alternate location of T009 in the old website.
