@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "name": "modcloth-pooled",
+  "description": "Check the ModCloth design and assignment equations, then compare the four predicted rows with an enumeration of the pair tables.",
+  "parameters": {
+    "m2": {
+      "required": true,
+      "pattern": "^/(?:[^/\\n]+/)*M2$"
+    },
+    "design": {
+      "required": true,
+      "pattern": "^/(?:[^/\\n]+/)*modcloth\\.m2$"
+    },
+    "measurement": {
+      "required": true,
+      "pattern": "^/(?:[^/\\n]+/)*modcloth-pooled\\.m2$"
+    },
+    "ithon": {
+      "required": true,
+      "pattern": "^/(?:[^/\\n]+/)*ithon$"
+    },
+    "check": {
+      "required": true,
+      "pattern": "^/(?:[^/\\n]+/)*check_pooled\\.pi$"
+    },
+    "observed": {
+      "required": true,
+      "pattern": "^/(?:[^/\\n]+/)*modcloth-pooled-[0-9]+/02-measurement/stdout\\.bin$"
+    }
+  },
+  "required_stages": [
+    "design",
+    "measurement",
+    "check-tables"
+  ],
+  "stages": [
+    {
+      "kind": "command",
+      "name": "design",
+      "argv": [
+        "{{m2}}",
+        "--script",
+        "{{design}}"
+      ],
+      "cwd": "."
+    },
+    {
+      "kind": "command",
+      "name": "measurement",
+      "argv": [
+        "{{m2}}",
+        "--script",
+        "{{measurement}}"
+      ],
+      "cwd": "."
+    },
+    {
+      "kind": "command",
+      "name": "check-tables",
+      "argv": [
+        "{{ithon}}",
+        "{{check}}",
+        "{{observed}}"
+      ],
+      "cwd": "."
+    }
+  ]
+}
