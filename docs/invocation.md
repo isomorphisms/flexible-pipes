@@ -7,7 +7,7 @@ Source, qualification, deployment and an actual routed request remain separate.
 ## Registered operation candidate
 
 On this branch, `.github/workflows/run-pipeline.yml` accepts a data-only `request`
-input. Its canonical-main event adapter and immutable `pipeline-requests`
+input. Its canonical `flexible-pipes` event adapter and immutable `pipeline-requests`
 intake submit to the same separate supervisor. Requests cannot select the
 runner, checker, recipe, policy or approval requirements.
 
