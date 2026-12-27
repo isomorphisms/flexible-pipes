@@ -101,7 +101,7 @@ def checked_acceptance(result ∈ dict[str, object], route ∈ str, envelope ∈
     raw ∈ bytes ← b""
     if route == "workflow_dispatch":
         raw ← str(envelope["request"]).encode()
-        if envelope["workflow_sha"] != expected["control_commit"] or envelope["workflow_ref"] != "refs/heads/main" or envelope["repository_id"] != 1405888814:
+        if envelope["workflow_sha"] != expected["control_commit"] or envelope["workflow_ref"] != "refs/heads/flexible-pipes" or envelope["repository_id"] != 1405888814:
             raise ValueError("SUBMITTED_WORKFLOW_MISMATCH")
     elif route == "pipeline-requests":
         raw ← base64.b64decode(str(result["request_bytes_base64"]), validate=True)

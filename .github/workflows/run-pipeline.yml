@@ -15,7 +15,7 @@ permissions:
   id-token: write
 jobs:
   registered:
-    if: github.repository == 'isomorphisms/flexible-pipes' && github.ref == 'refs/heads/main'
+    if: github.repository == 'isomorphisms/flexible-pipes' && github.ref == 'refs/heads/flexible-pipes'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

@@ -180,7 +180,7 @@ engine.atomic(qualification_path, qualification)
 config["qualification_sha256"] ← hash_file(qualification_path)
 engine.atomic(output + "/deployment-diagnostic.json", config)
 engine.atomic(output + "/request.json", request)
-envelope ∈ dict[str, object] ← {"repository_id": 1405888814, "workflow_ref": "refs/heads/main", "workflow_sha": control_commit, "request": raw.decode()}
+envelope ∈ dict[str, object] ← {"repository_id": 1405888814, "workflow_ref": "refs/heads/flexible-pipes", "workflow_sha": control_commit, "request": raw.decode()}
 intake ∈ tuple[bytes, dict[str, object]] ← engine.adapter(config, "workflow_dispatch", envelope)
 if intake[0] != raw:
     raise ValueError("PUBLIC_ADAPTER_CHANGED_REQUEST")

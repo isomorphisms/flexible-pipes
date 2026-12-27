@@ -38,7 +38,7 @@ control_commit ∈ str ← "1111111111111111111111111111111111111111"
 contract_digest ∈ str ← "2222222222222222222222222222222222222222222222222222222222222222"
 output_contract ∈ list[dict[str, object]] ← [{"role": "standalone-transfer-script", "type": "grease-script", "suffix": ".sh"}, {"role": "human-transfer-paste", "type": "grease-paste", "suffix": ".paste.grease"}]
 expected_release ∈ dict[str, object] ← {"release_sha256": "3333333333333333333333333333333333333333333333333333333333333333", "control_commit": control_commit, "authority": "local-qualification", "required_checks": ["prepare", "publish"], "contract_sha256": contract_digest, "operation_version": "fixture-v1", "registry_generation": 1, "outputs": output_contract}
-envelope ∈ dict[str, object] ← {"request": raw, "workflow_sha": control_commit, "workflow_ref": "refs/heads/main", "repository_id": 1405888814}
+envelope ∈ dict[str, object] ← {"request": raw, "workflow_sha": control_commit, "workflow_ref": "refs/heads/flexible-pipes", "repository_id": 1405888814}
 accepted ∈ dict[str, object] ← {"status": "PASS", "artifacts": [artifact], "route": "workflow_dispatch", "request_id": "fixture", "request_sha256": hashlib.sha256(raw.encode()).hexdigest(), "operation_id": "kitchen-transfer-script", "inputs": inputs, "release_sha256": expected_release["release_sha256"], "control": {"commit": control_commit, "deployment_identity": "local-qualification", "repository_id": 1405888814}, "contract_sha256": contract_digest, "operation_version": "fixture-v1", "registry_generation": 1, "acceptance_scope": "local-fixture-qualification", "promotion": {"state": "candidate-verified", "trusted_identity": "local-qualification"}, "stages": [{"check_id": "prepare", "required": True, "state": "PASS", "contract_sha256": contract_digest}, {"check_id": "publish", "required": True, "state": "PASS", "contract_sha256": contract_digest}]}
 accepted_pair ∈ dict[str, object] ← json.loads(json.dumps(accepted))
 accepted_pair["artifacts"] ← [artifact, compact_artifact]
@@ -89,6 +89,9 @@ def dispatch(name ∈ str, response ∈ object, expected ∈ str) → None:
     exercise(name, response, expected, "workflow_dispatch", envelope)
 
 dispatch("valid", valid, "PASS")
+retired_envelope ∈ dict[str, object] ← copy(envelope)
+retired_envelope["workflow_ref"] ← "refs/heads/main"
+exercise("retired-workflow-ref", valid, "SUBMITTED_WORKFLOW_MISMATCH", "workflow_dispatch", retired_envelope)
 def transport_failure(name ∈ str, cause ∈ str) → None:
     directory ∈ str ← output + "/" + name
     observed ∈ str ← ""

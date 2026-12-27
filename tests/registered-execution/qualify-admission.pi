@@ -26,7 +26,7 @@ exponent ∈ int ← numbers.e
 modulus ∈ int ← numbers.n
 keys ∈ dict[str, object] ← {"keys": [{"kid": "fixture", "kty": "RSA", "e": numeric(exponent), "n": numeric(modulus)}]}
 now ∈ int ← int(time.time())
-claims ∈ dict[str, object] ← {"event_name": "workflow_dispatch", "iss": "https://token.actions.githubusercontent.com", "aud": "flexible-pipes-registered-v1", "repository_id": "1405888814", "ref": "refs/heads/main", "sha": "qualified", "workflow_ref": "isomorphisms/flexible-pipes/.github/workflows/run-pipeline.yml@refs/heads/main", "actor_id": "7", "jti": "disposable", "iat": now, "nbf": now, "exp": now + 120, "run_id": "fixture-run", "run_attempt": "1"}
+claims ∈ dict[str, object] ← {"event_name": "workflow_dispatch", "iss": "https://token.actions.githubusercontent.com", "aud": "flexible-pipes-registered-v1", "repository_id": "1405888814", "ref": "refs/heads/flexible-pipes", "sha": "qualified", "workflow_ref": "isomorphisms/flexible-pipes/.github/workflows/run-pipeline.yml@refs/heads/flexible-pipes", "actor_id": "7", "jti": "disposable", "iat": now, "nbf": now, "exp": now + 120, "run_id": "fixture-run", "run_attempt": "1"}
 config ∈ dict[str, object] ← {"control_commit": "qualified", "authorized_actors": ["7"]}
 
 def token(value ∈ dict[str, object]) → str:
@@ -43,6 +43,10 @@ checks ∈ list[dict[str, object]] ← [{"case": "signed-positive", "status": "P
 for field in ["iss", "aud", "repository_id", "ref", "sha", "workflow_ref", "actor_id", "event_name", "exp"]:
     mutant ∈ dict[str, object] ← dict(claims)
     mutant[field] ← now - 1 if field == "exp" else "wrong"
+    if field == "ref":
+        mutant[field] ← "refs/heads/main"
+    if field == "workflow_ref":
+        mutant[field] ← "isomorphisms/flexible-pipes/.github/workflows/run-pipeline.yml@refs/heads/main"
     rejected ∈ bool ← False
     try:
         verify_token(token(mutant), config, keys)
@@ -67,7 +71,7 @@ for route in ["workflow_dispatch", "pipeline-requests"]:
     routed_claims["event_name"] ← "workflow_dispatch" if route == "workflow_dispatch" else "workflow_run"
     routed_token ∈ str ← token(routed_claims)
     verified ∈ dict[str, object] ← verify_token(routed_token, config, keys)
-    submission ∈ dict[str, object] ← {"provider_token": routed_token, "workflow_ref": "refs/heads/main", "workflow_sha": "qualified", "repository_id": 1405888814, "run_id": "fixture-run", "run_attempt": "1"}
+    submission ∈ dict[str, object] ← {"provider_token": routed_token, "workflow_ref": "refs/heads/flexible-pipes", "workflow_sha": "qualified", "repository_id": 1405888814, "run_id": "fixture-run", "run_attempt": "1"}
     submission["request" if route == "workflow_dispatch" else "request_commit"] ← "data-only-fixture"
     verify_submission(verified, route, submission)
     checks.append({"case": route + "-bound-positive", "status": "PASS"})

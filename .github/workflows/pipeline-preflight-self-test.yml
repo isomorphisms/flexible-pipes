@@ -15,7 +15,7 @@ on:
       - ".github/workflows/pipeline-preflight-self-test.yml"
   push:
     branches:
-      - main
+      - flexible-pipes
     paths:
       - "scripts/**"
       - "registry/**"

@@ -54,7 +54,14 @@ git(["add", "."], b"")
 git(["commit", "-qm", "Fixed diagnostic control"], b"")
 base ∈ str ← git(["rev-parse", "HEAD"], b"")
 config ∈ dict[str, object] ← {"control_commit": base, "request_base": base, "request_mirror": repository, "authority": "local-qualification"}
-context ∈ dict[str, str] ← {"GITHUB_REF": "refs/heads/main", "GITHUB_SHA": base, "GITHUB_RUN_ID": "fixture", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_EVENT_NAME": "workflow_dispatch"}
+context ∈ dict[str, str] ← {"GITHUB_REF": "refs/heads/flexible-pipes", "GITHUB_SHA": base, "GITHUB_RUN_ID": "fixture", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_EVENT_NAME": "workflow_dispatch"}
+
+def retired_ref() → None:
+    old_context ∈ dict[str, str] ← dict(context)
+    old_context["GITHUB_REF"] ← "refs/heads/main"
+    envelope({"inputs": {"request": "{}"}}, old_context, "non-authorizing-fixture")
+
+record("retired-workflow-ref", "UNQUALIFIED_WORKFLOW_REF", retired_ref)
 
 def branch(raw ∈ bytes, changed ∈ str) → str:
     git(["reset", "--hard", base], b"")
