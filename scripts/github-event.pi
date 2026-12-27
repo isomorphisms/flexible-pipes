@@ -4,20 +4,44 @@ import sys
 import json
 import urllib.request
 from pathlib import Path
-from builtins import dict, list, ValueError
+from builtins import dict, list, isinstance, OSError, ValueError
 from installed_client import preflight
 from builtins import Exception
-argv ∈ list[str] ← sys.argv
-environment ∈ dict[str, str] ← os.environ
-readiness ∈ bool ← len(argv) == 4 and argv[1] == "readiness"
-client_path ∈ str ← argv[2] if readiness else "/etc/flexible-pipes/client.json"
-client ∈ dict[str, object] ← json.loads(Path(client_path).read_bytes())
-directory ∈ str ← argv[3] if readiness else "/var/lib/flexible-pipes/export/" + environment["GITHUB_RUN_ID"] + "-" + environment["GITHUB_RUN_ATTEMPT"]
-if readiness or client["state"] != "active":
+
+def readiness_blocker(client_path ∈ str) → str:
+    client ∈ dict[str, object] ← {}
+    try:
+        client ← json.loads(Path(client_path).read_bytes())
+    except OSError:
+        return "CLIENT_CONFIG_UNAVAILABLE"
+    except ValueError:
+        return "CLIENT_CONFIG_INVALID"
+    if not isinstance(client, dict):
+        return "CLIENT_CONFIG_INVALID"
+    state ∈ object ← client.get("state")
+    if state == "inactive":
+        return "DEPLOYMENT_INACTIVE"
+    if state == "active":
+        return "CLIENT_RUNTIME_NOT_ADMITTED"
+    return "CLIENT_CONFIG_INVALID"
+
+def write_readiness_block(directory ∈ str, blocker ∈ str) → None:
     Path(directory).mkdir(mode=448, parents=True, exist_ok=False)
-    blocked ∈ dict[str, object] ← {"status": "BLOCKED", "blocker": "DEPLOYMENT_INACTIVE" if client["state"] != "active" else "CLIENT_RUNTIME_NOT_ADMITTED", "artifacts": [], "acceptance_scope": "client-readiness", "excluded_claims": ["trusted-execution", "deployment"]}
+    blocked ∈ dict[str, object] ← {"status": "BLOCKED", "blocker": blocker, "artifacts": [], "acceptance_scope": "client-readiness", "excluded_claims": ["trusted-execution", "deployment"]}
     Path(directory + "/result.json").write_text(json.dumps(blocked, sort_keys=True))
     print(json.dumps(blocked))
+
+argv ∈ list[str] ← sys.argv
+environment ∈ dict[str, str] ← os.environ
+if len(argv) == 4 and argv[1] == "readiness":
+    write_readiness_block(argv[3], readiness_blocker(argv[2]))
+    sys.exit(2)
+
+client_path ∈ str ← "/etc/flexible-pipes/client.json"
+client ∈ dict[str, object] ← json.loads(Path(client_path).read_bytes())
+directory ∈ str ← "/var/lib/flexible-pipes/export/" + environment["GITHUB_RUN_ID"] + "-" + environment["GITHUB_RUN_ATTEMPT"]
+if client["state"] != "active":
+    write_readiness_block(directory, "DEPLOYMENT_INACTIVE")
     sys.exit(2)
 # No hosted token is acquired until installed bytes, CA, selected endpoint,
 # promoted authority, canonical control revision and route shape all agree.
