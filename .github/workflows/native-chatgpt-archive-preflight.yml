@@ -8,7 +8,7 @@ on:
       - 'pipelines/native-chatgpt-archive-preflight.json'
       - 'tasks/native-chatgpt-history/**'
       - 'tasks/native-chatgpt-archive/**'
-      - 'scripts/run-pipeline'
+      - 'scripts/run-pipeline-legacy.py'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
       - name: Run checked-in source-pinned FP specification
         env:
           PIPELINE: ${{ matrix.pipeline }}
-        run: python3 scripts/run-pipeline "$PIPELINE"
+        run: python3 scripts/run-pipeline-legacy.py "$PIPELINE"
       - name: Publish actual stage receipts and deterministic outputs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

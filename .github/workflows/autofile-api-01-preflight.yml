@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - flexible-pipes
 permissions:
   contents: read
 jobs:
@@ -57,7 +57,7 @@ jobs:
         env:
           AUTOFILE_ICK: ${{ steps.ick.outputs.compiler }}
         run: >
-          python3 scripts/run-pipeline autofile-api-01-preflight
+          python3 scripts/run-pipeline-legacy.py autofile-api-01-preflight
           --param producer="$GITHUB_WORKSPACE/.qualification/autofile"
           --param aici="$GITHUB_WORKSPACE/.qualification/aici"
           --param kitchen="$GITHUB_WORKSPACE/.qualification/kitchen"

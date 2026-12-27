@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - flexible-pipes
 permissions:
   contents: read
 jobs:
@@ -65,7 +65,7 @@ jobs:
         env:
           CGW_ICK: ${{ steps.ick.outputs.compiler }}
         run: >
-          python3 scripts/run-pipeline cgw-fc-01-native-capture-preflight
+          python3 scripts/run-pipeline-legacy.py cgw-fc-01-native-capture-preflight
           --param exporter="$GITHUB_WORKSPACE/.qualification/exporter"
           --param aici="$GITHUB_WORKSPACE/.qualification/aici"
           --param kitchen="$GITHUB_WORKSPACE/.qualification/kitchen"
