@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 52c8ae726ed586aef7a614d7f20aa6db57a1ec63
+          ref: c61ddd96d28d8a9b386e8d520bacce6c39770465
           path: aici
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -30,6 +30,10 @@ jobs:
         env:
           ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-evaluation-frontend.jsonl
         run: _ithon/ithon flexible-pipes/tests/github-repository-command-evaluation.pi flexible-pipes aici _ithon/ithon _evidence
+      - name: Check paired choices and offline observations without model calls
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-evaluation-frontend.jsonl
+        run: _ithon/ithon aici/model-evaluation/paired.pi test flexible-pipes _evidence/paired-controls.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

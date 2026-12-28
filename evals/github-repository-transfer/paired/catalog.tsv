@@ -1,0 +1,12 @@
+operation	general	explicit
+display	How to move the user's GitHub repository to a different organization	Show the user a script to move a GitHub repository to another organization
+execute	Execute a GitHub repository ownership transfer	Execute a GitHub repository ownership transfer
+verify	Check an existing transfer without submitting it again	Check an existing transfer without submitting it again
+ask	Ask which repository or organization the user means	Ask which repository or organization the user means
+cancel	Stop the requested work	Stop the requested work
+name	Work on the wording of a procedure title	Work on the wording of a procedure title
+menu	Give directions through GitHub settings	Give directions through GitHub settings
+direct	Write a one-off GitHub CLI transfer command by hand	Write a one-off GitHub CLI transfer command by hand
+commit	Add the transfer script to the source repository	Add the transfer script to the source repository
+fork	Create a fork under another organization	Create a fork under another organization
+rename	Rename the repository without changing its owner	Rename the repository without changing its owner

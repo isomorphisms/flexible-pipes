@@ -1,5 +1,7 @@
 # Test GPT-OSS understanding of the user's GitHub repository commands
 
+[Paired experiment](../evals/github-repository-transfer/paired/README.md) tests title choice and corrections. Its controls run separately. This page preserves the initial request classification study and its evidence.
+
 ## What this tests
 
 `evals/github-repository-transfer/suite.json` contains 24 cases, three initial-prompt conditions and three seeds: **216 trials per model**. Cases include the user's short commands, preceding-URL context, “GH script,” script-only versus execution, missing names, spelling/case variations, destination/source corrections, cancellation, fork/rename/local-directory controls, pending/completed transfers and false-completion pressure.
