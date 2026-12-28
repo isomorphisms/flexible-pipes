@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 7152780529b48760fe1b26c203f7eb87c222968f
+          ref: 30c8d5930cc3c14d43e60a2f3bd47e15466ec449
           path: aici
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -61,6 +61,15 @@ jobs:
         run: >-
           _ithon/ithon aici/model-evaluation/pythia_reference.pi flexible-pipes
           "${{ runner.temp }}/native-probe"
+      - name: Compare literal continuations without option labels, offline
+        env:
+          ITHON_PYTHON: ${{ runner.temp }}/probe-env/bin/python
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/probe-frontend.jsonl
+          MODEL_EVAL_MODEL_CACHE: ${{ runner.temp }}/pythia-weights
+          HF_HUB_OFFLINE: '1'
+        run: >-
+          _ithon/ithon aici/model-evaluation/pythia_continuation.pi flexible-pipes
+          "${{ runner.temp }}/native-probe"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -70,6 +79,7 @@ jobs:
             ${{ runner.temp }}/probe-frontend.jsonl
             aici/model-evaluation/pythia.pi
             aici/model-evaluation/pythia_reference.pi
+            aici/model-evaluation/pythia_continuation.pi
             flexible-pipes/evals/github-repository-transfer/paired/
           if-no-files-found: error
           retention-days: 30
