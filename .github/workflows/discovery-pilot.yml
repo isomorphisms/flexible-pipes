@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 30c8d5930cc3c14d43e60a2f3bd47e15466ec449
+          ref: 51dfa0dcf7fd293ddc7bbbc0daff70592a0ceb47
           path: aici
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
