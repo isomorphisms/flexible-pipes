@@ -1,5 +1,7 @@
 # Test GPT-OSS understanding of the user's GitHub repository commands
 
+[Unassisted search](../evals/github-repository-transfer/discovery/README.md) starts before the assistant sees a title. [Native Pythia measurements](https://github.com/isomorphisms/ai-ci/blob/7152780529b48760fe1b26c203f7eb87c222968f/model-evaluation/pythia.md) compare counterbalanced next-token choices and a residual intervention.
+
 [Paired experiment](../evals/github-repository-transfer/paired/README.md) tests title choice and corrections. Its controls run separately. This page preserves the initial request classification study and its evidence.
 
 ## What this tests

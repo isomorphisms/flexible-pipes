@@ -1,0 +1,83 @@
+name: GPT-OSS search pilot
+on:
+  push:
+    branches: [test-gpt-oss-repository-command-understanding]
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: contains(github.event.head_commit.message, '[run-discovery-pilot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: flexible-pipes
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: 7152780529b48760fe1b26c203f7eb87c222968f
+          path: aici
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: dilapidated-shed/ithon
+          ref: d6e83969f82512e920fb17b44326cb54f31d015c
+          path: _ithon
+          persist-credentials: false
+      - name: Check the independent evaluator and rejection controls
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-live-frontend.jsonl
+        run: _ithon/ithon aici/model-evaluation/evaluate.pi self-test
+      - name: Check the actual HTTP adapter through Ithon
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-live-frontend.jsonl
+        run: _ithon/ithon aici/model-evaluation/infer-http.pi check
+      - name: Verify observations and failure controls before fetching any weights
+        run: _ithon/ithon aici/model-evaluation/discovery.pi test flexible-pipes pilot "$RUNNER_TEMP/controls.json"
+      - name: Refresh Ubuntu package indexes for archive decompression
+        run: sudo apt-get update -qq
+      - name: Install the zstd archive runtime
+        run: sudo apt-get install -y zstd
+      - name: Download the exact Ollama 0.40.2 runtime archive
+        run: >-
+          curl --fail --location --retry 3 --max-time 300
+          https://github.com/ollama/ollama/releases/download/v0.40.2/ollama-linux-amd64.tar.zst
+          --output '${{ runner.temp }}/ollama-linux-amd64.tar.zst'
+      - name: Verify the retained archive SHA-256 before extraction
+        working-directory: ${{ runner.temp }}
+        run: sha256sum --check '${{ github.workspace }}/flexible-pipes/models/ollama-0.40.2.sha256'
+      - name: Create the temporary runtime directory
+        run: mkdir '${{ runner.temp }}/ollama'
+      - name: Extract the verified runtime
+        run: tar --zstd -xf '${{ runner.temp }}/ollama-linux-amd64.tar.zst' -C '${{ runner.temp }}/ollama'
+      - name: Release only the temporary verified download archive
+        run: rm -- '${{ runner.temp }}/ollama-linux-amd64.tar.zst'
+      - name: Ask for the next step and respond to optional lookup requests
+        timeout-minutes: 55
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-live-frontend.jsonl
+          OLLAMA_MODELS: ${{ runner.temp }}/gpt-oss-models
+        run: >-
+          _ithon/ithon aici/model-evaluation/discovery.pi run flexible-pipes pilot
+          "$RUNNER_TEMP/study" "$GITHUB_WORKSPACE/_ithon/ithon" "$RUNNER_TEMP/ollama/bin/ollama"
+      - name: Reconstruct both stages and compare the retained measurements
+        run: _ithon/ithon aici/model-evaluation/discovery.pi score flexible-pipes pilot "$RUNNER_TEMP/study"
+      - name: Preserve the run even on interruption
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: search-pilot-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/study/
+            ${{ runner.temp }}/controls.json
+            ${{ runner.temp }}/command-live-frontend.jsonl
+            flexible-pipes/evals/github-repository-transfer/
+            flexible-pipes/pipelines/*.json
+            flexible-pipes/docs/how-to-move-the-users-github-repository-to-a-different-organization.md
+            flexible-pipes/models/catalog.toml
+            aici/model-evaluation/*.pi
+          if-no-files-found: error
+          retention-days: 30

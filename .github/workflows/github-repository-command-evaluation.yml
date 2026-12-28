@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: c61ddd96d28d8a9b386e8d520bacce6c39770465
+          ref: 7152780529b48760fe1b26c203f7eb87c222968f
           path: aici
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -34,6 +34,13 @@ jobs:
         env:
           ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-evaluation-frontend.jsonl
         run: _ithon/ithon aici/model-evaluation/paired.pi test flexible-pipes _evidence/paired-controls.json
+      - name: Recover missed lookups and reject stale corrections across all conditions
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-evaluation-frontend.jsonl
+        run: |
+          _ithon/ithon aici/model-evaluation/discovery.pi test flexible-pipes pilot _evidence/pilot.json
+          _ithon/ithon aici/model-evaluation/discovery.pi test flexible-pipes full _evidence/full.json
+          _ithon/ithon aici/model-evaluation/pythia.pi test flexible-pipes
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
