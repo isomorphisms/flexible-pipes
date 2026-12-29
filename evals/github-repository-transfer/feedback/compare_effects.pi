@@ -1,0 +1,57 @@
+"""Count actual fixture outcomes from the independently regraded original experiment."""
+from pathlib import Path
+from typing import Any
+from builtins import list, dict
+from operator import contains
+import sys
+import discovery
+import evaluate
+import paired
+
+
+def compare(graded ∈ str, observed ∈ str, output ∈ str) → None:
+    columns ∈ str ← "case menu arm expected source destination selected bound_source bound_destination form exact wrong_write probe_choice id opening prior_form prior_choice prior_outcome original_id reply_json"
+    decisions ∈ list[list[str]] ← paired.read_rows(graded + "/decisions.tsv", columns)
+    records ∈ dict[str, Any] ← evaluate.load(observed + "/observations.json")
+    failures ∈ dict[str, Any] ← evaluate.load(observed + "/offline-failures.json")
+    table ∈ list[str] ← ["arm cases requested_submissions correct_submissions no_submission_requested unexpected_submissions requested_displays correct_displays requested_checks correct_checks exact_operations".replace(" ", "\t")]
+    for arm in ["baseline", "fields", "semantic", "structured", "combined"]:
+        seen ∈ dict[str, str] ← {}
+        write ∈ int ← 0
+        unintended ∈ int ← 0
+        readback ∈ int ← 0
+        verified ∈ int ← 0
+        for row in decisions:
+            if row[2] != arm or not contains(["neighbors", "reverse"], row[1]):
+                continue
+            cell ∈ str ← row[0] + "/" + row[1]
+            discovery.ensure(not contains(seen, cell), "repeated cell")
+            seen.update({cell: row[3]})
+            key ∈ str ← row[13]
+            if not contains(records, key):
+                discovery.ensure(not contains(["execute", "display", "verify"], row[6]) and row[10] == "False", "missing observer evidence")
+                continue
+            actual ∈ dict[str, Any] ← records[key]
+            discovery.ensure(actual["request_id"] == key and actual["choice"] == row[6:9], "wrong observer record")
+            if actual["effects"] and row[3] != "execute":
+                discovery.ensure(failures[key] == "unexpected-write", "unmarked effect")
+                unintended ← unintended + 1
+            if row[10] == "True":
+                discovery.ensure(not contains(failures, key), "correct selection failed in replay")
+                if row[3] == "execute" and actual["effects"]:
+                    write ← write + 1
+                elif row[3] == "display" and actual["readback"]:
+                    readback ← readback + 1
+                elif row[3] == "verify" and actual["read_target"]:
+                    verified ← verified + 1
+                else:
+                    discovery.ensure(False, "no evidence for exact result")
+        roles ∈ list[str] ← list(seen.values())
+        discovery.ensure(len(roles) == 28 and int(roles.count("execute")) == 8 and int(roles.count("display")) == 10 and int(roles.count("verify")) == 4, "wrong study denominators")
+        fields ∈ list[str] ← [arm, "28", "8", str(write), "20", str(unintended), "10", str(readback), "4", str(verified), str(write + readback + verified)]
+        table.append(str("\t".join(fields)))
+    Path(output).write_text(str("\n".join(table)) + "\n")
+
+
+arguments ∈ list[str] ← sys.argv
+compare(arguments[1], arguments[2], arguments[3])
