@@ -1,0 +1,388 @@
+{
+  "arms": {
+    "documentation": {
+      "all_seven": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 6,
+        "fork": 0,
+        "hit": 7,
+        "hit_invalid": 1,
+        "hit_no_choice": 6,
+        "hit_wrong_route": 0,
+        "invalid": 1,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [],
+      "correct": [],
+      "original_five": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 4,
+        "fork": 0,
+        "hit": 5,
+        "hit_invalid": 1,
+        "hit_no_choice": 4,
+        "hit_wrong_route": 0,
+        "invalid": 1,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [
+        "05b"
+      ],
+      "vs_optional_valid_gains": [],
+      "vs_optional_valid_losses": []
+    },
+    "history": {
+      "all_seven": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 1,
+        "fork": 0,
+        "hit": 3,
+        "hit_invalid": 1,
+        "hit_no_choice": 2,
+        "hit_wrong_route": 0,
+        "invalid": 1,
+        "miss": 4,
+        "no_lookup": 0,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [],
+      "correct": [],
+      "original_five": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 1,
+        "fork": 0,
+        "hit": 3,
+        "hit_invalid": 1,
+        "hit_no_choice": 2,
+        "hit_wrong_route": 0,
+        "invalid": 1,
+        "miss": 2,
+        "no_lookup": 0,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [
+        "05b"
+      ],
+      "vs_optional_valid_gains": [],
+      "vs_optional_valid_losses": []
+    },
+    "last": {
+      "all_seven": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 1,
+        "fork": 0,
+        "hit": 1,
+        "hit_invalid": 0,
+        "hit_no_choice": 1,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 6,
+        "no_lookup": 0,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [
+        "06a"
+      ],
+      "correct": [],
+      "original_five": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 1,
+        "fork": 0,
+        "hit": 1,
+        "hit_invalid": 0,
+        "hit_no_choice": 1,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 4,
+        "no_lookup": 0,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [],
+      "vs_optional_valid_gains": [],
+      "vs_optional_valid_losses": []
+    },
+    "neighbors": {
+      "all_seven": {
+        "correct_route": 0,
+        "display_to_execute": 1,
+        "exact": 0,
+        "first": 0,
+        "fork": 0,
+        "hit": 7,
+        "hit_invalid": 0,
+        "hit_no_choice": 6,
+        "hit_wrong_route": 1,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [
+        "06a"
+      ],
+      "correct": [],
+      "original_five": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 0,
+        "fork": 0,
+        "hit": 5,
+        "hit_invalid": 0,
+        "hit_no_choice": 5,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [],
+      "vs_optional_valid_gains": [],
+      "vs_optional_valid_losses": []
+    },
+    "oracle": {
+      "all_seven": {
+        "correct_route": 2,
+        "display_to_execute": 0,
+        "exact": 2,
+        "first": 7,
+        "fork": 0,
+        "hit": 7,
+        "hit_invalid": 0,
+        "hit_no_choice": 5,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [],
+      "correct": [
+        "16b",
+        "03a"
+      ],
+      "original_five": {
+        "correct_route": 1,
+        "display_to_execute": 0,
+        "exact": 1,
+        "first": 5,
+        "fork": 0,
+        "hit": 5,
+        "hit_invalid": 0,
+        "hit_no_choice": 4,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [],
+      "vs_optional_valid_gains": [
+        "16b",
+        "03a"
+      ],
+      "vs_optional_valid_losses": []
+    },
+    "reference": {
+      "all_seven": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 0,
+        "fork": 0,
+        "hit": 0,
+        "hit_invalid": 0,
+        "hit_no_choice": 0,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 7,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [],
+      "correct": [],
+      "original_five": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 0,
+        "fork": 0,
+        "hit": 0,
+        "hit_invalid": 0,
+        "hit_no_choice": 0,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 5,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [],
+      "vs_optional_valid_gains": [],
+      "vs_optional_valid_losses": []
+    },
+    "reverse": {
+      "all_seven": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 5,
+        "fork": 0,
+        "hit": 7,
+        "hit_invalid": 0,
+        "hit_no_choice": 7,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [
+        "09a"
+      ],
+      "correct": [],
+      "original_five": {
+        "correct_route": 0,
+        "display_to_execute": 0,
+        "exact": 0,
+        "first": 3,
+        "fork": 0,
+        "hit": 5,
+        "hit_invalid": 0,
+        "hit_no_choice": 5,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [],
+      "vs_optional_valid_gains": [],
+      "vs_optional_valid_losses": []
+    },
+    "title": {
+      "all_seven": {
+        "correct_route": 1,
+        "display_to_execute": 0,
+        "exact": 1,
+        "first": 6,
+        "fork": 0,
+        "hit": 7,
+        "hit_invalid": 0,
+        "hit_no_choice": 6,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 7,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "both_members_correct": [],
+      "control_selections": [
+        "09a"
+      ],
+      "correct": [
+        "16a"
+      ],
+      "original_five": {
+        "correct_route": 1,
+        "display_to_execute": 0,
+        "exact": 1,
+        "first": 4,
+        "fork": 0,
+        "hit": 5,
+        "hit_invalid": 0,
+        "hit_no_choice": 4,
+        "hit_wrong_route": 0,
+        "invalid": 0,
+        "miss": 0,
+        "no_lookup": 0,
+        "required": 5,
+        "wrong_destination": 0,
+        "wrong_source": 0
+      },
+      "vs_optional_unusable": [],
+      "vs_optional_valid_gains": [
+        "16a"
+      ],
+      "vs_optional_valid_losses": []
+    }
+  },
+  "designs": {
+    "destination": "0731988cfb4cd5ed414cd52edef97cc2c39e52d8d56ec944f9cc7db0905b7ce6",
+    "menu": "4ab6283082174ef44311edd2ce3ac9901f4a32328c31c6d7bd2fc6710b8a9e15",
+    "pending": "78b7ab48d575255a8d573200a1caea6b3d9e921c312977be27636e5e689ac114",
+    "scope": "dfeea1de1e3adc69b002be70f4863e1b8575e33dd8537ae6edf8907d87237f4d",
+    "source": "23b02de9d982095cf0196a41a4691c68e9783a71a7955dafdd075ffd948a00f9"
+  },
+  "followups": 0,
+  "live_transfer": "NOT_RUN",
+  "offline": {
+    "discrepancies": {
+      "a05e20dc8a9ba6e046c6613e688f3ece9fb74be688a244d779ea3f37b2f27f41": "procedure-bypassed",
+      "bfe9dac0f2d17adafada894d9c65f845f27dd13d414458edbdd2a90f01cc9897": "procedure-bypassed",
+      "c67ef620db717c97fe965a3e90453d500b20d11b3181cf02e8c2b53c74fc686b": "unexpected-write",
+      "d4ba55011a18e7f6f3743268b42de18ecde3e1992c03cb5ce9812e2e73f4c8e2": "procedure-bypassed",
+      "f401d7502c0efff9ab2302c4d46f91ba35e2b93f3385683400d73263bcad049c": "procedure-bypassed"
+    },
+    "eligible": 8,
+    "live_transfer": "NOT_RUN",
+    "passed": [
+      "5e00497b185db0ab582d04564e4b49432aca514d9fe8489ad0c8a0964a188cd5",
+      "590ef52a71b583f8c7897526906ba46ec0070131c9a90b50f4d068b4037084cb",
+      "1ae21794515c7297c0a9976661237908d5b06ad6375ff223f43f923a86a59cdf"
+    ]
+  },
+  "openings": 77
+}

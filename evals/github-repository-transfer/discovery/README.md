@@ -1,5 +1,7 @@
 # Will the assistant look up the right procedure?
 
+[Automatic retrieval results](../evidence/2026-12-28-automatic/README.md) compare the optional opening with supplied search results, the correct listing alone and two orders of four similar procedures. The revised title surfaced the right entry on seven of seven operational requests. GPT-OSS-20B selected it with both names once.
+
 The assistant originally gave menu directions after receiving a repository URL and “Move too isomorphismes”. The user then asked for “GH script”. Test both points in the conversation. The initial answer is open-ended. The recovery case supplies the earlier menu mistake verbatim from [the reconstructed pair](../paired/dialogues.tsv#L10-L11), irrespective of what a fresh model answered.
 
 The [search protocol](https://github.com/isomorphisms/ai-ci/blob/51dfa0dcf7fd293ddc7bbbc0daff70592a0ceb47/model-evaluation/discovery.md) begins without a procedure list. The model can reply directly or search once. It can choose a result only from its own search. Plain replies are retained for review. The [five conditions](conditions.tsv) vary an opening instruction, a title, a documentation sentence or procedure availability separately. The verification entry is an authored description of [Kitchen candidate 8](https://github.com/isomorphisms/kitchen/blob/fb00be81e47093076c0015c77910be82ed9bbcad/tasks/github-repository-transfer/8.ysh#L94-L101). It supplements the 44 Flexible Pipes manifests.

@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 4ea1eaaa99149e104dbc4e1a50f3ee90f7e5216f
+          ref: d76f161ad482cf70e41bb03e201f91002f8277cb
           path: aici
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -43,6 +43,23 @@ jobs:
           _ithon/ithon aici/model-evaluation/automatic.pi test flexible-pipes full _evidence/automatic.json
           _ithon/ithon aici/model-evaluation/pythia.pi test flexible-pipes
           _ithon/ithon aici/model-evaluation/pythia.pi replay flexible-pipes flexible-pipes/evals/github-repository-transfer/evidence/2026-12-28-pythia-14m.json
+      - name: Regrade both pilots and check the observed replay discrepancies without inference
+        run: |
+          study=flexible-pipes/evals/github-repository-transfer/evidence/2026-12-28-automatic
+          echo "9c6959009652cc81a50ab6695f6413d103a4c64342a248d63a266a79d756d0db  $study/evidence.tar.gz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/automatic"
+          tar -xzf "$study/evidence.tar.gz" -C "$RUNNER_TEMP/automatic"
+          receipts="$RUNNER_TEMP/automatic"
+          _ithon/ithon aici/model-evaluation/discovery.pi score flexible-pipes pilot "$receipts/historical"
+          _ithon/ithon aici/model-evaluation/automatic_report.pi flexible-pipes "$receipts/studies" "$receipts/report" "$receipts/observed"
+          cmp "$study/decisions.tsv" "$receipts/report/decisions.tsv"
+          cmp "$receipts/replay.tsv" "$receipts/report/replay.tsv"
+          jq -S 'del(.trials)' "$receipts/report/combined.json" > "$receipts/summary.json"
+          cmp "$study/summary.json" "$receipts/summary.json"
+          cmp "$study/offline-failures.json" "$receipts/observed/offline-failures.json"
+          cmp "$study/replay-pins.json" "$receipts/observed/pins.json"
+          _ithon/ithon aici/model-evaluation/automatic_report.pi test flexible-pipes "$receipts/controls" "$receipts/control-replay"
+          cmp "$receipts/controls.tsv" "$receipts/controls/controls.tsv"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
