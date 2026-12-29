@@ -1,0 +1,89 @@
+"""Exercise the actual producer against a synthetic, independently observable crash."""
+import hashlib
+import io
+import sqlite3
+import subprocess
+import sys
+import tarfile
+from pathlib import Path
+from builtins import setattr, tuple, list
+
+ROOT ∈ object ← Path("_reading/evidence")
+MAIN ∈ str ← "databases/reading.sqlite"
+JOURNAL ∈ str ← MAIN + "-journal"
+CONVERTER ∈ str ← "_reading/producer/ci/legacy-to-portable.py"
+
+
+def pack(main ∈ bytes, journal ∈ bytes) → bytes:
+    output ∈ object ← io.BytesIO()
+    with tarfile.open(str(ROOT.joinpath("old.tar")), "r") as source:
+        with tarfile.open(fileobj=output, mode="w") as archive:
+            members ∈ list[object] ← source.getmembers()
+            for item in members:
+                if str(item.name) != MAIN:
+                    archive.addfile(item, source.extractfile(item))
+            for name in [MAIN, JOURNAL]:
+                data ∈ bytes ← main if name == MAIN else journal
+                info ∈ object ← tarfile.TarInfo(name)
+                setattr(info, "size", len(data))
+                archive.addfile(info, io.BytesIO(data))
+    return output.getvalue()
+
+
+def digest(data ∈ bytes) → str:
+    return str(hashlib.sha256(data).hexdigest())
+
+
+def exercise() → None:
+    # The seed's committed TAR is retained separately as the reference. Never
+    # use the recovered copy itself to decide which values should survive.
+    db ∈ object ← ROOT.joinpath("spill.sqlite")
+    db.write_bytes(ROOT.joinpath("old.sqlite").read_bytes())
+    journal ∈ object ← ROOT.joinpath("spill.sqlite-journal")
+    capture ∈ object ← ROOT.joinpath("interrupted.tar")
+    portable ∈ object ← ROOT.joinpath("recovered.zip")
+    writer ∈ object ← sqlite3.connect(str(db))
+    try:
+        writer.execute("PRAGMA journal_mode=DELETE")
+        writer.execute("PRAGMA cache_size=2")
+        writer.execute("PRAGMA cache_spill=1")
+        writer.execute("BEGIN IMMEDIATE")
+        writer.execute("UPDATE books SET char_offset=24 WHERE id=1")
+        writer.execute("UPDATE bookmarks SET page=9")
+        writer.execute("UPDATE sessions SET seconds=7")
+        writer.execute("UPDATE readera_positions SET ratio=0.625")
+        first ∈ str ← digest(pack(db.read_bytes(), journal.read_bytes()))
+        main ∈ bytes ← db.read_bytes()
+        undo ∈ bytes ← journal.read_bytes()
+        capture.write_bytes(pack(main, undo))
+        second ∈ str ← digest(pack(db.read_bytes(), journal.read_bytes()))
+    finally:
+        writer.rollback()
+        writer.close()
+    assert first == second and digest(capture.read_bytes()) == first
+    record ∈ str ← first + "\n" + second + "\n"
+    ROOT.joinpath("interrupted.tar.source.sha256").write_bytes(record.encode())
+    # Make this a real discriminator even if SQLite changes its cache policy.
+    stripped ∈ object ← ROOT.joinpath("stripped.sqlite")
+    stripped.write_bytes(main)
+    reader ∈ object ← sqlite3.connect(str(stripped))
+    try:
+        observed ∈ tuple[int] ← reader.execute("SELECT char_offset FROM books WHERE id=1").fetchone()
+        assert observed[0] == 24, "fixture must expose the spilled write"
+    finally:
+        reader.close()
+    executable ∈ str ← sys.executable
+    subprocess.run([executable, CONVERTER, str(capture), str(portable)], check=True)
+    assert digest(capture.read_bytes()) == first
+    short ∈ object ← ROOT.joinpath("short.tar")
+    short.write_bytes(pack(main, undo[:len(undo) // 2]))
+    ROOT.joinpath("short.tar.source.sha256").write_bytes(record.encode())
+    bad ∈ object ← ROOT.joinpath("refused.zip")
+    result ∈ object ← subprocess.run([executable, CONVERTER, str(short), str(bad)],
+                                       capture_output=True, text=True, check=False)
+    assert int(result.returncode) != 0 and "both source observations" in str(result.stderr)
+    assert not bad.exists() and not ROOT.joinpath("refused.zip.partial").exists()
+    print("PASS genuine spill, unchanged capture and refusal of half a journal before ZIP creation")
+
+
+exercise()

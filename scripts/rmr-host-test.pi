@@ -62,7 +62,7 @@ def produce() → None:
     producer_checkout ∈ object ← CHECKOUTS["producer"]
     converter ∈ str ← str(producer_checkout.joinpath(str(producer["converter"])))
     executable ∈ str ← sys.executable
-    result ∈ object ← subprocess.run([executable, converter, str(source), str(candidate)],
+    result ∈ object ← subprocess.run([executable, converter, "--archive-only", str(source), str(candidate)],
                                       capture_output=True, text=True, check=False)
     if int(result.returncode) != 0:
         fail("Leaf converter failed: " + str(result.stderr))
@@ -77,7 +77,7 @@ def produce() → None:
 def seal() → None:
     pins()
     output ∈ object ← ROOT.joinpath("_reading/evidence")
-    for name in ["old.tar", "portable.zip"]:
+    for name in ["old.tar", "portable.zip", "interrupted.tar", "interrupted.tar.source.sha256", "recovered.zip"]:
         artifact ∈ object ← output.joinpath(name)
         if not artifact.is_file():
             fail("Host evidence missing")

@@ -4,18 +4,18 @@
   "operation_version": "1",
   "pipeline": "pipelines/rmr-signing-restore-host.json",
   "origin": "https://github.com/isomorphisms/flexible-pipes/issues/238",
-  "consumer": "https://github.com/isomorphisms/remind-me-to-read/pull/4",
+  "consumer": "https://github.com/bl4ckb4ll/remind-me-to-read/pull/4",
   "independent": "https://github.com/isomorphisms/ai-ci/pull/313",
   "target_context": "linux-x86_64-host-synthetic-legacy-v3",
   "sources": {
     "producer": {
-      "repository": "isomorphisms/remind-me-to-read",
-      "commit": "15033b9188c7367d2cc0a627f6c0991af074fa23",
+      "repository": "bl4ckb4ll/remind-me-to-read",
+      "commit": "aecedfce0f00faed6b80bc70506b395e0e5fca1e",
       "converter": "ci/legacy-to-portable.py"
     },
     "aici": {
       "repository": "isomorphisms/ai-ci",
-      "commit": "0bbaa05a783fc49d3e51f5ff275178063251be6a",
+      "commit": "b78d3a2af56c9b4c68a7daca1db8c5a388ed61a6",
       "zip_oracle": "reading-backup/verify.pi",
       "source_comparator": "reading-backup/compare_legacy.pi",
       "source_seed": "reading-backup/seed_legacy.pi",
@@ -33,12 +33,18 @@
     "producer-portable-artifact",
     "independent-zip-oracle",
     "independent-legacy-comparator",
+    "interrupted-capture",
+    "independent-rollback-replay",
+    "independent-pre-transaction-match",
     "independent-hostile-tests",
     "seal"
   ],
   "outputs": [
     "_reading/evidence/old.tar",
     "_reading/evidence/portable.zip",
+    "_reading/evidence/interrupted.tar",
+    "_reading/evidence/interrupted.tar.source.sha256",
+    "_reading/evidence/recovered.zip",
     ".flexible-pipes/runs/rmr-signing-restore-host-*/receipt.json"
   ],
   "authority": "host-qualification-candidate",

@@ -9,6 +9,9 @@
     "producer-portable-artifact",
     "independent-zip-oracle",
     "independent-legacy-comparator",
+    "interrupted-capture",
+    "independent-rollback-replay",
+    "independent-pre-transaction-match",
     "independent-hostile-tests",
     "seal"
   ],
@@ -76,6 +79,38 @@
         "_reading/aici/reading-backup/compare_legacy.pi",
         "_reading/evidence/old.tar",
         "_reading/evidence/portable.zip"
+      ],
+      "cwd": "."
+    },
+    {
+      "name": "interrupted-capture",
+      "kind": "command",
+      "argv": [
+        "_reading/ithon/ithon",
+        "scripts/rmr-interruption.pi"
+      ],
+      "cwd": "."
+    },
+    {
+      "name": "independent-rollback-replay",
+      "kind": "command",
+      "argv": [
+        "_reading/ithon/ithon",
+        "_reading/aici/reading-backup/compare_legacy.pi",
+        "--require-source",
+        "_reading/evidence/interrupted.tar",
+        "_reading/evidence/recovered.zip"
+      ],
+      "cwd": "."
+    },
+    {
+      "name": "independent-pre-transaction-match",
+      "kind": "command",
+      "argv": [
+        "_reading/ithon/ithon",
+        "_reading/aici/reading-backup/compare_legacy.pi",
+        "_reading/evidence/old.tar",
+        "_reading/evidence/recovered.zip"
       ],
       "cwd": "."
     },
