@@ -1,4 +1,19 @@
-# A1 and C67 native producer
+# December 29 requalification
+
+The earlier producer accepted the same x86-64 executable for both phones.
+It also accepted two unrelated sources under one revision label. Its fixed
+diagnosis about r29 headers appeared even for a different failure. The
+revised checked Ithon consumer rejects both original source substitutions
+and both x86-64 artifacts. Synthetic loader, class, machine, relocation and
+PIE controls exercise the rest of the inspection independently.
+
+The current source uses literal division. The paired producer delegates
+to the owned Makefile and requires two qualified ICK installations. The
+earlier one-driver experiment below documents its historical results.
+The current build and phone jobs remain unmeasured. No corpus data is
+included here.
+
+## Historical A1 and C67 producer
 
 Inputs: one native source identity, Cat Food's ordered device/ABI/API matrix,
 qualified ICK identity and the Android NDK. Output: two stripped ELF artifacts,

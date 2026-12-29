@@ -1,0 +1,52 @@
+"""Synthetic inspection controls only. No build receipts or phone evidence."""
+from builtins import AssertionError, ValueError, bytes
+from build import check_elf, check_manifest, digest
+from pathlib import Path
+import tempfile
+
+
+def refuse(raw ∈ bytes, report ∈ str, abi ∈ str, expected ∈ str) → None:
+    try:
+        check_elf(raw, report, abi)
+    except ValueError as failure:
+        if str(failure) == expected:
+            return
+        raise AssertionError("wrong refusal " + str(failure))
+    raise AssertionError("accepted " + expected)
+
+
+arm ∈ bytes ← b"\x7fELF\x01\x01\x01" + b"\x00\x00\x00\x00\x00\x00\x00\x00\x00" + b"\x03\x00\x28\x00" + b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" + b"/system/bin/linker\x00"
+arm64 ∈ bytes ← b"\x7fELF\x02\x01\x01" + b"\x00\x00\x00\x00\x00\x00\x00\x00\x00" + b"\x03\x00\xb7\x00" + b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" + b"/system/bin/linker64\x00"
+text ∈ str ← "Class: ELF32\nMachine: ARM\n[Requesting program interpreter: /system/bin/linker]\n(FLAGS_1) Flags: PIE\n"
+wide ∈ str ← "Class: ELF64\nMachine: AArch64\n[Requesting program interpreter: /system/bin/linker64]\n(FLAGS_1) Flags: PIE\n"
+check_elf(arm, text, "armeabi-v7a")
+check_elf(arm64, wide, "arm64-v8a")
+refuse(arm, wide, "arm64-v8a", "ELF_IDENTITY")
+refuse(arm64, text, "armeabi-v7a", "ELF_IDENTITY")
+refuse(arm64[:18] + b"\x3e\x00" + arm64[20:], wide, "arm64-v8a", "ELF_IDENTITY")
+refuse(arm, "", "armeabi-v7a", "ELF_MACHINE")
+refuse(arm, text + "R_ARM_COPY\n", "armeabi-v7a", "PIE_RELOCATIONS")
+refuse(arm, text.replace("PIE", "NOW"), "armeabi-v7a", "PIE_RELOCATIONS")
+refuse(arm64, wide.replace("linker64", "linker"), "arm64-v8a", "ELF_INTERPRETER")
+refuse(arm64[:64], wide, "arm64-v8a", "ELF_INTERPRETER")
+print("PASS two ABI inspection controls and eight refusals")
+
+with tempfile.TemporaryDirectory() as directory:
+    root ∈ object ← Path(directory)
+    sample ∈ object ← root.joinpath("driver")
+    frontend ∈ object ← root.joinpath("cc1")
+    receipt ∈ object ← root.joinpath("compiler.sha256")
+    sample.write_bytes(b"stable")
+    frontend.write_bytes(b"qualified")
+    driver_hash ∈ str ← digest(sample)
+    cc1_hash ∈ str ← digest(frontend)
+    receipt.write_text(driver_hash + "  " + str(sample) + "\n" + cc1_hash + "  " + str(frontend) + "\n")
+    check_manifest(receipt, [sample, frontend])
+    frontend.write_bytes(b"different")
+    try:
+        check_manifest(receipt, [sample, frontend])
+        raise AssertionError("changed compiler accepted")
+    except ValueError as failure:
+        if str(failure) != "QUALIFICATION_DIGEST":
+            raise AssertionError("wrong reason")
+print("PASS same driver with a different cc1 refused")
