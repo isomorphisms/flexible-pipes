@@ -4,22 +4,37 @@ runner=${GREASE:?verified Grease runtime required}
 kitchen=${STORAGE_KITCHEN_ROOT:?explicit Kitchen checkout required}
 aici=${STORAGE_AICI_ROOT:?explicit AICI checkout required}
 revision=${STORAGE_IB_REVISION:?exact IB commit required}
+ib=${STORAGE_IB_ROOT:?explicit IB checkout required}
 output=${STORAGE_RECEIPT_DIR:?explicit unused receipt directory required}
-for path in "$runner" "$kitchen" "$aici" "$output"; do
+for path in "$ib" "$runner" "$kitchen" "$aici" "$output"; do
  case $path in /*) ;; *) printf 'storage stage needs absolute host inputs\n' >&2; exit 2 ;; esac
 done
 test "$(git -C "$kitchen" rev-parse HEAD)" = "${STORAGE_KITCHEN_REVISION:?exact Kitchen commit required}"
 test "$(git -C "$aici" rev-parse HEAD)" = "${STORAGE_AICI_REVISION:?exact AICI commit required}"
 test "$(git -C "$kitchen" remote get-url origin)" = https://github.com/isomorphisms/kitchen.git
 test "$(git -C "$aici" remote get-url origin)" = https://github.com/isomorphisms/ai-ci.git
-for file in tasks/storage-source-fixtures/1.grease; do
- test "$(git -C "$kitchen" rev-parse "HEAD:$file")" = "$(git -C "$kitchen" hash-object "$kitchen/$file")"
+case $(git -C "$ib" remote get-url origin) in
+ https://github.com/isomorphisms/ib.git|https://github.com/isomorphisms/ib) ;;
+ *) exit 2 ;;
+esac
+test "$(git -C "$ib" rev-parse HEAD)" = "$revision"
+expected_tree=$(git -C "$ib" rev-parse "$revision^{tree}")
+for file in tasks/storage-source-fixtures/2.grease; do
+ test -f "$kitchen/$file" && test ! -L "$kitchen/$file" || exit 2
+ expected=$(git -C "$kitchen" rev-parse "HEAD:$file")
+ actual=$(git -C "$kitchen" hash-object --no-filters "$kitchen/$file")
+ test "$expected" = "$actual"
 done
 for file in storage/verify-fixture.grease; do
- test "$(git -C "$aici" rev-parse "HEAD:$file")" = "$(git -C "$aici" hash-object "$aici/$file")"
+ test -f "$aici/$file" && test ! -L "$aici/$file" || exit 2
+ expected=$(git -C "$aici" rev-parse "HEAD:$file")
+ actual=$(git -C "$aici" hash-object --no-filters "$aici/$file")
+ test "$expected" = "$actual"
 done
 case ${1:-} in
- execute) "$runner" "$kitchen/tasks/storage-source-fixtures/1.grease" ;;
- verify) "$runner" "$aici/storage/verify-fixture.grease" "$output" "$revision" "$(sha256sum "$runner" | cut -d ' ' -f 1)" ;;
+ execute) "$runner" "$kitchen/tasks/storage-source-fixtures/2.grease" ;;
+ verify)
+   grep -Fx 'PASS exact ordinary-only search before and after rebuild' "$output/stdout.txt" >/dev/null
+   "$runner" "$aici/storage/verify-fixture.grease" "$output" "$revision" "$(sha256sum "$runner" | cut -d ' ' -f 1)" "$expected_tree" ;;
  *) printf 'usage: storage-source-stage {execute|verify}\n' >&2; exit 2 ;;
 esac

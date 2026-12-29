@@ -21,3 +21,8 @@ Raw SDF transfer stays the existing cloud-storage-api command and its private
 session/receipt path. No unattended private transfer is enabled by this fixture
 pipeline. Cat Food issue 117 owns C67 and other deployment materialization;
 Kitchen must prepare a mobile procedure after those dependencies exist.
+
+Use Kitchen's version 2 task and the four-argument ai-ci verifier. Execute
+and verify each read the expected tree from the specified IB commit. The
+receipt cannot choose its own tree. Verification also requires the ordinary
+search and rebuild marker. Historical version 1 receipts lack that evidence.
