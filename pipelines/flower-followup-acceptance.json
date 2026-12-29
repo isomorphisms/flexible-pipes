@@ -246,7 +246,7 @@
       "argv": [
         "ithon/ithon",
         "catfood/profiles/rhs-evaluation/provision.pi",
-        "grease",
+        "grease-source",
         "{{workspace}}"
       ],
       "cwd": "."
