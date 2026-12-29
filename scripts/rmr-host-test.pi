@@ -53,16 +53,26 @@ def produce() → None:
     observer ∈ object ← CHECKOUTS["aici"]
     frontend_path ∈ str ← str(frontend.joinpath("ithon"))
     seed ∈ str ← str(observer.joinpath(str(oracle["source_seed"])))
-    generated ∈ object ← subprocess.run([frontend_path, seed, str(output)],
+    fixture ∈ object ← output.joinpath("seed")
+    fixture.mkdir()
+    generated ∈ object ← subprocess.run([frontend_path, seed, str(fixture)],
                                          capture_output=True, text=True, check=False)
     source ∈ object ← output.joinpath("old.tar")
-    if int(generated.returncode) != 0 or not source.is_file():
+    original ∈ object ← fixture.joinpath("old.tar")
+    if int(generated.returncode) != 0 or not original.is_file():
         fail("Checked fixture did not create the original TAR: " + str(generated.stderr))
+    # Two observations of the independent synthetic source around the copy.
+    before ∈ str ← str(hashlib.sha256(original.read_bytes()).hexdigest())
+    source.write_bytes(original.read_bytes())
+    after ∈ str ← str(hashlib.sha256(original.read_bytes()).hexdigest())
+    if before != after or before != str(hashlib.sha256(source.read_bytes()).hexdigest()):
+        fail("Synthetic transfer changed")
+    output.joinpath("old.tar.source.sha256").write_bytes((before + "\n" + after + "\n").encode())
     candidate ∈ object ← output.joinpath("portable.zip")
     producer_checkout ∈ object ← CHECKOUTS["producer"]
     converter ∈ str ← str(producer_checkout.joinpath(str(producer["converter"])))
     executable ∈ str ← sys.executable
-    result ∈ object ← subprocess.run([executable, converter, "--archive-only", str(source), str(candidate)],
+    result ∈ object ← subprocess.run([executable, converter, str(source), str(candidate)],
                                       capture_output=True, text=True, check=False)
     if int(result.returncode) != 0:
         fail("Leaf converter failed: " + str(result.stderr))
@@ -77,7 +87,7 @@ def produce() → None:
 def seal() → None:
     pins()
     output ∈ object ← ROOT.joinpath("_reading/evidence")
-    for name in ["old.tar", "portable.zip", "interrupted.tar", "interrupted.tar.source.sha256", "recovered.zip"]:
+    for name in ["old.tar", "old.tar.source.sha256", "portable.zip", "interrupted.tar", "interrupted.tar.source.sha256", "recovered.zip"]:
         artifact ∈ object ← output.joinpath(name)
         if not artifact.is_file():
             fail("Host evidence missing")

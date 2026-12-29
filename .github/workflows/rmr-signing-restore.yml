@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: bl4ckb4ll/remind-me-to-read
-          ref: aecedfce0f00faed6b80bc70506b395e0e5fca1e
+          ref: fe23a864a7f1a922dc1818ef43c226c66497bf9e
           path: _reading/producer
           persist-credentials: false
       - name: Check out pinned independent AI-CI oracle

@@ -38,7 +38,7 @@ def exercise() → None:
     # The seed's committed TAR is retained separately as the reference. Never
     # use the recovered copy itself to decide which values should survive.
     db ∈ object ← ROOT.joinpath("spill.sqlite")
-    db.write_bytes(ROOT.joinpath("old.sqlite").read_bytes())
+    db.write_bytes(ROOT.joinpath("seed/old.sqlite").read_bytes())
     journal ∈ object ← ROOT.joinpath("spill.sqlite-journal")
     capture ∈ object ← ROOT.joinpath("interrupted.tar")
     portable ∈ object ← ROOT.joinpath("recovered.zip")

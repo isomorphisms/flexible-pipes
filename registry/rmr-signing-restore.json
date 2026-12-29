@@ -10,7 +10,7 @@
   "sources": {
     "producer": {
       "repository": "bl4ckb4ll/remind-me-to-read",
-      "commit": "aecedfce0f00faed6b80bc70506b395e0e5fca1e",
+      "commit": "fe23a864a7f1a922dc1818ef43c226c66497bf9e",
       "converter": "ci/legacy-to-portable.py"
     },
     "aici": {
@@ -41,6 +41,7 @@
   ],
   "outputs": [
     "_reading/evidence/old.tar",
+    "_reading/evidence/old.tar.source.sha256",
     "_reading/evidence/portable.zip",
     "_reading/evidence/interrupted.tar",
     "_reading/evidence/interrupted.tar.source.sha256",
