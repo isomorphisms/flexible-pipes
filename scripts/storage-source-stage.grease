@@ -11,8 +11,15 @@ for path in "$ib" "$runner" "$kitchen" "$aici" "$output"; do
 done
 test "$(git -C "$kitchen" rev-parse HEAD)" = "${STORAGE_KITCHEN_REVISION:?exact Kitchen commit required}"
 test "$(git -C "$aici" rev-parse HEAD)" = "${STORAGE_AICI_REVISION:?exact AICI commit required}"
-test "$(git -C "$kitchen" remote get-url origin)" = https://github.com/isomorphisms/kitchen.git
-test "$(git -C "$aici" remote get-url origin)" = https://github.com/isomorphisms/ai-ci.git
+# actions/checkout records the canonical HTTPS spelling without the .git suffix.
+case $(git -C "$kitchen" remote get-url origin) in
+ https://github.com/isomorphisms/kitchen.git|https://github.com/isomorphisms/kitchen) ;;
+ *) printf 'unexpected Kitchen origin\n' >&2; exit 2 ;;
+esac
+case $(git -C "$aici" remote get-url origin) in
+ https://github.com/isomorphisms/ai-ci.git|https://github.com/isomorphisms/ai-ci) ;;
+ *) printf 'unexpected ai-ci origin\n' >&2; exit 2 ;;
+esac
 case $(git -C "$ib" remote get-url origin) in
  https://github.com/isomorphisms/ib.git|https://github.com/isomorphisms/ib) ;;
  *) exit 2 ;;
