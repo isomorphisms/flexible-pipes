@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 51dfa0dcf7fd293ddc7bbbc0daff70592a0ceb47
+          ref: 4ea1eaaa99149e104dbc4e1a50f3ee90f7e5216f
           path: aici
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -40,6 +40,7 @@ jobs:
         run: |
           _ithon/ithon aici/model-evaluation/discovery.pi test flexible-pipes pilot _evidence/pilot.json
           _ithon/ithon aici/model-evaluation/discovery.pi test flexible-pipes full _evidence/full.json
+          _ithon/ithon aici/model-evaluation/automatic.pi test flexible-pipes full _evidence/automatic.json
           _ithon/ithon aici/model-evaluation/pythia.pi test flexible-pipes
           _ithon/ithon aici/model-evaluation/pythia.pi replay flexible-pipes flexible-pipes/evals/github-repository-transfer/evidence/2026-12-28-pythia-14m.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
