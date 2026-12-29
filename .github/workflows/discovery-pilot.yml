@@ -10,15 +10,16 @@ jobs:
       github.repository == 'isomorphisms/flexible-pipes' &&
       github.event.repository.visibility == 'public' &&
       (contains(github.event.head_commit.message, '[run-discovery-pilot]') ||
+       contains(github.event.head_commit.message, '[run-interface-pilot]') ||
        contains(github.event.head_commit.message, '[run-automatic-pilot]'))
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(contains(github.event.head_commit.message, '[run-automatic-pilot]') && '["menu","source","destination","pending","scope"]' || '["pilot"]') }}
+        shard: ${{ fromJSON(contains(github.event.head_commit.message, '[run-interface-pilot]') && '["03a","03b","05a","05b","06a","06b","08a","08b","09a","09b","16a","16b","17a","17b"]' || contains(github.event.head_commit.message, '[run-automatic-pilot]') && '["menu","source","destination","pending","scope"]' || '["pilot"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
-      HARNESS: ${{ matrix.shard == 'pilot' && 'discovery.pi' || 'automatic.pi' }}
+      HARNESS: ${{ contains(github.event.head_commit.message, '[run-interface-pilot]') && 'interfaces.pi' || matrix.shard == 'pilot' && 'discovery.pi' || 'automatic.pi' }}
       SHARD: ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -29,7 +30,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphisms/ai-ci
-          ref: 4ea1eaaa99149e104dbc4e1a50f3ee90f7e5216f
+          ref: 1b0f5d7b786a2d84cf4eee0cb569a112b2f98779
           path: aici
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -66,7 +67,7 @@ jobs:
         run: tar --zstd -xf '${{ runner.temp }}/ollama-linux-amd64.tar.zst' -C '${{ runner.temp }}/ollama'
       - name: Release only the temporary verified download archive
         run: rm -- '${{ runner.temp }}/ollama-linux-amd64.tar.zst'
-      - name: Collect the opening replies and any optional lookups
+      - name: Collect offline decisions without invoking any selected procedure
         timeout-minutes: 55
         env:
           ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-live-frontend.jsonl
@@ -74,13 +75,13 @@ jobs:
         run: >-
           _ithon/ithon "aici/model-evaluation/$HARNESS" run flexible-pipes "$SHARD"
           "$RUNNER_TEMP/study" "$GITHUB_WORKSPACE/_ithon/ithon" "$RUNNER_TEMP/ollama/bin/ollama"
-      - name: Reconstruct both stages and compare the retained measurements
+      - name: Reconstruct the requests and regrade the retained decisions
         run: _ithon/ithon "aici/model-evaluation/$HARNESS" score flexible-pipes "$SHARD" "$RUNNER_TEMP/study"
       - name: Preserve the run even on interruption
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ${{ matrix.shard == 'pilot' && format('search-pilot-{0}', github.sha) || format('automatic-pilot-{0}-{1}', matrix.shard, github.sha) }}
+          name: ${{ env.HARNESS == 'interfaces.pi' && format('interfaces-{0}-{1}', matrix.shard, github.sha) || matrix.shard == 'pilot' && format('search-pilot-{0}', github.sha) || format('automatic-pilot-{0}-{1}', matrix.shard, github.sha) }}
           path: |
             ${{ runner.temp }}/study/
             ${{ runner.temp }}/controls.json
