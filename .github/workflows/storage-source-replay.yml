@@ -1,0 +1,66 @@
+name: Retained-source replay
+on:
+  pull_request:
+    paths:
+      - 'scripts/storage-source-stage.grease'
+      - 'scripts/run-pipeline-legacy.py'
+      - 'tests/storage-source-replay.grease'
+      - 'pipelines/storage-retained-source-fixtures.json'
+      - '.github/workflows/storage-source-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASAN_OPTIONS: detect_leaks=0
+      STORAGE_KITCHEN_REVISION: 2f297fde49fa8470c3e7d11d068cbf69ee1b9796
+      STORAGE_KITCHEN_ROOT: ${{ github.workspace }}/.fixture-kitchen
+      STORAGE_AICI_REVISION: 1231e751431a924376be8873466dd3685ee0f9a5
+      STORAGE_AICI_ROOT: ${{ github.workspace }}/.fixture-aici
+      STORAGE_IB_REVISION: 87bd61ab23b390b7228424e53f98cccea553d7af
+      STORAGE_IB_ROOT: ${{ github.workspace }}/.fixture-ib
+      GREASE: ${{ github.workspace }}/.fixture-runtime/_bin/cxx-asan/osh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ib
+          ref: ${{ env.STORAGE_IB_REVISION }}
+          path: .fixture-ib
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/kitchen
+          ref: ${{ env.STORAGE_KITCHEN_REVISION }}
+          path: .fixture-kitchen
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: ${{ env.STORAGE_AICI_REVISION }}
+          path: .fixture-aici
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          repository: dilapidated-shed/grease
+          github-token: ${{ github.token }}
+          run-id: '51269888531'
+          artifact-ids: '17636069158'
+          merge-multiple: true
+          path: .fixture-runtime
+      - name: Verify the Grease compatibility applet and replay from outside the checkout
+        shell: make -f {0}
+        run: |
+          binary := .fixture-runtime/_bin/cxx-asan/ysh
+          check:
+          	printf '%s  %s\n' dc8eb6460b891009805d6740a240fb18b7b139664eb17d51be2ad6fb183ce10e "$(binary)" | sha256sum -c -
+          	chmod 755 "$(binary)"
+          	ln -s ysh "$(GREASE)"
+          	"$(GREASE)" tests/storage-source-replay.grease
