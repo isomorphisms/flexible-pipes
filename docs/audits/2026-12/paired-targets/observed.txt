@@ -1,0 +1,8 @@
+reversed rejected PAIRED_TARGET_ORDER
+nonelf rejected STRIP
+wrong-machine CROSS_BUILD_ONLY paired-cross-build=PASS physical-A1=NOT_RUN physical-C67=NOT_RUN
+MIRO_A1 declared armeabi-v7a observed Machine:                           Advanced Micro Devices X86-64 [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+MIRO_C67 declared arm64-v8a observed Machine:                           Advanced Micro Devices X86-64 [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+fixture: CONTROL input read failed, no compilation attempted
+reported: ICK C object stage rejected NDK r29 Bionic nullability/availability headers; see retained attempt
+Same x86-64 bytes for both devices. No produced output executed.
