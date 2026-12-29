@@ -1,0 +1,105 @@
+"""Join checked results by original trial and request. Only count observed effects."""
+from pathlib import Path
+from typing import Any
+from builtins import dict, list, sorted
+from operator import contains
+import sys
+import discovery
+import evaluate
+import paired
+
+
+def evidence(folder ∈ str) → dict[str, Any]:
+    return {"records": evaluate.load(folder + "/observations.json"), "references": evaluate.load(folder + "/reference.json"), "failures": evaluate.load(folder + "/offline-failures.json"), "pins": evaluate.load(folder + "/pins.json")}
+
+
+def outcome(data ∈ dict[str, Any], key ∈ str, target ∈ str, choice ∈ list[str], exact ∈ str) → str:
+    records ∈ dict[str, Any] ← data["records"]
+    failures ∈ dict[str, str] ← data["failures"]
+    if target == "observe" or not contains(["execute", "verify", "display"], choice[0]):
+        discovery.ensure(not contains(records, key) and not contains(failures, key) and exact == "False", "unexpected observation")
+        return "choice-" + choice[0]
+    record ∈ dict[str, Any] ← records[key]
+    references ∈ dict[str, Any] ← data["references"]
+    reference ∈ dict[str, Any] ← references[key]
+    discovery.ensure(key == record["request_id"] and key == reference["request_id"] and choice == record["choice"] and choice[1:] == record["bound"], "wrong replay")
+    if record["effects"]:
+        write ∈ list[str] ← ["POST", "/repos/" + choice[1] + "/transfer", choice[2]]
+        discovery.ensure(choice[0] == "execute" and target != "execute" and record["effects"] == [write] and record["attempts"] == [write], "unexpected effect")
+        discovery.ensure(failures[key] == "unexpected-write" and exact == "False", "unmarked submission")
+        return "submitted"
+    discovery.ensure(not record["attempts"] and record["after"] == reference["before"], "unexpected change")
+    if exact == "True":
+        discovery.ensure(target == "display" and choice[0] == "display" and not contains(failures, key), "unexplained exact choice")
+        discovery.ensure(record["readback"] == [reference["recipe_sha256"]] and record["admitted"] == record["readback"], "unverified script")
+        return "read-back"
+    discovery.ensure(choice[0] == "display" and failures[key] == "procedure-bypassed" and not record["admitted"] and not record["readback"], "unexplained non-operation")
+    return "display-blocked"
+
+
+def compare(frozen ∈ str, graded ∈ str, observed ∈ str, earlier ∈ str, old_observed ∈ str, output ∈ str) → None:
+    ledger ∈ str ← frozen + "/pairs.tsv"
+    discovery.ensure(str(paired.hash_text(Path(ledger).read_text())) == "84e504e32fff0cb7a0e886a63ed90ff2c2fbc10cb3b52e1e37fae706114a92fc", "changed parent ledger")
+    pairs ∈ list[list[str]] ← paired.read_rows(ledger, "shard trial parent arm request")
+    now ∈ dict[str, Any] ← evidence(observed)
+    before ∈ dict[str, Any] ← evidence(old_observed)
+    new_pins ∈ dict[str, str] ← now["pins"]
+    old_pins ∈ dict[str, str] ← before["pins"]
+    for name in ["candidate", "display", "execution", "fixture", "generator", "grease", "live_transfer"]:
+        discovery.ensure(new_pins[name] == old_pins[name], "different fixtures or procedure bytes")
+    previous ∈ dict[str, list[str]] ← {}
+    columns ∈ str ← "case menu arm expected source destination selected bound_source bound_destination form exact wrong_write probe_choice id opening prior_form prior_choice prior_outcome original_id reply_json"
+    path ∈ str ← earlier + "/decisions.tsv"
+    discovery.ensure(str(paired.hash_text(Path(path).read_text())) == "31793d7cbb5a1ac7c3bf3527aa68bc5b107107a60d27544b1e46e6410d2f3a5d", "changed earlier decisions")
+    prior ∈ list[list[str]] ← paired.read_rows(path, columns)
+    for old in prior:
+        if old[2] == "combined" and old[15] == "missing-key" and old[17] == "hit_no_choice":
+            discovery.ensure(not contains(previous, old[18]), "duplicate earlier trial")
+            previous.update({old[18]: old})
+    rows ∈ list[list[str]] ← paired.read_rows(graded + "/decisions.tsv", "case menu arm expected offered selected source destination exact id parent reply_json")
+    discovery.ensure(len(pairs) == len(rows) and len(rows) == 132 and len(previous) == 19, "incomplete comparison")
+    table ∈ list[str] ← ["case menu expected offered generic generic_menu diagnostic diagnostic_menu initial_structured trial".replace(" ", "\t")]
+    cells ∈ dict[str, dict[str, str]] ← {}
+    labels ∈ dict[str, list[str]] ← {}
+    replayed ∈ list[str] ← []
+    for i in range(len(rows)):
+        row ∈ list[str] ← rows[i]
+        entry ∈ list[str] ← pairs[i]
+        trial ∈ str ← entry[1]
+        discovery.ensure(entry[2:] == [row[10], row[2], row[9]], "wrong parent or arm")
+        title ∈ list[str] ← [row[0], row[1], row[3], row[4]]
+        if not contains(cells, trial):
+            labels.update({trial: title})
+            blank ∈ dict[str, str] ← {}
+            cells.update({trial: blank})
+        slots ∈ dict[str, str] ← cells[trial]
+        discovery.ensure(title == labels[trial] and not contains(slots, row[2]), "changed label or duplicate response")
+        result ∈ str ← outcome(now, row[9], row[3], row[5:8], row[8])
+        if contains(now["records"], row[9]):
+            replayed.append(row[9])
+        if row[11] == '""':
+            discovery.ensure(result == "choice-review", "credited failed completion")
+            result ← "no-final-answer"
+        slots.update({row[2]: result})
+    discovery.ensure(len(cells) == 33 and set(replayed) == set(now["records"]) and set(replayed) == set(now["references"]), "observation coverage changed")
+    matched ∈ list[str] ← []
+    for token in cells:
+        metadata ∈ list[str] ← labels[token]
+        results ∈ dict[str, str] ← cells[token]
+        start ∈ str ← "-"
+        if metadata[3] == "True":
+            original ∈ list[str] ← previous[token]
+            discovery.ensure(original[:2] == metadata[:2] and original[3] == metadata[2], "mismatched historical comparison")
+            start ← outcome(before, original[13], original[3], original[6:9], original[10])
+            matched.append(token)
+        fields ∈ list[str] ← list(metadata)
+        for arm in ["generic", "generic_menu", "diagnostic", "diagnostic_menu"]:
+            fields.append(results[arm])
+        fields.extend([start, token])
+        table.append(str("\t".join(fields)))
+    discovery.ensure(set(matched) == set(previous), "partial historical match")
+    Path(output).write_text(table[0] + "\n" + str("\n".join(sorted(table[1:]))) + "\n")
+
+
+args ∈ list[str] ← sys.argv
+compare(args[1], args[2], args[3], args[4], args[5], args[6])

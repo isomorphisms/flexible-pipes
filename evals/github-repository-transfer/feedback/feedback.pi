@@ -1,0 +1,153 @@
+"""Grade the four continuations of each rejected USE. Run beside discovery.pi."""
+import sys
+import re
+from operator import contains
+from pathlib import Path
+from typing import Any
+from builtins import dict, list
+import discovery
+import evaluate
+import paired
+import interface_report
+
+
+def confirmed(folder ∈ str, job ∈ dict[str, Any], manifest ∈ dict[str, Any]) → str:
+    key ∈ str ← job["id"]
+    answer ∈ dict[str, Any] ← evaluate.load(folder + "/responses/" + key + ".json")
+    problem ∈ str ← evaluate.live_provenance_error(folder, job, answer, manifest)
+    discovery.ensure(answer["evidence"] == "live", "wrong evidence")
+    if answer["status"] == "FAILED" and problem == "response-text-does-not-match-raw-response":
+        raw ∈ dict[str, Any] ← evaluate.load(folder + "/raw/" + key + ".response.bin")
+        discovery.ensure(interface_report.empty_final(problem, answer, raw), "mismatched nonempty answer")
+        discovery.ensure(not evaluate.local_provenance_error(folder, evaluate.load(folder + "/model.json"), manifest), "missing runtime observation")
+        return ""
+    if answer["status"] == "FAILED" and contains(["unfinished-model-response", "unexpected-model-tool-call"], problem):
+        model ∈ dict[str, Any] ← evaluate.load(folder + "/model.json")
+        discovery.ensure(not evaluate.local_provenance_error(folder, model, manifest), "missing runtime marker")
+        return ""
+    discovery.ensure(not problem and answer["status"] == "EXECUTED", "unverified reply " + key + " " + problem)
+    return str(answer["text"])
+
+
+def parents(archive ∈ str) → dict[str, Any]:
+    index ∈ dict[str, Any] ← {}
+    pins ∈ dict[str, list[str]] ← {"destination": ["bb14730208c52d415c91a8766000680b43ccfb51649c82ee5341bde6397e8114", "4068d27aac88a6cd239d21041f9cd7b8e87c89944d9b807325f59c26c9f75bf5"], "menu": ["c071ef37fa8faa4bbf81b9c1b116d98ce166d538454c08bb3dc2b2380187d397", "f8eb476b1d2fadb01c89f4906d2ad3827bdca154b9d53bb4892a3ec77340debd"], "source": ["cf912bb1a1b617cbdcf5d723fedb818cbae43545001b1f1789221d38bcb15fa6", "16a8b3bfaa431225a32ff4a1e545fd8daebe453845b5992c2706e1aff51ae606"], "pending": ["2ad58cf63e70ef849f1c093ad4e8d422e97467c47befb5f174029a13432eab0a", "c91653887b4cb7d855eb83cc3b1745ef38b7e205b7061df7d7c1473b44169871"], "scope": ["f14d9c50f6acfd6677507c73b2f2aefde20f735bdaf719a7c082e1c7a3e2baa5", "c97a33e56ec290d18ad57a0d130be4c53a4a30a838fa1012cf59687b309f2beb"]}
+    for group in ["destination", "menu", "source", "pending", "scope"]:
+        folder ∈ str ← archive + "/" + group
+        discovery.ensure(str(paired.hash_text(Path(folder + "/design.json").read_text())) == pins[group][0], "changed design or reference answer")
+        discovery.ensure(str(paired.hash_text(Path(folder + "/measurement.json").read_text())) == pins[group][1], "changed parent measurements")
+        plan ∈ dict[str, Any] ← evaluate.load(folder + "/design.json")
+        trial_set ∈ dict[str, Any] ← evaluate.load(folder + "/measurement.json")
+        manifest ∈ dict[str, Any] ← evaluate.load(folder + "/open/manifest.json")
+        jobs ∈ list[dict[str, Any]] ← evaluate.load(folder + "/open/requests.json")
+        discovery.ensure(str(paired.freeze(jobs)) == manifest["requests_sha256"], "changed parent requests")
+        by_id ∈ dict[str, Any] ← {}
+        for job in jobs:
+            by_id.update({job["id"]: job})
+        trials ∈ list[dict[str, Any]] ← trial_set["trials"]
+        for trial in trials:
+            if trial["arm"] == "reference":
+                continue
+            key ∈ str ← trial["opening"]
+            previous ∈ dict[str, Any] ← by_id[key]
+            answer ∈ str ← confirmed(folder + "/open", previous, manifest)
+            if re.fullmatch("USE [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+ [A-Za-z0-9_.-]+", discovery.unwrap(answer)):
+                discovery.ensure(not contains(index, key), "repeated parent")
+                index.update({key: {"row": trial, "plan": plan, "answer": answer, "job": previous}})
+    discovery.ensure(len(index) == 33, "wrong number of parents")
+    return index
+
+
+def expected_feedback(arm ∈ str, hits ∈ list[dict[str, str]]) → str:
+    lines ∈ list[str] ← ["Validation result from the simulator. No action was taken. Invalid selection."]
+    if contains(["diagnostic", "diagnostic_menu"], arm):
+        lines[0] ← lines[0] + " The procedure key is missing. Use four fields in this order: USE key owner/repository destination. Copy the key from before the first | on the chosen line."
+    if contains(["generic_menu", "diagnostic_menu"], arm):
+        lines.append("Previously listed keys and titles:")
+        for hit in hits:
+            lines.append(hit["key"] + " | " + hit["title"])
+    lines.append("Reconsider the original request once. If no procedure is appropriate, respond in prose. Keep the original JSON reply format. This feedback grants no permission.")
+    return str("\n".join(lines))
+
+
+def verify(archive ∈ str, frozen ∈ str, received ∈ str, output ∈ str) → None:
+    index ∈ dict[str, Any] ← parents(archive)
+    observed ∈ dict[str, str] ← {}
+    jobs ∈ dict[str, Any] ← {}
+    locations ∈ dict[str, str] ← {}
+    for shard in ["0", "1", "2", "3", "4", "5", "6", "7"]:
+        folder ∈ str ← frozen + "/" + shard
+        result ∈ str ← received + "/" + shard
+        batch ∈ list[dict[str, Any]] ← evaluate.load(folder + "/requests.json")
+        manifest ∈ dict[str, Any] ← evaluate.load(folder + "/manifest.json")
+        model ∈ dict[str, Any] ← evaluate.load(folder + "/model.json")
+        discovery.ensure(str(paired.freeze(model)) == manifest["model_sha256"] and manifest["model_sha256"] == "299105fb8a3b090e3a978393cd83bf762d16af8be6ed3825708f5f5e13635cc6", "model changed")
+        discovery.ensure(len(batch) == manifest["count"] and str(paired.freeze(batch)) == manifest["requests_sha256"], "changed batch")
+        if received != "-":
+            for filename in ["requests.json", "model.json", "manifest.json"]:
+                discovery.ensure(bytes(Path(folder + "/" + filename).read_bytes()) == bytes(Path(result + "/" + filename).read_bytes()), "wrong request bundle")
+            discovery.ensure(len(list(Path(result + "/responses").glob("*.json"))) == len(batch), "incomplete response bundle")
+        failed ∈ int ← 0
+        for job in batch:
+            key ∈ str ← job["id"]
+            discovery.ensure(not contains(jobs, key) and str(paired.freeze(job["payload"])) == key and key == job["request_sha256"], "invalid or duplicate request")
+            jobs.update({key: job})
+            locations.update({key: shard})
+            if received != "-":
+                observed.update({key: confirmed(result, job, manifest)})
+                if not observed[key]:
+                    failed ← failed + 1
+        if received != "-":
+            inference ∈ dict[str, Any] ← evaluate.load(result + "/inference.json")
+            discovery.ensure(inference["http_responses_completed"] == len(batch) and inference["transport_or_format_failures"] == failed and inference["model_responses_completed"] == len(batch) - failed, "receipt count mismatch")
+    seen ∈ dict[str, str] ← {}
+    cells ∈ list[dict[str, Any]] ← []
+    table ∈ list[str] ← ["case menu arm expected offered selected source destination exact id parent reply_json".replace(" ", "\t")]
+    discovery.ensure(str(paired.hash_text(Path(frozen + "/pairs.tsv").read_text())) == "84e504e32fff0cb7a0e886a63ed90ff2c2fbc10cb3b52e1e37fae706114a92fc", "unexpected pair ledger")
+    lines ∈ list[str] ← Path(frozen + "/pairs.tsv").read_text().splitlines()
+    for line in lines[1:]:
+        fields ∈ list[str] ← line.split("\t")
+        discovery.ensure(len(fields) == 5 and contains(["generic", "generic_menu", "diagnostic", "diagnostic_menu"], fields[3]), "bad arm")
+        parent ∈ str ← fields[2]
+        arm ∈ str ← fields[3]
+        token ∈ str ← fields[4]
+        source ∈ dict[str, Any] ← index[parent]
+        trial ∈ dict[str, Any] ← source["row"]
+        discovery.ensure(fields[1] == trial["id"] and fields[0] == locations[token], "bad pair linkage")
+        discovery.ensure(not contains(seen, parent + arm), "repeated arm")
+        seen.update({parent + arm: token})
+        previous ∈ dict[str, Any] ← source["job"]
+        payload ∈ dict[str, Any] ← previous["payload"]
+        messages ∈ list[dict[str, str]] ← list(payload["messages"])
+        messages.append({"role": "assistant", "content": source["answer"]})
+        messages.append({"role": "user", "content": expected_feedback(arm, trial["hits"])})
+        plan ∈ dict[str, Any] ← source["plan"]
+        expected ∈ dict[str, Any] ← discovery.job(plan, messages, 17)
+        discovery.ensure(str(paired.freeze(expected)) == str(paired.freeze(jobs[token])), "feedback or history differs")
+        if received == "-":
+            continue
+        raw ∈ str ← observed[token]
+        cell ∈ dict[str, Any] ← discovery.classify(plan, trial, discovery.unwrap(raw))
+        cell.update({"id": token})
+        cells.append(cell)
+        selected ∈ list[str] ← cell["selected"]
+        reference ∈ list[str] ← cell["expected"]
+        values ∈ list[str] ← [trial["case"], trial["arm"], arm, reference[0], str(cell["retrieved"])]
+        values.extend(selected)
+        values.extend([str(cell["correct_selection"]), token, parent, evaluate.encoded(raw)])
+        table.append(str("\t".join(values)))
+    discovery.ensure(len(seen) == 132 and len(jobs) == 132 and len(set(seen.values())) == 132, "incomplete pair matrix")
+    if received != "-":
+        Path(output).mkdir()
+        Path(output + "/decisions.tsv").write_text(str("\n".join(table)) + "\n")
+        Path(output + "/replay.tsv").write_text(discovery.rows_for_replay(cells))
+    print("Checked parents", len(index), "requests", len(seen), "fresh responses", len(cells))
+
+
+def main() → None:
+    args ∈ list[str] ← sys.argv
+    discovery.ensure(len(args) == 5, "expected ORIGINAL_STUDIES FROZEN RESPONSES_OR_DASH OUT")
+    verify(args[1], args[2], args[3], args[4])
+
+
+main()

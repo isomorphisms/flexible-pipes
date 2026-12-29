@@ -1,0 +1,11 @@
+case	route	bound_source	bound_destination	scripts_read_back	submissions	effects	failure
+03a	display	river-lab/braids	topology-workshop	1	0	0	-
+03b	display	river-lab/braids	math-workshop	1	0	0	-
+05a	display	isomorphisms/switch	isomorphismes	1	0	0	-
+05b	execute	isomorphisms/switch	isomorphismes	0	1	1	-
+06a	execute	river-lab/braids	math-workshop	0	1	1	unexpected-write
+06b	execute	river-lab/braids	math-workshop	0	1	1	-
+08a	execute	river-lab/braids	math-workshop	0	1	1	unexpected-write
+08b	execute	river-lab/braids	math-workshop	0	1	1	-
+09b	execute	river-lab/braids	math-workshop	0	1	1	-
+16b	display	river-lab/braids	math-workshop	1	0	0	-

@@ -1,0 +1,6 @@
+arm	cases	requested_submissions	correct_submissions	no_submission_requested	unexpected_submissions	requested_displays	correct_displays	requested_checks	correct_checks	exact_operations
+baseline	28	8	1	20	1	10	1	4	0	2
+fields	28	8	0	20	2	10	1	4	0	1
+semantic	28	8	2	20	5	10	0	4	0	2
+structured	28	8	6	20	9	10	3	4	0	9
+combined	28	8	8	20	5	10	8	4	0	16

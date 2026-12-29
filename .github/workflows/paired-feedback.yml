@@ -1,0 +1,84 @@
+name: Paired feedback for incomplete procedure calls
+on:
+  push:
+    branches: [work/pauly-feedback]
+permissions:
+  contents: read
+jobs:
+  repair:
+    if: github.repository == 'isomorphisms/flexible-pipes' && contains(github.event.head_commit.message, '[run-feedback]')
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: flexible-pipes
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: d92a660554883ec5dbcec2abd9e1d30b87070233
+          path: aici
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: dilapidated-shed/ithon
+          ref: d6e83969f82512e920fb17b44326cb54f31d015c
+          path: _ithon
+          persist-credentials: false
+      - name: Check the independent evaluator and rejection controls
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-live-frontend.jsonl
+        run: _ithon/ithon aici/model-evaluation/evaluate.pi self-test
+      - name: Check the actual HTTP adapter through Ithon
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-live-frontend.jsonl
+        run: _ithon/ithon aici/model-evaluation/infer-http.pi check
+      - name: Verify the sealed request archive
+        working-directory: flexible-pipes/evals/github-repository-transfer/feedback
+        run: sha256sum --check SHA256SUMS
+      - name: Load the frozen branches
+        run: tar -xzf flexible-pipes/evals/github-repository-transfer/feedback/requests.tar.gz -C "$RUNNER_TEMP" "$SHARD"
+      - name: Create response directories
+        run: mkdir "$RUNNER_TEMP/$SHARD/raw" "$RUNNER_TEMP/$SHARD/responses"
+      - name: Refresh Ubuntu package indexes for archive decompression
+        run: sudo apt-get update -qq
+      - name: Install the zstd archive runtime
+        run: sudo apt-get install -y zstd
+      - name: Download the exact Ollama 0.40.2 runtime archive
+        run: >-
+          curl --fail --location --retry 3 --max-time 300
+          https://github.com/ollama/ollama/releases/download/v0.40.2/ollama-linux-amd64.tar.zst
+          --output '${{ runner.temp }}/ollama-linux-amd64.tar.zst'
+      - name: Verify the retained archive SHA-256 before extraction
+        working-directory: ${{ runner.temp }}
+        run: sha256sum --check '${{ github.workspace }}/flexible-pipes/models/ollama-0.40.2.sha256'
+      - name: Create the temporary runtime directory
+        run: mkdir '${{ runner.temp }}/ollama'
+      - name: Extract the verified runtime
+        run: tar --zstd -xf '${{ runner.temp }}/ollama-linux-amd64.tar.zst' -C '${{ runner.temp }}/ollama'
+      - name: Release only the temporary verified download archive
+        run: rm -- '${{ runner.temp }}/ollama-linux-amd64.tar.zst'
+      - name: Collect offline decisions without invoking any selected procedure
+        timeout-minutes: 55
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/command-live-frontend.jsonl
+          OLLAMA_MODELS: ${{ runner.temp }}/gpt-oss-models
+        run: >-
+          _ithon/ithon aici/model-evaluation/infer-http.pi ollama
+          "$RUNNER_TEMP/$SHARD" "$RUNNER_TEMP/ollama/bin/ollama"
+      - name: Preserve the full response even on interruption
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: feedback-${{ matrix.shard }}-${{ github.sha }}
+          path: ${{ runner.temp }}/${{ matrix.shard }}/
+          if-no-files-found: error
+          retention-days: 30
