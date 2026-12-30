@@ -97,6 +97,13 @@ registered_android() {
         "$FP_ANDROID_OUTPUT_DIR/android-plan.tsv" "$map"
 }
 if [[ ${1:-} == registered ]]; then
+    # Six-field registrations select the paired NDK recipe. Five-field
+    # consumers retain the original ICK object and digest requirements.
+    registry_dir=$(CDPATH='' cd -- "$(dirname -- "$0")/../registry" && pwd)
+    if awk -F '\t' 'NF == 6 && $1 == ENVIRON["FP_ANDROID_REPOSITORY"] {found=1} END {exit !found}' \
+        "$registry_dir/android-native-applications.tsv"; then
+        exec "${GREASE_BINARY:?paired NDK recipes require Grease}" "$registry_dir/../scripts/paired-android.grease" registered
+    fi
     registered_android
     exit $?
 fi

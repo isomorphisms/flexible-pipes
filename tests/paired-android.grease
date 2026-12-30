@@ -1,0 +1,61 @@
+#!/usr/bin/env grease
+# Routing and rejection checks, deliberately without an Android compiler.
+set -eu -o pipefail
+var grease = ENV.GREASE
+var tmp = $(mktemp -d)
+trap --add EXIT { rm -r "$tmp" }
+var table = 'registry/android-native-applications.tsv'
+var stage = 'scripts/paired-android.grease'
+"$grease" -n "$stage" > /dev/null
+awk -F '\t' '
+    $1=="isomorphismes/crystal" {
+        if (NF!=6 || $3!=".github/scripts/build-paired.grease") exit 1
+        n=split($6,part,"."); m=part[n]
+        if ($6!="org.isomorphisms.crystal."m || $2!="ci/android-"m".tsv" ||
+            $4!="crystal-"m"-miro-armeabi-v7a.apk" || $5!="crystal-"m"-c67-arm64-v8a.apk") exit 1
+        seen[m]++
+    }
+    $1=="isomorphismes/flower" {
+        if (NF!=6 || $2!="ci/android-application.tsv" || $3!="android/build-paired.grease" ||
+            $4!="flower-armeabi-v7a.apk" || $5!="flower-arm64-v8a.apk" || $6!="org.isomorphisms.flower") exit 1
+        flower++
+    }
+    END { if (flower!=1 || seen["quartz"]!=1 || seen["halite"]!=1 || seen["bismuth"]!=1 || seen["pyrite"]!=1) exit 1 }
+' "$table"
+
+setglobal ENV.GREASE_BINARY = grease
+setglobal ENV.FP_ANDROID_SOURCE_SHA = '1111111111111111111111111111111111111111'
+setglobal ENV.FP_ANDROID_APP_ROOT = "$tmp/missing"
+setglobal ENV.FP_ANDROID_OUTPUT_DIR = "$tmp/must-not-exist"
+setglobal ENV.FP_CATFOOD_CHECKOUT = tmp
+setglobal ENV.FP_ANDROID_NDK_CHECKOUT = tmp
+setglobal ENV.FP_AICI_CHECKOUT = tmp
+setglobal ENV.AICI_ANDROID_BUILD_TOOLS = tmp
+setglobal ENV.ICK = "$tmp/missing-compiler"
+for repo in isomorphismes/flower isomorphismes/crystal; do
+    setglobal ENV.FP_ANDROID_REPOSITORY = repo
+    if bash scripts/android-producer-stage registered > "$tmp/out" 2> "$tmp/err"; then
+        exit 1
+    fi
+    grep -F "checkout required for $repo" "$tmp/err"
+done
+# Unregistered, duplicate, path-escaping and mixed-recipe rows must all
+# fail at registration before the missing-checkout diagnostic.
+mkdir "$tmp/registry" "$tmp/scripts"
+cp "$stage" "$tmp/scripts/"
+proc invalid() {
+    if "$grease" "$tmp/$stage" candidate > "$tmp/out" 2> "$tmp/err"; then
+        exit 1
+    fi
+    grep -F 'invalid or missing paired registration' "$tmp/err"
+}
+grep -v '^isomorphismes/crystal' "$table" > "$tmp/$table"
+invalid
+cat "$table" "$table" > "$tmp/$table"
+invalid
+sed 's|ci/android-quartz.tsv|../android-quartz.tsv|' "$table" > "$tmp/$table"
+invalid
+sed '/android-quartz/s|build-paired|different|' "$table" > "$tmp/$table"
+invalid
+test ! -e "$tmp/must-not-exist"
+echo 'Paired Android routing and rejection tests passed'

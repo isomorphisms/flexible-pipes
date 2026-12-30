@@ -1,0 +1,170 @@
+#!/usr/bin/env grease
+# Both operations build every registered package from one source checkout.
+# Only the registered operation accepts independently verified companions.
+set -eu -o pipefail
+proc fail(reason) {
+    echo "FP Android: $reason" >&2
+    exit 1
+}
+
+var mode = "$1"
+case "$mode" in registered|candidate) ;; *) fail 'unknown mode' ;; esac
+var registry = "$(dirname "$0")/../registry/android-native-applications.tsv"
+var repo = ENV.FP_ANDROID_REPOSITORY
+var head = ENV.FP_ANDROID_SOURCE_SHA
+var app = ENV.FP_ANDROID_APP_ROOT
+var cf = ENV.FP_CATFOOD_CHECKOUT
+var policy = ENV.FP_AICI_CHECKOUT
+var packager = ENV.FP_ANDROID_NDK_CHECKOUT
+var out = ENV.FP_ANDROID_OUTPUT_DIR
+var sdk = ENV.AICI_ANDROID_BUILD_TOOLS
+var compiler = ENV.ICK
+var grease = ENV.GREASE_BINARY
+setglobal ENV.GREASE = grease
+
+proc clean(path, identity) {
+    test -d "$path/.git" || fail "checkout required for $identity"
+    var origin = $(git -C "$path" remote get-url origin)
+    case "$origin" in
+        "https://github.com/$identity"|"https://github.com/$identity.git"|"git@github.com:$identity"|"git@github.com:$identity.git") ;;
+        *) fail "unexpected origin for $identity" ;;
+    esac
+    var changes = $(git -C "$path" status --porcelain --untracked-files=all --ignored=matching)
+    test -z "$changes" || fail "unclean checkout for $identity"
+}
+
+proc approved(path, branch) {
+    var ref = "refs/remotes/origin/$branch"
+    git -C "$path" fetch --quiet --no-tags origin "refs/heads/$branch:$ref"
+    git -C "$path" merge-base --is-ancestor HEAD "$ref" || fail "unapproved policy on $branch"
+}
+
+proc tracked(relative) {
+    git -C "$app" ls-files --error-unmatch -- "$relative" > /dev/null
+    var resolved = $(realpath "$app/$relative")
+    test "$resolved" = "$app/$relative" || fail "noncanonical input $relative"
+    test -f "$app/$relative" || fail "missing input $relative"
+}
+
+proc require_field(file, key, value) {
+    awk -F '\t' -v k="$key" -v v="$value" '
+        $1==k { n++; if (NF!=2 || "x"$2!="x"v) bad=1 }
+        END { exit (n != 1 || bad) }' "$file" || fail "invalid $key in $file"
+}
+
+for path in "$app" "$cf" "$policy" "$packager" "$out" "$sdk" "$compiler" "$grease"; do
+    case "$path" in /*) ;; *) fail 'absolute paths required' ;; esac
+done
+test ! -e "$out" && test ! -L "$out" || fail 'fresh output required'
+var work = $(mktemp -d "$out.verify.XXXXXXXX")
+trap --add EXIT { rm -r "$work" }
+
+# Each app can have many packages but only one recipe. Never take an app,
+# command, package list, or output basename from a pull request parameter.
+awk -F '\t' '
+    $1==ENVIRON["FP_ANDROID_REPOSITORY"] {
+        if (NF!=6 || $1!~/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/ ||
+            $2!~/^[A-Za-z0-9_.\/-]+[.]tsv$/ || $3!~/^[A-Za-z0-9_.\/-]+[.]grease$/ ||
+            $2~/^\// || $3~/^\// || $2~/[.][.]/ || $3~/[.][.]/ ||
+            $4!~/^[A-Za-z0-9_.-]+[.]apk$/ || $5!~/^[A-Za-z0-9_.-]+[.]apk$/ ||
+            $6!~/^[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+$/ ||
+            packages[$6]++ || contracts[$2]++ || names[$4]++ || names[$5]++ ||
+            (n && recipe!=$3)) exit 1
+        recipe=$3; n++; print
+    }
+    END { if (!n) exit 1 }' "$registry" > "$work/selected" || fail 'invalid or missing paired registration'
+var recipe = $(awk -F '\t' 'NR==1 {print $3}' "$work/selected")
+clean "$app" "$repo"
+var before = $(git -C "$app" rev-parse HEAD)
+test "$before" = "$head" || fail 'wrong application revision'
+clean "$cf" isomorphisms/catfood
+clean "$policy" isomorphisms/ai-ci
+clean "$packager" isomorphisms/android-NDK
+if test "$mode" = registered; then
+    approved "$cf" catfood
+    approved "$policy" ai-ci
+    approved "$packager" android-NDK
+fi
+tracked "$recipe"
+tracked ci/build-toolchain.tsv
+var selection = $(sha256sum "$work/selected")
+var plans = "$work/plans"
+mkdir "$plans"
+setglobal ENV.FP_ANDROID_PLANS = plans
+while read -r identity contract command phone c67 package; do
+    tracked "$contract"
+    var dir = "$plans/$package"
+    mkdir "$dir"
+    sh "$cf/catfood" plan-maintained-android "$app/$contract" "$head" > "$dir/android-plan.tsv"
+    require_field "$dir/android-plan.tsv" repository "$repo"
+    require_field "$dir/android-plan.tsv" package_id "$package"
+    require_field "$dir/android-plan.tsv" packaging split
+    awk -F '\t' '
+        $1=="phone" && $3=="armeabi-v7a" && $4=="required" {a++}
+        $1=="c67" && $3=="arm64-v8a" && $4=="required" {c++}
+        END { exit (a!=1 || c!=1) }' "$dir/android-plan.tsv" || fail 'two required native targets expected'
+done < "$work/selected"
+
+"$compiler" -fno-link-libatomic -std=c17 -Wall -Wextra -Werror -O2 "$policy/src/aici.c" -o "$work/aici"
+"$work/aici" verify "$policy/contracts/build-toolchain-v0.contract.tsv" "$app"
+awk -F '\t' '$3=="ndk" { abi[$2]++ } END { exit (!abi["armeabi-v7a"] || !abi["arm64-v8a"]) }' \
+    "$app/ci/build-toolchain.tsv" || fail 'NDK stages missing for one or both phones'
+
+"$grease" "$app/$recipe" "$out"
+test -d "$out" && test ! -L "$out" || fail 'missing recipe output'
+clean "$app" "$repo"
+var current = $(sha256sum "$work/selected")
+test "$selection" = "$current" || fail 'registration changed during build'
+var after = $(git -C "$app" rev-parse HEAD)
+test "$after" = "$head" || fail 'application changed during build'
+
+# Candidates exercise the test registry, without signing approval or
+# generating an independent companion receipt from unmerged policy.
+proc inspect_candidate(apk, expected, plan) {
+    "$sdk/aapt2" dump badging "$apk" > "$work/badging"
+    var observed = $(sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" "$work/badging")
+    test "$observed" = "$expected" || fail "incorrect package for $expected"
+    var version = $(sed -n "s/^package: .*versionCode='\\([0-9][0-9]*\\)'.*/\\1/p" "$work/badging")
+    test -n "$version" || fail 'missing version code'
+    var label = $(sed -n -e "s/^application-label:'\\(.*\\)'\$/\\1/p" -e "s/^application: label='\\([^']*\\)'.*/\\1/p" "$work/badging" | sed -n '1p')
+    var minimum = $(sed -n -e "s/^minSdkVersion:'\\([0-9]*\\)'/\\1/p" -e "s/^sdkVersion:'\\([0-9]*\\)'/\\1/p" "$work/badging")
+    require_field "$plan" launcher_label "$label"
+    require_field "$plan" min_sdk "$minimum"
+    grep -q "^launchable-activity: name='[^']" "$work/badging" || fail 'missing launcher'
+    "$sdk/apksigner" verify --print-certs "$apk" > "$work/cert"
+    var signer = $(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' "$work/cert")
+    "$work/signing" verify "$policy/android-signing/identities.tsv" "$expected" test "$signer" >&2
+    printf '%s\t%s\n' "$version" "$signer"
+}
+if test "$mode" = candidate; then
+    "$compiler" -fno-link-libatomic -std=c17 -Wall -Wextra -Werror -pedantic -O2 \
+        "$policy/src/aici_android_signing.c" -o "$work/signing"
+fi
+while read -r identity contract command phone c67 package; do
+    var dir = "$plans/$package"
+    var plan = "$dir/android-plan.tsv"
+    var mapping = "$dir/apk-map.tsv"
+    for name in "$phone" "$c67"; do
+        test -s "$out/$name" && test ! -L "$out/$name" || fail "missing required APK $name"
+    done
+    printf 'target\tapk\nphone\t%s\nc67\t%s\n' "$out/$phone" "$out/$c67" > "$mapping"
+    sh "$cf/catfood" check-maintained-android "$app/$contract" "$head" "$plan" "$mapping" > "$dir/coverage.tsv"
+    if test "$mode" = registered; then
+        env AICI_COMPANION_RECEIPT="$dir/aici-companion.receipt.tsv" \
+            bash "$policy/android-companion/verify.sh" "$cf" "$app" "$app/$contract" "$plan" "$mapping"
+        require_field "$dir/aici-companion.receipt.tsv" status PASS
+    else
+        inspect_candidate "$out/$phone" "$package" "$plan" > "$dir/test-identity.tsv"
+        inspect_candidate "$out/$c67" "$package" "$plan" > "$work/other"
+        cmp "$dir/test-identity.tsv" "$work/other" || fail "version or signer differs for $package"
+    fi
+    printf '%s\n' "$package" >> "$work/checked"
+done < "$work/selected"
+cut -f6 "$work/selected" > "$work/expected"
+cmp "$work/expected" "$work/checked" || fail 'incomplete coverage'
+printf 'mode\t%s\nsource_sha\t%s\ncatfood\t%s\nai_ci\t%s\nandroid_ndk\t%s\nphysical\tnot_run\n' \
+    "$mode" "$head" "$(git -C "$cf" rev-parse HEAD)" "$(git -C "$policy" rev-parse HEAD)" \
+    "$(git -C "$packager" rev-parse HEAD)" > "$plans/run.tsv"
+test ! -e "$out/paired" && test ! -L "$out/paired" || fail 'unexpected existing results'
+mv "$plans" "$out/paired"
+cat "$out/paired/run.tsv"
