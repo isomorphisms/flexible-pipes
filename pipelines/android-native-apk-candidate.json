@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "name": "android-native-apk-candidate",
+  "required_stages": ["paired-ndk-test-build"],
+  "stages": [
+    {
+      "name": "paired-ndk-test-build",
+      "kind": "command",
+      "argv": ["grease", "scripts/paired-android.grease", "candidate"],
+      "cwd": "."
+    }
+  ]
+}

@@ -1,2 +1,7 @@
-# repository	contract	recipe	a1_apk	c67_apk
+# repository	contract	recipe	a1_apk	c67_apk	[package_id for paired NDK recipes]
 isomorphismes/wegert	_/build/ci/android-application.tsv	_/build/nativeactivity/build-paired.sh	wegert-armeabi-v7a.apk	wegert-arm64-v8a.apk
+isomorphismes/crystal	ci/android-halite.tsv	.github/scripts/build-paired.grease	crystal-halite-miro-armeabi-v7a.apk	crystal-halite-c67-arm64-v8a.apk	org.isomorphisms.crystal.halite
+isomorphismes/crystal	ci/android-quartz.tsv	.github/scripts/build-paired.grease	crystal-quartz-miro-armeabi-v7a.apk	crystal-quartz-c67-arm64-v8a.apk	org.isomorphisms.crystal.quartz
+isomorphismes/crystal	ci/android-bismuth.tsv	.github/scripts/build-paired.grease	crystal-bismuth-miro-armeabi-v7a.apk	crystal-bismuth-c67-arm64-v8a.apk	org.isomorphisms.crystal.bismuth
+isomorphismes/crystal	ci/android-pyrite.tsv	.github/scripts/build-paired.grease	crystal-pyrite-miro-armeabi-v7a.apk	crystal-pyrite-c67-arm64-v8a.apk	org.isomorphisms.crystal.pyrite
+isomorphismes/flower	ci/android-application.tsv	android/build-paired.grease	flower-armeabi-v7a.apk	flower-arm64-v8a.apk	org.isomorphisms.flower

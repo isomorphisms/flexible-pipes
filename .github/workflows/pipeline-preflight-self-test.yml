@@ -11,6 +11,8 @@ on:
       - "registry/android-native-applications.tsv"
       - "pipelines/android-native-apk.json"
       - "tests/android-native-apk.sh"
+      - "pipelines/android-native-apk-candidate.json"
+      - "tests/paired-android.grease"
       - "docs/android-native-apk.md"
       - ".github/workflows/pipeline-preflight-self-test.yml"
   push:
@@ -25,6 +27,8 @@ on:
       - "registry/android-native-applications.tsv"
       - "pipelines/android-native-apk.json"
       - "tests/android-native-apk.sh"
+      - "pipelines/android-native-apk-candidate.json"
+      - "tests/paired-android.grease"
       - "docs/android-native-apk.md"
       - ".github/workflows/pipeline-preflight-self-test.yml"
 
@@ -44,3 +48,7 @@ jobs:
         run: |
           bash tests/run-pipeline-preflight.sh
           bash tests/android-native-apk.sh
+      - name: Build the complete pinned Grease runtime
+        uses: isomorphisms/ai-ci/.github/actions/android-observer-grease@1231e751431a924376be8873466dd3685ee0f9a5
+      - name: Check paired Android routing before any toolchain or APK work
+        run: '"$GREASE" tests/paired-android.grease'
