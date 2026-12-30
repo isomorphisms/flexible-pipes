@@ -160,7 +160,8 @@ while read -r identity contract command phone c67 package; do
     fi
     printf '%s\n' "$package" >> "$work/checked"
 done < "$work/selected"
-cut -f6 "$work/selected" | cmp - "$work/checked" || fail 'incomplete coverage'
+cut -f6 "$work/selected" > "$work/expected"
+cmp "$work/expected" "$work/checked" || fail 'incomplete coverage'
 printf 'mode\t%s\nsource_sha\t%s\ncatfood\t%s\nai_ci\t%s\nandroid_ndk\t%s\nphysical\tnot_run\n' \
     "$mode" "$head" "$(git -C "$cf" rev-parse HEAD)" "$(git -C "$policy" rev-parse HEAD)" \
     "$(git -C "$packager" rev-parse HEAD)" > "$plans/run.tsv"
