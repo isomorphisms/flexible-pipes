@@ -1,0 +1,91 @@
+"""Check one GAP result and the six APK receipts before independent inspection."""
+from pathlib import Path
+from builtins import ValueError, dict
+from operator import contains
+import hashlib
+import re
+import sys
+import zipfile
+
+
+def fields(path ∈ str) → dict[str, str]:
+    result ∈ dict[str, str] ← {}
+    rows ∈ list[str] ← Path(path).read_text().splitlines()
+    for row in rows:
+        parts ∈ list[str] ← row.split("\t")
+        if len(parts) != 2 or contains(result, parts[0]):
+            raise ValueError("invalid receipt")
+        result.update({parts[0]:parts[1]})
+    return result
+
+
+def compare(head ∈ str, gap ∈ dict[str, str], package ∈ dict[str, str], abi ∈ str, apk ∈ str, native ∈ str) → None:
+    if not re.fullmatch("[0-9a-f]{40}", head) or gap["source_head"] != head or package["source_commit"] != head:
+        raise ValueError("source mismatch")
+    if gap["schema"] != "mathieu-gap-v1" or gap["GAP_vs_native"] != "PASS" or gap["reference_lines"] != "5009":
+        raise ValueError("missing GAP result")
+    for field in ["word_corruption", "design_corruption", "code_corruption"]:
+        if gap[field] != "REJECTED":
+            raise ValueError("missing GAP control")
+    if package["schema"] != "android-ndk-nativeactivity-apk-v1" or package["package"] != "org.isomorphisms.mathieu" or package["abi"] != abi or package["native_library"] != "libmathieu.so":
+        raise ValueError("wrong application or ABI")
+    if package["signer_cert_sha256"] != "f997a30170a967e073ab47e1212a71b3967ffe2e1e88d78d659c77bf085cb3fe":
+        raise ValueError("wrong development certificate")
+    if package["apk_sha256"] != apk or package["native_sha256"] != native:
+        raise ValueError("artifact digest mismatch")
+
+
+def pair(head ∈ str, receipt ∈ str, directory ∈ str) → None:
+    gap ∈ dict[str, str] ← fields(receipt)
+    targets ∈ dict[str, str] ← {"A1":"armeabi-v7a", "C67":"arm64-v8a", "emulator":"x86_64"}
+    for lane in targets:
+        abi ∈ str ← targets[lane]
+        for suffix in ["", "-Debug"]:
+            stem ∈ str ← directory + "/Mathieu-" + lane + suffix
+            record ∈ dict[str, str] ← fields(stem + ".receipt.tsv")
+            apk ∈ str ← hashlib.sha256(Path(stem + ".apk").read_bytes()).hexdigest()
+            member ∈ str ← "lib/" + abi + "/libmathieu.so"
+            with zipfile.ZipFile(stem + ".apk", "r") as archive:
+                names ∈ list[str] ← archive.namelist()
+                if int(names.count(member)) != 1:
+                    raise ValueError("native member count")
+                native ∈ str ← hashlib.sha256(archive.read(member)).hexdigest()
+            compare(head, gap, record, abi, apk, native)
+            print(lane, suffix, head, apk, native)
+
+
+def controls() → None:
+    root ∈ str ← str(Path(__file__).resolve().parent.parent.parent) + "/receipts/mathieu-build-01/"
+    gap ∈ dict[str, str] ← fields(root + "b338e3c-d-consumer/d-gap-01/receipt.tsv")
+    earlier ∈ dict[str, str] ← fields(root + "b338e3c/Mathieu-A1.receipt.tsv")
+    later ∈ dict[str, str] ← fields(root + "1d11530/Mathieu-A1.receipt.tsv")
+    head ∈ str ← "b338e3c9c92b7c8c32804b63c02dd15f600a79fd"
+    apk ∈ str ← "587a0f899206dc5d8fbab14343253a214456b6c6eda5e1596a0c8571b2cdc7fe"
+    native ∈ str ← "116082906394f1f851bec94414ef650b520f7252b5420fd449f0fa3f834d9730"
+    compare(head, gap, earlier, "armeabi-v7a", apk, native)
+    for problem in ["source mismatch", "artifact digest mismatch", "wrong application or ABI", "missing GAP result"]:
+        try:
+            if problem == "source mismatch":
+                compare(later["source_commit"], gap, later, "armeabi-v7a", later["apk_sha256"], later["native_sha256"])
+            elif problem == "artifact digest mismatch":
+                compare(head, gap, earlier, "armeabi-v7a", apk, later["native_sha256"])
+            elif problem == "wrong application or ABI":
+                compare(head, gap, earlier, "arm64-v8a", apk, native)
+            else:
+                gap.update({"GAP_vs_native":"FAIL"})
+                compare(head, gap, earlier, "armeabi-v7a", apk, native)
+        except ValueError as rejection:
+            if str(rejection) == problem:
+                continue
+            raise ValueError("incorrect rejection")
+        raise ValueError("accepted " + problem)
+    print("PASS paired historical records, rejected stale GAP, changed native digest, swapped ABI and failed GAP")
+
+
+arguments ∈ list[str] ← sys.argv
+if len(arguments) == 2 and arguments[1] == "--self-test":
+    controls()
+elif len(arguments) == 4:
+    pair(arguments[1], arguments[2], arguments[3])
+else:
+    raise ValueError("expected SOURCE_COMMIT GAP_RECEIPT PACKAGES")
