@@ -32,7 +32,11 @@ label. Both exchanges must fail at the ELF byte identity check before the
 producer records `exchanged_abi_labels`. The source pin covers the topic
 plane reader and alternating queries in the same executable.
 The final receipt describes a cross-build only. October hashes are retained
-in the historical job file. The current jobs await actual builds. For each
-phone record executable, model and index digests, a cold launch and the
+in the historical job file. The [paired build](https://github.com/fuego-ironworks/takeout-svm/actions/runs/53093801022)
+used producer `bf58a82e026c11fbfbd074479b9eace96adec040` and the unchanged
+runtime bytes from `1877ed400e09b907d50321bb79940d8136cfe5d7`. Both exchanged
+labels were refused. The two hashes in `physical-jobs.tsv` identify the
+stripped executables extracted from that run. Physical execution remains
+pending. For each phone record executable, model and index digests, a cold launch and the
 1,000-response alternating-query run with its text, vector, winner, memory
 and timing evidence. Timing the score loop alone cannot qualify the runtime.
