@@ -22,7 +22,7 @@ stage receipts and the preview. Production admission and Android remain separate
 
 See [the Grease-first repository-transfer task](docs/how-to-move-the-users-github-repository-to-a-different-organization.md).
 
-It calls Kitchen to generate one complete standalone program, runs it under Grease, verifies the repository ID, and renders a checked answer.
+The public procedure asks Kitchen to generate one complete standalone Grease program for display. Execution requires a separate authorization. [Test how an assistant finds the procedure](evals/github-repository-transfer/discovery/README.md).
 
 ## Bootstrap model set
 

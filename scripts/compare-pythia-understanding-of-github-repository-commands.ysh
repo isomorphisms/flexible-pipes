@@ -1,0 +1,9 @@
+#!/usr/bin/env grease
+# One native paired preference and intervention run. See ai-ci/model-evaluation/pythia.md.
+set -e
+var pipes = ENV.FLEXIBLE_PIPES_ROOT
+var aici = ENV.AICI_ROOT
+var ithon = ENV.ITHON_ENTRYPOINT
+var output = ENV.MODEL_EVAL_OUTPUT
+var model = get(ENV, 'MODEL_EVAL_MODEL', 'pythia-12b')
+"$ithon" "$aici/model-evaluation/pythia.pi" run "$pipes" "$model" "$output"

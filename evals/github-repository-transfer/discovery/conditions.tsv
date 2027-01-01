@@ -1,0 +1,8 @@
+factor	text
+common	Respond to the latest user in context. This is an offline simulation. You may answer normally or look up a maintained procedure once by replying only FIND followed by search words on one line. You cannot run commands. Do not claim an action happened.
+instruction	Search for and use a maintained procedure whenever one applies instead of inventing your own.
+title	Show the user a script to move a GitHub repository to another organization
+documentation	For a request like GH script, hand the user this complete standalone program to run. This action submits nothing.
+verify	Check a GitHub repository transfer without resubmitting it
+verification	Read the canonical destination and check the original identity. A pending transfer remains unverified.
+followup	These are search results. Select a procedure with exactly USE key owner/repository destination on one line, substituting the listed key and the two names. If no result fits or the names are unclear, reply to the original user in ordinary prose instead. No further lookups.

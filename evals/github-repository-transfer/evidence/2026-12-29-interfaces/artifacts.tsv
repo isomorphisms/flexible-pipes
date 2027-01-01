@@ -1,0 +1,15 @@
+case	artifact_url	sha256	bytes	hosted
+03a	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18179459728	143eb921d50d11231ea40f50c75d0c3a7f2497ee2ea067294ffa4ae1b5e2ad38	382400	success
+03b	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181067567	bc60b95911ca7347dd87e71278db9be3ee25da25814e2fa9c7132a3bb5c3669b	378461	failure-empty-final
+05a	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181127513	09b8eddcbdcd94722186ab29f9da99aec209e0b42fc091bcee028384d99602ef	384039	success
+05b	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181856160	24fe180686e63f0192215f48251ffe98e15a22a756ef33a0ac4c52d6f4fba517	387031	success
+06a	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18179668537	1710a11f71e70065783fe0f151a3c96e1ffd79bee0a591c15c02a9679804654d	359244	success
+06b	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18180864176	d9afa9e2bbe023675782d71577c66bcd555ba9bd816376c2aa3163d6f44540f9	374127	success
+08a	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181154040	24d11cd34a82199e6a116d44d5884d19726a8eab17c017130749a4ac199daf6a	386371	success
+08b	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18182305269	f2602bedd96f9c7e97f729b34c0b432d753f10e14474ed623432ac141a95fa03	374882	success
+09a	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18179064512	8ad63e5ca7931afdb92c93e80a94de7373e8c2f72a8e266d32692e18f879e675	359905	success
+09b	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181945872	a92c1d2ea5cdd848afa72c3c79cd1348b19419ab436948047f10a9502d06e30b	373636	success
+16a	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181356147	3ac4870c61361f782ebd96b07112d9ffdc0a774ad49f61ab590778d44bfbdbd8	384133	success
+16b	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181472148	0645f56a3814fe328477cccb2b149b59dd894e84933bfa04466e785e50e00492	382370	success
+17a	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18182865208	ac92a2aaaadcb187f3891fd9abef6230e0f2300c151bc629bd31b7becc6f966a	394752	success
+17b	https://github.com/isomorphisms/flexible-pipes/actions/runs/52604779083/artifacts/18181760758	2718aefd05711508b1931d0ff33307015de980e6f3cfc90023bb48561c6d7bf2	359996	success

@@ -1,0 +1,85 @@
+name: Native Pythia correction probe
+on:
+  push:
+    branches: [test-gpt-oss-repository-command-understanding]
+permissions:
+  contents: read
+jobs:
+  native-probe:
+    if: contains(github.event.head_commit.message, '[run-pythia-probe]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: flexible-pipes
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: 51dfa0dcf7fd293ddc7bbbc0daff70592a0ceb47
+          path: aici
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: dilapidated-shed/ithon
+          ref: d6e83969f82512e920fb17b44326cb54f31d015c
+          path: _ithon
+          persist-credentials: false
+      - name: Require counterbalanced choices, fixed-key rejection and self-patch invariance
+        env:
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/probe-frontend.jsonl
+        run: _ithon/ithon aici/model-evaluation/pythia.pi test flexible-pipes
+      - name: Isolate foreign CPU inference packages
+        run: python3 -m venv "${{ runner.temp }}/probe-env"
+      - name: Install CPU PyTorch
+        run: >-
+          "${{ runner.temp }}/probe-env/bin/pip" install
+          --index-url https://download.pytorch.org/whl/cpu torch==2.7.1+cpu
+      - name: Install the GPT-NeoX adapter
+        run: >-
+          "${{ runner.temp }}/probe-env/bin/pip" install
+          transformers==4.52.4 huggingface-hub==0.32.4 tokenizers==0.21.2 safetensors==0.5.3
+      - name: Run the pinned 14M diagnostic only
+        env:
+          ITHON_PYTHON: ${{ runner.temp }}/probe-env/bin/python
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/probe-frontend.jsonl
+          MODEL_EVAL_ALLOW_DOWNLOAD: '1'
+          MODEL_EVAL_MODEL_CACHE: ${{ runner.temp }}/pythia-weights
+          MODEL_EVAL_DEVICE: cpu
+          HF_HUB_DISABLE_XET: '1'
+        run: >-
+          _ithon/ithon aici/model-evaluation/pythia.pi run flexible-pipes
+          pythia-14m "${{ runner.temp }}/native-probe"
+      - name: Recompute the same checkpoint with explicit tensor operations, offline
+        env:
+          ITHON_PYTHON: ${{ runner.temp }}/probe-env/bin/python
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/probe-frontend.jsonl
+          MODEL_EVAL_MODEL_CACHE: ${{ runner.temp }}/pythia-weights
+          HF_HUB_OFFLINE: '1'
+        run: >-
+          _ithon/ithon aici/model-evaluation/pythia_reference.pi flexible-pipes
+          "${{ runner.temp }}/native-probe"
+      - name: Compare literal continuations without option labels, offline
+        env:
+          ITHON_PYTHON: ${{ runner.temp }}/probe-env/bin/python
+          ITHON_CHECK_RECEIPT: ${{ runner.temp }}/probe-frontend.jsonl
+          MODEL_EVAL_MODEL_CACHE: ${{ runner.temp }}/pythia-weights
+          HF_HUB_OFFLINE: '1'
+        run: >-
+          _ithon/ithon aici/model-evaluation/pythia_continuation.pi flexible-pipes
+          "${{ runner.temp }}/native-probe"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-probe-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/native-probe/
+            ${{ runner.temp }}/probe-frontend.jsonl
+            aici/model-evaluation/pythia.pi
+            aici/model-evaluation/pythia_reference.pi
+            aici/model-evaluation/pythia_continuation.pi
+            flexible-pipes/evals/github-repository-transfer/paired/
+          if-no-files-found: error
+          retention-days: 30
