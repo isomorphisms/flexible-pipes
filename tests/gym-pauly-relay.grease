@@ -1,0 +1,56 @@
+#!/usr/bin/env grease
+# Usage: grease gym-pauly-relay.grease ABS_PYTHON
+# Exercise FP preflight without a private thread, receiver or model.
+set -o errexit -o nounset -o pipefail
+if test "$#" -ne 1 { echo 'expected absolute Python executable for the FP runner' >&2; exit 2 }
+var python = "$1"
+var runner = $(realpath -e -- "$(dirname -- "$0")/../scripts/run-pipeline-legacy.py")
+var work = $(mktemp -d -- "/tmp/gym relay.XXXXXXXX")
+trap --add EXIT { rm -rf -- "$work" }
+# Only well-formed requests should reach this deliberately missing runtime.
+setglobal ENV.GREASE_BINARY = "$work/grease"
+
+proc preflight(expected, mode, arm, field, replacement) {
+  var params = {
+    relay: "$work/mock-code/run.grease", grease: "$work/grease",
+    thread: "$work/thread", turn: '000001', budget: '0', mode: mode,
+    receiver: "$work/receiver.grease", arm: arm, capture: "$work/bytes",
+    python: python, model: "$work/models/model.py"
+  }
+  var args = []
+  for name, original in (params) {
+    var value = original
+    if (name === field) {
+      if (replacement === '') { continue }
+      setvar value = replacement
+    }
+    call args->append('--param')
+    call args->append("$name=$value")
+  }
+  try {
+    "$python" "$runner" gym-pauly-relay --runs-root "$work/runs" @args \
+      < /dev/null > "$work/out" 2> "$work/err"
+  }
+  if (_error.code !== 2) { echo "FAIL expected preflight refusal for $mode $arm $field" >&2; exit 1 }
+  grep -Fq -- "$expected" "$work/err"
+  test ! -e "$work/runs"
+}
+
+var missing = 'GREASE_BINARY must name an executable'
+preflight "$missing" literal dummy '' ''
+preflight "$missing" auto fail '' ''
+preflight "$missing" retry model '' ''
+
+proc reject(field, replacement) {
+  preflight "parameter $field does not match" auto dummy "$field" "$replacement"
+}
+reject turn 1
+reject mode replay
+reject arm unknown
+reject budget -1
+reject relay /wrong.grease
+reject receiver receiver.grease
+reject model /different.py
+reject capture b'/capture\nextra'
+preflight 'missing required pipeline parameter: thread' auto dummy thread ''
+printf '\033[32mPASS\033[0m 3 runtime checks and 9 parameter refusals before execution\n'

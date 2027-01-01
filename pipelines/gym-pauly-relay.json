@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "name": "gym-pauly-relay",
+  "description": "Pass one Gym turn on stdin to Pauly Shore. Gym checks the receiver capture separately from the command receipt.",
+  "parameters": {
+    "relay":    {"required": true, "pattern": "/(?:[^/\\t\\r\\n]+/)*mock-code/run\\.grease"},
+    "grease":   {"required": true, "pattern": "/[^\\t\\r\\n]+"},
+    "thread":   {"required": true, "pattern": "/[^\\t\\r\\n]+"},
+    "turn":     {"required": true, "pattern": "[0-9]{6}"},
+    "budget":   {"required": true, "pattern": "[0-9]+"},
+    "mode":     {"required": true, "pattern": "auto|literal|retry"},
+    "receiver": {"required": true, "pattern": "/(?:[^/\\t\\r\\n]+/)*receiver\\.grease"},
+    "arm":      {"required": true, "pattern": "dummy|fail|model"},
+    "capture":  {"required": true, "pattern": "/[^\\t\\r\\n]+"},
+    "python":   {"required": true, "pattern": "/[^\\t\\r\\n]+"},
+    "model":    {"required": true, "pattern": "/(?:[^/\\t\\r\\n]+/)*models/model\\.py"}
+  },
+  "required_stages": ["pauly-relay"],
+  "stages": [
+    {
+      "kind": "command",
+      "name": "pauly-relay",
+      "argv": [
+        "grease", "{{relay}}", "{{grease}}", "{{thread}}", "{{turn}}", "{{budget}}", "{{mode}}",
+        "{{grease}}", "{{receiver}}", "{{arm}}", "{{capture}}", "{{python}}", "{{model}}"
+      ]
+    }
+  ]
+}
