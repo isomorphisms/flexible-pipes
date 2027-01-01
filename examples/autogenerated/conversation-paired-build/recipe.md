@@ -27,6 +27,10 @@ is classified by guessing the reason from a nonzero status.
 
 Inspect both resulting ELF identities, interpreters, PIE flags and
 relocations. The A1 must be 32-bit ARM and the C67 64-bit AArch64.
+The producer checks each stripped executable again under the other target
+label. Both exchanges must fail at the ELF byte identity check before the
+producer records `exchanged_abi_labels`. The source pin covers the topic
+plane reader and alternating queries in the same executable.
 The final receipt describes a cross-build only. October hashes are retained
 in the historical job file. The current jobs await actual builds. For each
 phone record executable, model and index digests, a cold launch and the

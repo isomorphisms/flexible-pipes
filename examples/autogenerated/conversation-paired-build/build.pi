@@ -21,7 +21,7 @@ def pin(path ∈ object, expected ∈ str, reason ∈ str) → None:
 
 
 def require_inputs(source ∈ object, targets ∈ object, ndk ∈ object) → None:
-    pin(source, "78e748ee1bc4257193bb99c0c2eba665c2ad0695fcff8f54f9648f5f16101bbf", "SOURCE_BYTES")
+    pin(source, "1168462dada8ede6236c22b1cffcb2ea74166524e108ecfab4a157b01c0ea497", "SOURCE_BYTES")
     pin(source.with_name("Makefile"), "534f20a43e139ffa36fb861d34916dced4b4db632f38f5a9c32e773407098d6d", "PRODUCER_BYTES")
     pin(targets, "da36737ce477c70f3a557b3beaa6602f138b0fdb2d11bbc364d905a442e30bde", "TARGET_MATRIX")
     properties ∈ str ← ndk.joinpath("source.properties").read_text()
@@ -105,6 +105,18 @@ def check_elf(raw ∈ bytes, report ∈ str, abi ∈ str) → None:
         raise ValueError("PIE_RELOCATIONS")
 
 
+def check_pair_member(raw ∈ bytes, report ∈ str, abi ∈ str) → None:
+    check_elf(raw, report, abi)
+    other ∈ str ← "arm64-v8a" if abi == "armeabi-v7a" else "armeabi-v7a"
+    try:
+        check_elf(raw, report, other)
+    except ValueError as failure:
+        if str(failure) == "ELF_IDENTITY":
+            return
+        raise ValueError("WRONG_SWAP_DIAGNOSTIC")
+    raise ValueError("SWAPPED_TARGET_ACCEPTED")
+
+
 def build(args ∈ object) → None:
     paths ∈ list[str] ← [args.source, args.targets, args.ndk, args.ick_a1, args.ick_c67, args.qualification_a1, args.qualification_c67, args.output]
     for path in paths:
@@ -114,7 +126,7 @@ def build(args ∈ object) → None:
     targets ∈ object ← Path(args.targets)
     ndk ∈ object ← Path(args.ndk)
     output ∈ object ← Path(args.output)
-    pin(Path(__file__).with_name("SOURCE.tsv"), "74185cc8b672b3fba58c6c4a175875e76c3bd215e66b7d71e30f6f5d04be6505", "PINS")
+    pin(Path(__file__).with_name("SOURCE.tsv"), "212213395ef925c5ce5b8ae782ea16c15120a65ca66aeba79c0d1891eea477a0", "PINS")
     if str(source.name) != "infer.c":
         raise ValueError("SOURCE_PATH")
     require_inputs(source, targets, ndk)
@@ -146,7 +158,7 @@ def build(args ∈ object) → None:
         artifact ∈ object ← logs.joinpath("infer")
         readelf ∈ object ← ndk.joinpath("toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf")
         report ∈ str ← run([str(readelf), "-h", "-l", "-d", "-r", str(artifact)], logs.joinpath("inspect.txt"))
-        check_elf(artifact.read_bytes(), report, abi)
+        check_pair_member(artifact.read_bytes(), report, abi)
         check_driver(driver, qualification, abi, triple, ndk, logs)
         require_inputs(snapshot.joinpath("infer.c"), targets, ndk)
         final ∈ object ← output.joinpath("infer-" + device)
@@ -156,7 +168,7 @@ def build(args ∈ object) → None:
         built.append({"device": device, "abi": abi, "api": row["api"], "ick_target": triple, "compile_route": "ICK assembly", "link_route": "NDK", "artifact": final.name, "sha256": digest(final), "post_strip_bytes": final.stat().st_size, "pre_strip_bytes": logs.joinpath("infer.debug").stat().st_size, "driver_sha256": digest(driver), "compiler_manifest_sha256": digest(qualification.joinpath("compiler.sha256")), "ndk_manifest_sha256": digest(qualification.joinpath("ndk.sha256")), "physical_runtime": "NOT_RUN"})
     if str(built[0]["sha256"]) == str(built[1]["sha256"]):
         raise ValueError("IDENTICAL_PAIR")
-    receipt ∈ dict[str, Any] ← {"acceptance": "CROSS_BUILD_ONLY", "producer_sha256": digest(__file__), "source_sha256": digest(snapshot.joinpath("infer.c")), "targets_sha256": digest(targets), "makefile_sha256": digest(snapshot.joinpath("Makefile")), "pins": Path(__file__).with_name("SOURCE.tsv").read_text(), "targets": built}
+    receipt ∈ dict[str, Any] ← {"acceptance": "CROSS_BUILD_ONLY", "exchanged_abi_labels": "BOTH_REJECTED_ELF_IDENTITY", "producer_sha256": digest(__file__), "source_sha256": digest(snapshot.joinpath("infer.c")), "targets_sha256": digest(targets), "makefile_sha256": digest(snapshot.joinpath("Makefile")), "pins": Path(__file__).with_name("SOURCE.tsv").read_text(), "targets": built}
     encoded ∈ str ← json.dumps(receipt, indent=2)
     output.joinpath("build.json").write_text(encoded + "\n")
     output.joinpath("COMPLETE.txt").write_text("paired-cross-build=PASS\nphysical-A1=NOT_RUN\nphysical-C67=NOT_RUN\n")

@@ -1,6 +1,6 @@
 """Synthetic inspection controls only. No build receipts or phone evidence."""
 from builtins import AssertionError, ValueError, bytes
-from build import check_elf, check_manifest, digest
+from build import check_elf, check_manifest, check_pair_member, digest
 from pathlib import Path
 import tempfile
 
@@ -19,8 +19,8 @@ arm ∈ bytes ← b"\x7fELF\x01\x01\x01" + b"\x00\x00\x00\x00\x00\x00\x00\x00\x0
 arm64 ∈ bytes ← b"\x7fELF\x02\x01\x01" + b"\x00\x00\x00\x00\x00\x00\x00\x00\x00" + b"\x03\x00\xb7\x00" + b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" + b"/system/bin/linker64\x00"
 text ∈ str ← "Class: ELF32\nMachine: ARM\n[Requesting program interpreter: /system/bin/linker]\n(FLAGS_1) Flags: PIE\n"
 wide ∈ str ← "Class: ELF64\nMachine: AArch64\n[Requesting program interpreter: /system/bin/linker64]\n(FLAGS_1) Flags: PIE\n"
-check_elf(arm, text, "armeabi-v7a")
-check_elf(arm64, wide, "arm64-v8a")
+check_pair_member(arm, text, "armeabi-v7a")
+check_pair_member(arm64, wide, "arm64-v8a")
 refuse(arm, wide, "arm64-v8a", "ELF_IDENTITY")
 refuse(arm64, text, "armeabi-v7a", "ELF_IDENTITY")
 refuse(arm64[:18] + b"\x3e\x00" + arm64[20:], wide, "arm64-v8a", "ELF_IDENTITY")
