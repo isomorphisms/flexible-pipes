@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "operation": "rmr-signing-restore-host",
+  "operation_version": "1",
+  "pipeline": "pipelines/rmr-signing-restore-host.json",
+  "origin": "https://github.com/isomorphisms/flexible-pipes/issues/238",
+  "consumer": "https://github.com/bl4ckb4ll/remind-me-to-read/pull/4",
+  "independent": "https://github.com/isomorphisms/ai-ci/pull/313",
+  "target_context": "linux-x86_64-host-synthetic-legacy-v3",
+  "sources": {
+    "producer": {
+      "repository": "bl4ckb4ll/remind-me-to-read",
+      "commit": "fe23a864a7f1a922dc1818ef43c226c66497bf9e",
+      "converter": "ci/legacy-to-portable.py"
+    },
+    "aici": {
+      "repository": "isomorphisms/ai-ci",
+      "commit": "b78d3a2af56c9b4c68a7daca1db8c5a388ed61a6",
+      "zip_oracle": "reading-backup/verify.pi",
+      "source_comparator": "reading-backup/compare_legacy.pi",
+      "source_seed": "reading-backup/seed_legacy.pi",
+      "hostile_tests": "reading-backup/self-test.pi"
+    },
+    "ithon": {
+      "repository": "dilapidated-shed/ithon",
+      "commit": "d6e83969f82512e920fb17b44326cb54f31d015c"
+    }
+  },
+  "required_stages": [
+    "job-envelope",
+    "source-preflight",
+    "producer-host-tests",
+    "producer-portable-artifact",
+    "independent-zip-oracle",
+    "independent-legacy-comparator",
+    "interrupted-capture",
+    "independent-rollback-replay",
+    "independent-pre-transaction-match",
+    "independent-hostile-tests",
+    "seal"
+  ],
+  "outputs": [
+    "_reading/evidence/old.tar",
+    "_reading/evidence/old.tar.source.sha256",
+    "_reading/evidence/portable.zip",
+    "_reading/evidence/interrupted.tar",
+    "_reading/evidence/interrupted.tar.source.sha256",
+    "_reading/evidence/recovered.zip",
+    ".flexible-pipes/runs/rmr-signing-restore-host-*/receipt.json"
+  ],
+  "authority": "host-qualification-candidate",
+  "production_admission": "NOT_ACCEPTED",
+  "protected_signer_status": "NOT_VERIFIED",
+  "model_dispatch": "NOT_IMPLEMENTED",
+  "fp_platform_dispatch": "NOT_VERIFIED",
+  "physical_A1_C67": "NOT_RUN"
+}

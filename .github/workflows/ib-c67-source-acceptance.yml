@@ -98,7 +98,7 @@ jobs:
             sh -n "$script"
           done
           python3 -m json.tool pipelines/ib-c67-source-acceptance.json > /dev/null
-          python3 scripts/run-pipeline ib-c67-source-acceptance
+          python3 scripts/run-pipeline-legacy.py ib-c67-source-acceptance
       - name: Retain stage stdout/stderr, FP receipt and Ike build receipt
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
