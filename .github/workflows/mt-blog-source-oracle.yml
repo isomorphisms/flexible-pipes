@@ -7,7 +7,8 @@ on:
       - "assets/mock-theta-blog/**"
       - "oracle/mock-theta-blog.c"
       - "pipelines/mt-blog-source-oracle.json"
-      - "scripts/run-pipeline"
+      - "scripts/run-pipeline-legacy.py"
+      - "tasks/mock-theta/recover.grease"
       - "tasks/mock-theta/STAR-MT-BLOG-01.txt"
   workflow_dispatch:
 
@@ -27,7 +28,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: isomorphismes/mock-theta
-          ref: 50b8ee6f8c9fa24e7b20eb777372ad1079fcde2f
+          ref: 7ca1571429f457c3a32d5d6436906a0c6ba16a7c
           path: source
           persist-credentials: false
 
@@ -39,20 +40,12 @@ jobs:
           path: oracle-policy
           persist-credentials: false
 
+      - id: grease
+        uses: isomorphisms/ai-ci/grease-fixtures@4af22ecd368f3af81594a49f8231b4ba0822e018
       - name: Recover canonical source bytes
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          mkdir -p blog-images
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/88dba0129a22064eb39f37e60cb0bcc8/tumblr_on7hhhOtj61qc38e9o1_1280.pnj' --output blog-images/blog-frame-1.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/25dd57d5dd5e5b5c3a16772e609ba6c6/tumblr_on7hhhOtj61qc38e9o2_1280.pnj' --output blog-images/blog-frame-2.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/512755f09595d8d8ff1100d1929c784a/tumblr_on7hhhOtj61qc38e9o3_1280.pnj' --output blog-images/blog-frame-3.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/e67d92f3cc64afafe3a694c24736fd1d/tumblr_on7hhhOtj61qc38e9o6_500.pnj' --output blog-images/blog-frame-4.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/961acefd1e7f3363c15d760fe5aadba2/tumblr_on7hhhOtj61qc38e9o4_1280.pnj' --output blog-images/blog-frame-5.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/bcecd9e8e30114c3f972991f428689b6/tumblr_on7hhhOtj61qc38e9o5_1280.pnj' --output blog-images/blog-frame-6.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/d3e2c73c3cf3fdb34af99a532a81e1e8/tumblr_on7hhhOtj61qc38e9o9_1280.pnj' --output blog-images/blog-frame-7.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/90773037818bf3cb8abb4ef7f9c8e3c8/tumblr_on7hhhOtj61qc38e9o8_640.pnj' --output blog-images/blog-frame-8.pnj
-          curl --fail --location --silent --show-error 'https://64.media.tumblr.com/1e68d235df21e2e8df63d7a262bd9796/tumblr_on7hhhOtj61qc38e9o7_640.pnj' --output blog-images/blog-frame-9.pnj
+        env:
+          GREASE: ${{ steps.grease.outputs.executable }}
+        run: '"$GREASE" tasks/mock-theta/recover.grease'
 
       - name: Qualify pinned host ICK
         id: host-ick
@@ -61,7 +54,7 @@ jobs:
       - name: Run checked Flexible Pipes stages
         env:
           ICK_HOST_CC: ${{ steps.host-ick.outputs.compiler }}
-        run: python3 scripts/run-pipeline mt-blog-source-oracle --param "compiler=$ICK_HOST_CC"
+        run: python3 scripts/run-pipeline-legacy.py mt-blog-source-oracle --param "compiler=$ICK_HOST_CC"
 
       - name: Retain source, oracle, render, and stage receipts
         if: always()

@@ -13,14 +13,15 @@
     "aici-toolchain-policy",
     "leaf-regressions",
     "a1-host-render",
-    "c67-host-render"
+    "c67-host-render",
+    "signed-panel-pixels"
   ],
   "stages": [
     {"kind":"command","name":"job-envelope","argv":["sha256sum","tasks/mock-theta/STAR-MT-BLOG-01.txt"],"cwd":"."},
     {"kind":"command","name":"source-manifest","argv":["sha256sum","assets/mock-theta-blog/source-manifest.tsv","assets/mock-theta-blog/expected-coefficients.tsv"],"cwd":"."},
     {"kind":"command","name":"source-bytes","argv":["sha256sum","-c","assets/mock-theta-blog/checksums.sha256"],"cwd":"."},
     {"kind":"command","name":"leaf-source-identity","argv":["git","-C","source","rev-parse","HEAD"],"cwd":"."},
-    {"kind":"command","name":"leaf-source-exact","argv":["git","-C","source","diff","--exit-code","50b8ee6f8c9fa24e7b20eb777372ad1079fcde2f","HEAD"],"cwd":"."},
+    {"kind":"command","name":"leaf-source-exact","argv":["git","-C","source","diff","--exit-code","7ca1571429f457c3a32d5d6436906a0c6ba16a7c","HEAD"],"cwd":"."},
     {"kind":"command","name":"aici-source-identity","argv":["git","-C","oracle-policy","rev-parse","HEAD"],"cwd":"."},
     {"kind":"command","name":"compiler-version","argv":["{{compiler}}","--version"],"cwd":"."},
     {"kind":"command","name":"compiler-target","argv":["{{compiler}}","-dumpmachine"],"cwd":"."},
@@ -34,6 +35,7 @@
     {"kind":"command","name":"leaf-regressions","argv":["build/mt-blog/tetris-core-test"],"cwd":"."},
     {"kind":"command","name":"a1-host-render","argv":["build/mt-blog/tetris-core-test","576","1152","5","0","build/mt-blog/a1-final.ppm"],"cwd":"."},
     {"kind":"command","name":"c67-host-render","argv":["build/mt-blog/tetris-core-test","720","1600","4","180","build/mt-blog/c67-drag.ppm"],"cwd":"."},
+    {"kind":"command","name":"signed-panel-pixels","argv":["build/mt-blog/mock-theta-blog-oracle","build/mt-blog/a1-final.ppm","build/mt-blog/c67-drag.ppm"],"cwd":"."},
     {"kind":"command","name":"evidence-hashes","argv":["sha256sum","build/mt-blog/actual-coefficients.tsv","build/mt-blog/a1-final.ppm","build/mt-blog/c67-drag.ppm"],"cwd":"."}
   ]
 }

@@ -179,7 +179,76 @@ static int write_trace(const char *path) {
     return 1;
 }
 
+/* Fixed viewport contracts, measured from the upper left. No leaf
+ * layout values or coefficient text are used to infer the grid. */
+static const unsigned char palette[][3] = {
+    {8,10,14}, {0,0,0}, {143,72,182}, {84,188,110}, {246,170,48}, {48,157,225}
+};
+static const unsigned char ink[3] = {246,247,249};
+
+static int check_grid(const unsigned char *image, int width, int size,
+                      int left, int bottom, int prefix) {
+    int mask[15][10] = {{0}};
+    struct cell cells[MAX_CELLS];
+    int n = build_prefix(prefix, cells);
+    if (n <= 0) return 0;
+    for (int i = 0; i < n; ++i) {
+        int row = 15 + cells[i].seed_origin;
+        for (int f = 5; f >= cells[i].panel; --f) row -= f;
+        if (row < 0 || row >= 15 || mask[row][cells[i].degree]) return 0;
+        mask[row][cells[i].degree] = cells[i].panel * cells[i].sign;
+    }
+    for (int row = 0; row < 15; ++row) {
+        for (int d = 0; d < 10; ++d) {
+            int x = left + d * size;
+            int y = bottom - (15 - row) * size;
+            const unsigned char *corner = image + 3 * ((y + 4) * width + x + 4);
+            const unsigned char *center = image + 3 * ((y + size ÷ 2) * width + x + size ÷ 2);
+            const unsigned char *vertical = center - 3 * width * (size ÷ 6);
+            int expected = mask[row][d];
+            const unsigned char *color = palette[abs(expected)];
+            if (memcmp(corner, color, 3) ||
+                memcmp(center, expected ? ink : color, 3) ||
+                memcmp(vertical, expected > 0 ? ink : color, 3)) return 0;
+        }
+    }
+    return 1;
+}
+
+static int frame(const char *path, int width, int height, int size,
+                 int left, int bottom, int prefix) {
+    FILE *file = fopen(path, "rb");
+    if (!file) return fail("missing PPM");
+    char header[64], actual[64];
+    int length = snprintf(header, sizeof header, "P6\n%d %d\n255\n", width, height);
+    size_t bytes = (size_t)width * height * 3;
+    unsigned char *image = malloc(bytes);
+    int ok = image && length > 0 && (size_t)length < sizeof header &&
+        fread(actual, 1, length, file) == (size_t)length &&
+        !memcmp(actual, header, length) && fread(image, 1, bytes, file) == bytes &&
+        fgetc(file) == EOF && !ferror(file);
+    fclose(file);
+    if (ok) ok = check_grid(image, width, size, left, bottom, prefix);
+    if (ok) {
+        /* Leave every sign and coefficient untouched. Alias all orange
+         * squares to the adjacent blue panel, then require rejection. */
+        for (size_t i = 0; i < bytes; i += 3)
+            if (!memcmp(image + i, palette[4], 3)) memcpy(image + i, palette[5], 3);
+        ok = !check_grid(image, width, size, left, bottom, prefix);
+        memset(image, 0, bytes);
+        ok = ok && !check_grid(image, width, size, left, bottom, prefix);
+    }
+    free(image);
+    return ok || fail(path);
+}
+
 int main(int argc, char **argv) {
+    if (argc == 3) {
+        if (!frame(argv[1], 576, 1152, 37, 103, 1041, 5) ||
+            !frame(argv[2], 720, 1600, 51, 105, 1447, 4)) return 1;
+        puts("PASS 300 grid positions, independent signs, panel colors, blank and merged-color controls");
+        return 0;
+    }
     if (argc != 2) {
         fprintf(stderr, "usage: %s TRACE.tsv\n", argv[0]);
         return 2;

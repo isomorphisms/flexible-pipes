@@ -21,7 +21,7 @@ The handwritten source annotation shows -4q^5, while the signed cells and the po
 
 Repositories and tracking
 Control plane: isomorphisms/flexible-pipes issue #162, with SUN issues #163 through #166.
-Implementation: isomorphismes/mock-theta PR #3, “Qualify whole-panel interaction and prepare maintained-build handoff”, exact candidate head 50b8ee6f8c9fa24e7b20eb777372ad1079fcde2f.
+Implementation: isomorphismes/mock-theta PR #3, “Qualify whole-panel interaction and prepare maintained-build handoff”, current host-render candidate 7ca1571429f457c3a32d5d6436906a0c6ba16a7c (formerly 50b8ee6f8c9fa24e7b20eb777372ad1079fcde2f).
 Implementation EARTH issues: isomorphisms/flexible-pipes #167 through #173.
 Independent acceptance MOON issues: isomorphisms/flexible-pipes #174 through #177.
 Independent policy source: isomorphisms/ai-ci exact revision 2843a804fea1bbc4e3e40b6c236064bb1d41f316.
