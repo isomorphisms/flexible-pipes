@@ -1,0 +1,61 @@
+"""Observe the held M24 octads in the 540-frame film, independently of the producer trace."""
+from builtins import ValueError, abs
+import subprocess
+import sys
+
+
+def observe(rgb ∈ bytes, point ∈ int, orange ∈ bool) → bool:
+    # The six column centers lie on the regular hexagon of radius 105.
+    x ∈ float ← [0.0,90.9327,90.9327,0.0,-90.9327,-90.9327][point % 6]
+    y ∈ float ← [-105.0,-52.5,52.5,105.0,52.5,-52.5][point % 6]
+    x ← x + [0,24,0,-24][point // 6]
+    y ← y + [-24,0,24,0][point // 6]
+    cx ∈ int ← int(640 + x * 36 / 17)
+    cy ∈ int ← int(360 + y * 36 / 17)
+    radius ∈ int ← 22 if orange else 26
+    matches ∈ int ← 0
+    for dy in range(-radius-2,radius+3):
+        for dx in range(-radius-2,radius+3):
+            if int(abs(dx*dx + dy*dy - radius*radius)) > 110:
+                continue
+            index ∈ int ← 3 * (1280 * (cy + dy) + cx + dx)
+            r ∈ int ← int(rgb[index])
+            g ∈ int ← int(rgb[index+1])
+            b ∈ int ← int(rgb[index+2])
+            if orange:
+                if r > 145 and r-g > 24 and g-b > 20:
+                    matches ← matches + 1
+            elif int(abs(r-121)) < 34 and int(abs(g-142)) < 30 and int(abs(b-135)) < 31 and g > r:
+                matches ← matches + 1
+    # A ring spans roughly 400 pixels. A neighboring mark can
+    # intersect this band over a short arc, but never half a ring.
+    return matches >= 180
+
+
+def check(movie ∈ str) → None:
+    # Zero-based ATLAS actions. T0 union T1 is the initial octad.
+    a ∈ list[int] ← [3,6,16,0,12,8,1,14,5,18,17,20,4,15,7,13,2,10,9,23,11,22,21,19]
+    b ∈ list[int] ← [3,20,8,5,17,0,6,7,14,4,10,11,16,1,2,12,15,9,23,19,13,21,18,22]
+    octad ∈ list[int] ← [0,1,6,7,12,13,18,19]
+    frames ∈ list[int] ← [150,194,339,359,432,539]
+    decode ∈ list[str] ← ["ffmpeg","-nostdin","-v","error","-i",movie,"-vf","select='eq(n,150)+eq(n,194)+eq(n,339)+eq(n,359)+eq(n,432)+eq(n,539)'","-vsync","0","-pix_fmt","rgb24","-f","rawvideo","-"]
+    raw ∈ bytes ← bytes(subprocess.check_output(decode))
+    size ∈ int ← 1280 * 720 * 3
+    if len(raw) != 6 * size:
+        raise ValueError("missing rosette frames")
+    for i in range(6):
+        if i == 2 or i == 4:
+            for j in range(8):
+                octad[j] ← a[octad[j]] if i == 2 else b[octad[j]]
+        rgb ∈ bytes ← raw[i*size:(i+1)*size]
+        for point in range(24):
+            if observe(rgb,point,False) != bool(octad.__contains__(point)) or observe(rgb,point,True) != bool(octad[:5].__contains__(point)):
+                raise ValueError("wrong visible marks at frame " + str(frames[i]) + " position " + str(point))
+    print("PASS decoded M24 octad and five selected marks at six hold boundaries")
+
+
+arguments ∈ list[str] ← sys.argv
+if len(arguments) == 2:
+    check(arguments[1])
+else:
+    raise ValueError("expected a 540-frame Mathieu rosette candidate")
