@@ -19,5 +19,39 @@ if "$GREASE" "$stage" verify > "$private/mismatch" 2>&1; then
 fi
 grep -F 'source tree mismatch' "$private/mismatch" >/dev/null
 cp "$private/original" "$receipt"
+
+# Keep the tree and all stream digests valid. Only the rebuilding observation
+# disappears. The independent receipt verifier alone still accepts these bytes.
+stdout=$STORAGE_RECEIPT_DIR/stdout.txt
+cp "$stdout" "$private/stdout"
+grep -Fvx 'PASS exact ordinary-only search before and after rebuild' "$private/stdout" > "$stdout"
+digest=$(sha256sum "$stdout" | cut -d ' ' -f 1)
+sed "s/^stdout_sha256[[:space:]].*/stdout_sha256\t$digest/" "$private/original" > "$receipt"
+"$GREASE" "$STORAGE_AICI_ROOT/storage/verify-fixture.grease" "$STORAGE_RECEIPT_DIR" \
+ "$STORAGE_IB_REVISION" "$(sha256sum "$GREASE" | cut -d ' ' -f 1)" \
+ "$(git -C "$STORAGE_IB_ROOT" rev-parse HEAD^{tree})"
+if "$GREASE" "$stage" verify > "$private/no-search" 2>&1; then
+ printf 'missing search evidence accepted\n' >&2
+ exit 1
+fi
+grep -F 'missing reconstructed search observation' "$private/no-search" >/dev/null
+cp "$private/stdout" "$stdout"
+cp "$private/original" "$receipt"
 "$GREASE" "$stage" verify
-printf 'PASS two-stage pipeline, substituted tree refusal and clean replay\n'
+
+# Substituting a real previous result must fail even for the same source.
+first=$STORAGE_RECEIPT_DIR
+export STORAGE_RECEIPT_DIR=$private/second
+"$GREASE" "$stage" execute
+"$GREASE" "$stage" verify
+mv "$STORAGE_RECEIPT_DIR" "$private/kept"
+cp -R "$first" "$STORAGE_RECEIPT_DIR"
+if "$GREASE" "$stage" verify > "$private/prior" 2>&1; then
+ printf 'previous attempt accepted\n' >&2
+ exit 1
+fi
+grep -F 'wrong storage attempt' "$private/prior" >/dev/null
+mv "$STORAGE_RECEIPT_DIR" "$private/rejected"
+mv "$private/kept" "$STORAGE_RECEIPT_DIR"
+"$GREASE" "$stage" verify
+printf 'PASS rebuilt search, wrong tree and prior attempt refusals, clean replay\n'

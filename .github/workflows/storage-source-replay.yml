@@ -10,11 +10,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   host:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     env:
       ASAN_OPTIONS: detect_leaks=0
       STORAGE_KITCHEN_REVISION: 2f297fde49fa8470c3e7d11d068cbf69ee1b9796
@@ -23,6 +22,7 @@ jobs:
       STORAGE_AICI_ROOT: ${{ github.workspace }}/.fixture-aici
       STORAGE_IB_REVISION: 87bd61ab23b390b7228424e53f98cccea553d7af
       STORAGE_IB_ROOT: ${{ github.workspace }}/.fixture-ib
+      REPO_ROOT: ${{ github.workspace }}/source-worktree
       GREASE: ${{ github.workspace }}/.fixture-runtime/_bin/cxx-asan/osh
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -47,20 +47,33 @@ jobs:
           ref: ${{ env.STORAGE_AICI_REVISION }}
           path: .fixture-aici
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - name: Check out the reference Grease manifest
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: dilapidated-shed/grease
-          github-token: ${{ github.token }}
-          run-id: '51269888531'
-          artifact-ids: '17636069158'
-          merge-multiple: true
-          path: .fixture-runtime
-      - name: Verify the Grease compatibility applet and replay from outside the checkout
+          ref: 7ed58747384b1be45fb6f26fc57985ee88bf30a2
+          path: grease-manifest
+          persist-credentials: false
+      - name: Check out its exact Oils revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: dilapidated-shed/oils
+          ref: 055efb95ebd34ef1e4a9b716f5dfbffb2dabafb8
+          path: source-worktree
+          persist-credentials: false
+      - name: Reproduce the host fixture applet from source and verify the original digest
         shell: make -f {0}
         run: |
+          .RECIPEPREFIX := >
+          source_revision := 055efb95ebd34ef1e4a9b716f5dfbffb2dabafb8
           binary := .fixture-runtime/_bin/cxx-asan/ysh
           check:
-          	printf '%s  %s\n' dc8eb6460b891009805d6740a240fb18b7b139664eb17d51be2ad6fb183ce10e "$(binary)" | sha256sum -c -
-          	chmod 755 "$(binary)"
-          	ln -s ysh "$(GREASE)"
-          	"$(GREASE)" tests/storage-source-replay.grease
+          >test "$$(git -C grease-manifest rev-parse HEAD:source)" = "$(source_revision)"
+          >test "$$(git -C source-worktree rev-parse HEAD)" = "$(source_revision)"
+          >cd source-worktree && soil/github-actions.sh run-job cpp-spec podman
+          >test "$$(cat source-worktree/_tmp/soil/commit-hash.txt)" = "$(source_revision)"
+          >cd source-worktree && soil/host-shim.sh did-all-succeed cpp-spec
+          >install -D -m 755 source-worktree/_bin/cxx-asan/ysh "$(binary)"
+          >printf '%s  %s\n' dc8eb6460b891009805d6740a240fb18b7b139664eb17d51be2ad6fb183ce10e "$(binary)" | sha256sum -c -
+          >ln -s ysh "$(GREASE)"
+          >"$(GREASE)" tests/storage-source-replay.grease

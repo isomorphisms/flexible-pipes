@@ -1,5 +1,5 @@
 #!/usr/bin/env grease
-set -eu
+set -eu -o pipefail
 runner=${GREASE:?verified Grease runtime required}
 kitchen=${STORAGE_KITCHEN_ROOT:?explicit Kitchen checkout required}
 aici=${STORAGE_AICI_ROOT:?explicit AICI checkout required}
@@ -38,10 +38,29 @@ for file in storage/verify-fixture.grease; do
  actual=$(git -C "$aici" hash-object --no-filters "$aici/$file")
  test "$expected" = "$actual"
 done
+# Each registered execution owns a fresh, absolute directory. Bind the two
+# stages without claiming that a deterministic search must change its bytes.
+attempt_record() {
+ test -d "$output" && test ! -L "$output" || return 2
+ identity=$(stat -c '%d:%i' -- "$output") || return 2
+ digest=$(sha256sum < "$output/receipt.tsv") || return 2
+ printf '%s\000%s\000%s\000%s\000' "$output" "$identity" "$expected_tree" "${digest%% *}" | sha256sum | cut -d " " -f 1
+}
 case ${1:-} in
- execute) "$runner" "$kitchen/tasks/storage-source-fixtures/2.grease" ;;
+ execute)
+   umask 077
+   "$runner" "$kitchen/tasks/storage-source-fixtures/2.grease"
+   attempt_record > "$output/attempt.sha256" ;;
  verify)
-   grep -Fx 'PASS exact ordinary-only search before and after rebuild' "$output/stdout.txt" >/dev/null
-   "$runner" "$aici/storage/verify-fixture.grease" "$output" "$revision" "$(sha256sum "$runner" | cut -d ' ' -f 1)" "$expected_tree" ;;
+   grep -Fx 'PASS exact ordinary-only search before and after rebuild' "$output/stdout.txt" >/dev/null || {
+     printf 'missing reconstructed search observation\n' >&2; exit 2
+   }
+   "$runner" "$aici/storage/verify-fixture.grease" "$output" "$revision" "$(sha256sum "$runner" | cut -d ' ' -f 1)" "$expected_tree"
+   test -f "$output/attempt.sha256" && test ! -L "$output/attempt.sha256" || exit 2
+   if ! attempt_record | cmp -s - "$output/attempt.sha256"; then
+     printf 'wrong storage attempt\n' >&2
+     exit 2
+   fi
+   printf 'PASS current storage attempt and rebuilt search\n' ;;
  *) printf 'usage: storage-source-stage {execute|verify}\n' >&2; exit 2 ;;
 esac
