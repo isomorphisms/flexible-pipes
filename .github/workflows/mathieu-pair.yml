@@ -1,0 +1,19 @@
+name: Mathieu historical receipt controls
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: dilapidated-shed/ithon
+          ref: d6e83969f82512e920fb17b44326cb54f31d015c
+          path: .ithon-fixtures
+          persist-credentials: false
+      - run: .ithon-fixtures/ithon tasks/mathieu/pair.pi --self-test
