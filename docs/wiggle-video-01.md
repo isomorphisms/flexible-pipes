@@ -186,3 +186,18 @@ No new Mathieu video PR was created. The shared replacement and preserved
 provenance allow the redundant [isomorphisms/mathieu PR #2, “Validate Mathieu
 replay and assemble MP4 through shared Kitchen”](https://github.com/isomorphisms/mathieu/pull/2)
 to be retired after publication and exact-head verification of this route.
+
+### M24 event order
+
+For the 540-frame rosette assignment, the independent phase decodes frames
+150, 194, 339, 359, 432 and 539 from the finished candidate. It compares
+the two ring colors at all 24 sites to the images of the five selected
+points and their octad under the fixed ATLAS actions. The calculation does
+not read the application's checkpoint coordinates or event trace.
+
+In a local host check the pinned native sources and adapter were built
+with GCC after translating the assignment glyph. Both 1280 × 720 H.264
+test files contained 540 frames and were padded to 380000 bytes with a
+free box. The normal order passed. Exchanging a and b with the same
+layout schedule failed at frame 339, position 1. This checks decoded
+marks separately from full Kitchen production and the registered run.

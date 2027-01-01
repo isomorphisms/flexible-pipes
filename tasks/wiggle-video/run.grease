@@ -40,6 +40,12 @@ case "$phase" in
         "$compiler" -fno-link-libatomic -std=c17 -O2 -Wall -Wextra -Werror -pedantic \
             "$aici/src/aici_video.c" -lm -o "$output/aici-video"
         "$ithon" "$aici/wiggle/verify.pi" "$context" "$inputs" "$output"
+        var frames = "$(awk -F '\t' '$1 == "frames" { print $2 }' "$inputs/mathieu/manifest.tsv")"
+        case "$frames" in
+            540) "$ithon" "$code/rosette.pi" "$output/mathieu/movie.candidate.mp4" ;;
+            420) echo 'short Mathieu timeline has no rosette holds' ;;
+            *) echo 'unknown Mathieu film length' >&2; exit 2 ;;
+        esac
         ;;
     adversarial)
         "$ithon" "$aici/wiggle/test-mutants.pi" "$context" "$inputs" "$output"
