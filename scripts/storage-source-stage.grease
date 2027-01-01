@@ -1,25 +1,66 @@
 #!/usr/bin/env grease
-set -eu
+set -eu -o pipefail
 runner=${GREASE:?verified Grease runtime required}
 kitchen=${STORAGE_KITCHEN_ROOT:?explicit Kitchen checkout required}
 aici=${STORAGE_AICI_ROOT:?explicit AICI checkout required}
 revision=${STORAGE_IB_REVISION:?exact IB commit required}
+ib=${STORAGE_IB_ROOT:?explicit IB checkout required}
 output=${STORAGE_RECEIPT_DIR:?explicit unused receipt directory required}
-for path in "$runner" "$kitchen" "$aici" "$output"; do
+for path in "$ib" "$runner" "$kitchen" "$aici" "$output"; do
  case $path in /*) ;; *) printf 'storage stage needs absolute host inputs\n' >&2; exit 2 ;; esac
 done
 test "$(git -C "$kitchen" rev-parse HEAD)" = "${STORAGE_KITCHEN_REVISION:?exact Kitchen commit required}"
 test "$(git -C "$aici" rev-parse HEAD)" = "${STORAGE_AICI_REVISION:?exact AICI commit required}"
-test "$(git -C "$kitchen" remote get-url origin)" = https://github.com/isomorphisms/kitchen.git
-test "$(git -C "$aici" remote get-url origin)" = https://github.com/isomorphisms/ai-ci.git
-for file in tasks/storage-source-fixtures/1.grease; do
- test "$(git -C "$kitchen" rev-parse "HEAD:$file")" = "$(git -C "$kitchen" hash-object "$kitchen/$file")"
+# actions/checkout records the canonical HTTPS spelling without the .git suffix.
+case $(git -C "$kitchen" remote get-url origin) in
+ https://github.com/isomorphisms/kitchen.git|https://github.com/isomorphisms/kitchen) ;;
+ *) printf 'unexpected Kitchen origin\n' >&2; exit 2 ;;
+esac
+case $(git -C "$aici" remote get-url origin) in
+ https://github.com/isomorphisms/ai-ci.git|https://github.com/isomorphisms/ai-ci) ;;
+ *) printf 'unexpected ai-ci origin\n' >&2; exit 2 ;;
+esac
+case $(git -C "$ib" remote get-url origin) in
+ https://github.com/isomorphisms/ib.git|https://github.com/isomorphisms/ib) ;;
+ *) exit 2 ;;
+esac
+test "$(git -C "$ib" rev-parse HEAD)" = "$revision"
+expected_tree=$(git -C "$ib" rev-parse "$revision^{tree}")
+for file in tasks/storage-source-fixtures/2.grease; do
+ test -f "$kitchen/$file" && test ! -L "$kitchen/$file" || exit 2
+ expected=$(git -C "$kitchen" rev-parse "HEAD:$file")
+ actual=$(git -C "$kitchen" hash-object --no-filters "$kitchen/$file")
+ test "$expected" = "$actual"
 done
 for file in storage/verify-fixture.grease; do
- test "$(git -C "$aici" rev-parse "HEAD:$file")" = "$(git -C "$aici" hash-object "$aici/$file")"
+ test -f "$aici/$file" && test ! -L "$aici/$file" || exit 2
+ expected=$(git -C "$aici" rev-parse "HEAD:$file")
+ actual=$(git -C "$aici" hash-object --no-filters "$aici/$file")
+ test "$expected" = "$actual"
 done
+# Each registered execution owns a fresh, absolute directory. Bind the two
+# stages without claiming that a deterministic search must change its bytes.
+attempt_record() {
+ test -d "$output" && test ! -L "$output" || return 2
+ identity=$(stat -c '%d:%i' -- "$output") || return 2
+ digest=$(sha256sum < "$output/receipt.tsv") || return 2
+ printf '%s\000%s\000%s\000%s\000' "$output" "$identity" "$expected_tree" "${digest%% *}" | sha256sum | cut -d " " -f 1
+}
 case ${1:-} in
- execute) "$runner" "$kitchen/tasks/storage-source-fixtures/1.grease" ;;
- verify) "$runner" "$aici/storage/verify-fixture.grease" "$output" "$revision" "$(sha256sum "$runner" | cut -d ' ' -f 1)" ;;
+ execute)
+   umask 077
+   "$runner" "$kitchen/tasks/storage-source-fixtures/2.grease"
+   attempt_record > "$output/attempt.sha256" ;;
+ verify)
+   grep -Fx 'PASS exact ordinary-only search before and after rebuild' "$output/stdout.txt" >/dev/null || {
+     printf 'missing reconstructed search observation\n' >&2; exit 2
+   }
+   "$runner" "$aici/storage/verify-fixture.grease" "$output" "$revision" "$(sha256sum "$runner" | cut -d ' ' -f 1)" "$expected_tree"
+   test -f "$output/attempt.sha256" && test ! -L "$output/attempt.sha256" || exit 2
+   if ! attempt_record | cmp -s - "$output/attempt.sha256"; then
+     printf 'wrong storage attempt\n' >&2
+     exit 2
+   fi
+   printf 'PASS current storage attempt and rebuilt search\n' ;;
  *) printf 'usage: storage-source-stage {execute|verify}\n' >&2; exit 2 ;;
 esac
