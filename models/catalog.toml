@@ -27,3 +27,13 @@ revision = "step143000"
 role = "research-control"
 interface = "completion"
 notes = "Second large Pythia point for scale comparisons; final training checkpoint."
+
+# Host selectors are separate from downloadable Hugging Face revisions.
+# For future requests only. The historical BME trial inherited its model.
+[hosted.bme-codex]
+provider = "OpenAI"
+interface = "codex"
+model = "gpt-6.3-astra"
+reasoning_effort = "medium"
+fallback = false
+immutable_revision = "UNKNOWN"

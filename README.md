@@ -64,6 +64,10 @@ docs/pipeline-contract.md execution and receipt contract
 .gitignore                model caches and run scratch
 ```
 
+[Biomedical engineering advice](docs/bme-advice.md) replays a fictional
+student's questions and the responses archived by Gym. The hosted model
+selector for new requests lives separately from the downloadable weights.
+
 ## Model bootstrap
 
 The fetcher needs Python 3.11+, Git, and the Hugging Face `hf` CLI for downloads.

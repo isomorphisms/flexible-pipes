@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "bme-advice",
+  "parameters": {
+    "transcript": {
+      "required": true,
+      "pattern": "^/[^\\n]+$"
+    }
+  },
+  "required_stages": [
+    "replay",
+    "prepare"
+  ],
+  "stages": [
+    {
+      "kind": "command",
+      "name": "replay",
+      "argv": [
+        "python3",
+        "scripts/bme_advice.py",
+        "replay",
+        "{{transcript}}"
+      ],
+      "cwd": "."
+    },
+    {
+      "kind": "command",
+      "name": "prepare",
+      "argv": [
+        "python3",
+        "scripts/bme_advice.py",
+        "prepare",
+        "{{transcript}}"
+      ],
+      "cwd": "."
+    }
+  ]
+}
