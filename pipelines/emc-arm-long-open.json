@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "name": "emc-arm-long-open",
+  "description": "Bounded host replay for FP 228. Stop at the 23 original words and rejection controls. No instruction execution or worker dispatch.",
+  "required_stages": [
+    "source-pins",
+    "corrected-assignment",
+    "pinned-evidence",
+    "check-source",
+    "verifier-controls"
+  ],
+  "stages": [
+    {
+      "name": "source-pins",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "ithon/ithon",
+        "tasks/emc-arm-long/pins.pi"
+      ]
+    },
+    {
+      "name": "corrected-assignment",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "cat",
+        "tasks/emc-arm-long/assignment.md"
+      ]
+    },
+    {
+      "name": "pinned-evidence",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "tasks/emc-arm-long/inputs.sha256"
+      ]
+    },
+    {
+      "name": "check-source",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "git",
+        "-C",
+        "producer",
+        "diff",
+        "--exit-code",
+        "HEAD",
+        "--"
+      ]
+    },
+    {
+      "name": "verifier-controls",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "node",
+        "observer/english-major-c/verify-a32-23.mjs",
+        "--self-test"
+      ]
+    }
+  ]
+}

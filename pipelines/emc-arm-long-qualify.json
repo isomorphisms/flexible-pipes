@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "name": "emc-arm-long-qualify",
+  "description": "Bounded host replay for FP 228. Stop at the 23 original words and rejection controls. No instruction execution or worker dispatch.",
+  "required_stages": [
+    "source-pins",
+    "corrected-assignment",
+    "pinned-evidence",
+    "check-source",
+    "verifier-controls",
+    "producer-tests",
+    "independent-qr-words",
+    "offset-controls"
+  ],
+  "stages": [
+    {
+      "name": "source-pins",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "ithon/ithon",
+        "tasks/emc-arm-long/pins.pi"
+      ]
+    },
+    {
+      "name": "corrected-assignment",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "cat",
+        "tasks/emc-arm-long/assignment.md"
+      ]
+    },
+    {
+      "name": "pinned-evidence",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "sha256sum",
+        "-c",
+        "tasks/emc-arm-long/inputs.sha256"
+      ]
+    },
+    {
+      "name": "check-source",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "git",
+        "-C",
+        "producer",
+        "diff",
+        "--exit-code",
+        "HEAD",
+        "--"
+      ]
+    },
+    {
+      "name": "verifier-controls",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "node",
+        "observer/english-major-c/verify-a32-23.mjs",
+        "--self-test"
+      ]
+    },
+    {
+      "name": "producer-tests",
+      "kind": "command",
+      "cwd": "producer",
+      "argv": [
+        "env",
+        "A32_BINARY=./build/exec/english-a32",
+        "EXPECTED_SOURCE_SHA=cd98fa8d360941c4c9e1e660605477f0b651b564",
+        "node",
+        "--test",
+        "research/a32-typed/test-a32.mjs"
+      ]
+    },
+    {
+      "name": "independent-qr-words",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "env",
+        "EXPECTED_SOURCE_SHA=cd98fa8d360941c4c9e1e660605477f0b651b564",
+        "node",
+        "observer/english-major-c/verify-a32-23.mjs",
+        "producer/build/exec/english-a32",
+        "producer/experiments/qr-entry/ARM entry before its first call.english",
+        "producer/examples/r-lm-native-armv7-a32/dqrls.armv7-a32.disasm.txt",
+        "producer"
+      ]
+    },
+    {
+      "name": "offset-controls",
+      "kind": "command",
+      "cwd": ".",
+      "argv": [
+        "ithon/ithon",
+        "tasks/emc-arm-long/word-check.pi",
+        "producer/build/exec/english-a32",
+        "producer/experiments/qr-entry/ARM entry before its first call.english",
+        "producer/examples/r-lm-native-armv7-a32/dqrls.armv7-a32.disasm.txt"
+      ]
+    }
+  ]
+}
