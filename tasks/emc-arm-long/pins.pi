@@ -1,0 +1,15 @@
+from builtins import ValueError
+import subprocess
+
+
+def verify(directory ∈ str, expected ∈ str) → None:
+    actual ∈ str ← subprocess.check_output(["git","-C",directory,"rev-parse","HEAD"],text=True).strip()
+    if actual != expected:
+        raise ValueError("incorrect checkout " + directory)
+    print(directory, actual)
+
+
+verify("producer", "cd98fa8d360941c4c9e1e660605477f0b651b564")
+verify("observer", "4c9e0939e48f439fba316aaa55ee4ae11f9545b8")
+verify("ithon", "d6e83969f82512e920fb17b44326cb54f31d015c")
+verify("producer/.idric-host", "2734ac5a86610eddfab73b1644d72b4ac85a65ee")

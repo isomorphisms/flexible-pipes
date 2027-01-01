@@ -1,0 +1,55 @@
+name: English A32 bounded host replay
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: dilapidated-shed/English-major-C
+          ref: cd98fa8d360941c4c9e1e660605477f0b651b564
+          path: producer
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: isomorphisms/ai-ci
+          ref: 4c9e0939e48f439fba316aaa55ee4ae11f9545b8
+          path: observer
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: dilapidated-shed/ithon
+          ref: d6e83969f82512e920fb17b44326cb54f31d015c
+          path: ithon
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: isomorphisms/Idric
+          ref: 2734ac5a86610eddfab73b1644d72b4ac85a65ee
+          path: producer/.idric-host
+          persist-credentials: false
+      - name: Check the corrected input and independent evidence
+        run: python3 scripts/run-pipeline-legacy.py emc-arm-long-open --runs-root "$RUNNER_TEMP/emc"
+      - name: Bootstrap the original compiler and build the 23-sentence producer
+        working-directory: producer
+        run: |
+          .idric-host/edric bootstrap
+          .idric-host/edric test --only idris2/basic/edric001
+          export PATH="$GITHUB_WORKSPACE/producer/.idric-host/.tools/bin:$PATH"
+          export IDRIS2_PREFIX="$GITHUB_WORKSPACE/producer/.idric-host/_/build/env"
+          .idric-host/build/exec/idris2 --build english-a32.ipkg
+      - name: Execute both checks and reject a corrupted word at every offset
+        run: python3 scripts/run-pipeline-legacy.py emc-arm-long-qualify --runs-root "$RUNNER_TEMP/emc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: emc-a32-23-host-receipts
+          path: ${{ runner.temp }}/emc
+          if-no-files-found: error
