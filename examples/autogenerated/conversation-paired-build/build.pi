@@ -1,0 +1,181 @@
+"""Pair the owned API 21 producer with the two qualified ICK stages."""
+import argparse
+import csv
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+from builtins import ValueError, list, len, int, bytes, range
+
+
+def digest(path ∈ object) → str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def pin(path ∈ object, expected ∈ str, reason ∈ str) → None:
+    if digest(path) != expected:
+        raise ValueError(reason)
+
+
+def require_inputs(source ∈ object, targets ∈ object, ndk ∈ object) → None:
+    pin(source, "1168462dada8ede6236c22b1cffcb2ea74166524e108ecfab4a157b01c0ea497", "SOURCE_BYTES")
+    pin(source.with_name("Makefile"), "534f20a43e139ffa36fb861d34916dced4b4db632f38f5a9c32e773407098d6d", "PRODUCER_BYTES")
+    pin(targets, "da36737ce477c70f3a557b3beaa6602f138b0fdb2d11bbc364d905a442e30bde", "TARGET_MATRIX")
+    properties ∈ str ← ndk.joinpath("source.properties").read_text()
+    versions ∈ list[str] ← re.findall(r"(?m)^\s*Pkg\.Revision\s*=\s*(\S+)\s*$", properties)
+    if versions != ["29.0.14206865"]:
+        raise ValueError("NDK_REVISION")
+
+
+def run(argv ∈ list[str], log ∈ object) → str:
+    # Do not inherit make variables that can redirect the checked producer.
+    environment ∈ dict[str, str] ← {"PATH": "/usr/bin:/bin", "LC_ALL": "C"}
+    result ∈ object ← subprocess.run(argv, capture_output=True, text=True, env=environment, timeout=180)
+    command ∈ str ← json.dumps(argv)
+    stdout ∈ str ← result.stdout
+    stderr ∈ str ← result.stderr
+    log.write_text(command + "\n" + stdout + stderr)
+    code ∈ int ← result.returncode
+    if code != 0:
+        raise ValueError("STAGE_FAILED " + str(log.name))
+    return result.stdout
+
+
+def check_manifest(manifest ∈ object, paths ∈ list[object]) → None:
+    lines ∈ list[str] ← manifest.read_text().splitlines()
+    if len(lines) != len(paths):
+        raise ValueError("QUALIFICATION_FILES")
+    for index in range(len(paths)):
+        path ∈ object ← paths[index]
+        if lines[index] != digest(path) + "  " + str(path):
+            raise ValueError("QUALIFICATION_DIGEST")
+
+
+def check_driver(driver ∈ object, qualification ∈ object, abi ∈ str, triple ∈ str, ndk ∈ object, logs ∈ object) → None:
+    with qualification.joinpath("receipt.tsv").open(newline="") as stream:
+        fields ∈ dict[str, str] ← {}
+        records ∈ list[list[str]] ← list(csv.reader(stream, delimiter="\t"))
+        for row in records:
+            if len(row) != 2 or row[0] in fields:
+                raise ValueError("INVALID_QUALIFICATION")
+            fields[row[0]] ← row[1]
+    expected ∈ dict[str, str] ← {"abi": abi, "observed_target": triple, "c_frontend": "ick", "source": "c61e448251744a2f40ad743ebef1a027bdcd2f9d", "gcc_reference": "6294f1d9e7536e5ffcde09d1528c918d63abfef5", "assembler": "ndk", "linker": "ndk", "glyph_and_bionic_compile_link": "PASS", "strict_api25_rejection": "PASS", "api": "26"}
+    keys ∈ list[str] ← list(expected.keys())
+    for key in keys:
+        if str(fields.get(key, "")) != expected[key]:
+            raise ValueError("QUALIFICATION_" + key)
+    compiler ∈ object ← qualification.joinpath("compiler.sha256")
+    pairs ∈ list[str] ← compiler.read_text().splitlines()
+    if len(pairs) != 2 or pairs[0] != digest(driver) + "  " + str(driver):
+        raise ValueError("DRIVER_DIGEST")
+    observed ∈ str ← run([str(driver), "-dumpmachine"], logs.joinpath("machine.txt")).strip()
+    if observed != triple:
+        raise ValueError("ICK_TARGET")
+    frontend ∈ str ← run([str(driver), "-print-prog-name=cc1"], logs.joinpath("frontend.txt")).strip()
+    if frontend[:1] != "/":
+        raise ValueError("FRONTEND_PATH")
+    check_manifest(compiler, [driver, Path(frontend)])
+    bin_dir ∈ object ← ndk.joinpath("toolchains/llvm/prebuilt/linux-x86_64/bin")
+    check_manifest(qualification.joinpath("ndk.sha256"), [ndk.joinpath("source.properties"), bin_dir.joinpath("clang"), bin_dir.joinpath("llvm-readelf")])
+
+
+def check_elf(raw ∈ bytes, report ∈ str, abi ∈ str) → None:
+    # Validate the ELF bytes independently of the inspection command's exit.
+    layout ∈ tuple[int, int, str, str, str] ← (1, 40, "ELF32", "ARM", "/system/bin/linker")
+    if abi == "arm64-v8a":
+        layout ← (2, 183, "ELF64", "AArch64", "/system/bin/linker64")
+    elif abi != "armeabi-v7a":
+        raise ValueError("ABI")
+    machine ∈ int ← int.from_bytes(raw[18:20], "little")
+    if len(raw) < 64 or raw[:4] != b"\x7fELF" or raw[4] != layout[0] or raw[5:7] != b"\x01\x01" or raw[16:18] != b"\x03\x00" or machine != layout[1]:
+        raise ValueError("ELF_IDENTITY")
+    classes ∈ list[str] ← re.findall(r"(?m)^\s*Class:\s*(\S+)", report)
+    machines ∈ list[str] ← re.findall(r"(?m)^\s*Machine:\s*(\S+)", report)
+    if classes != [layout[2]] or machines != [layout[3]]:
+        raise ValueError("ELF_MACHINE")
+    loaders ∈ list[str] ← re.findall(r"Requesting program interpreter:\s*([^\]]+)\]", report)
+    expected_loader ∈ bytes ← (layout[4] + "\0").encode()
+    offset ∈ int ← raw.find(expected_loader)
+    if loaders != [layout[4]] or offset < 0:
+        raise ValueError("ELF_INTERPRETER")
+    if re.search(r"R_[A-Z0-9_]+_COPY\b", report) or not re.search(r"FLAGS_1.*\bPIE\b", report):
+        raise ValueError("PIE_RELOCATIONS")
+
+
+def check_pair_member(raw ∈ bytes, report ∈ str, abi ∈ str) → None:
+    check_elf(raw, report, abi)
+    other ∈ str ← "arm64-v8a" if abi == "armeabi-v7a" else "armeabi-v7a"
+    try:
+        check_elf(raw, report, other)
+    except ValueError as failure:
+        if str(failure) == "ELF_IDENTITY":
+            return
+        raise ValueError("WRONG_SWAP_DIAGNOSTIC")
+    raise ValueError("SWAPPED_TARGET_ACCEPTED")
+
+
+def build(args ∈ object) → None:
+    paths ∈ list[str] ← [args.source, args.targets, args.ndk, args.ick_a1, args.ick_c67, args.qualification_a1, args.qualification_c67, args.output]
+    for path in paths:
+        if not re.fullmatch(r"/[a-zA-Z0-9_./+@-]+", path):
+            raise ValueError("ABSOLUTE_BUILD_PATH")
+    source ∈ object ← Path(args.source)
+    targets ∈ object ← Path(args.targets)
+    ndk ∈ object ← Path(args.ndk)
+    output ∈ object ← Path(args.output)
+    pin(Path(__file__).with_name("SOURCE.tsv"), "212213395ef925c5ce5b8ae782ea16c15120a65ca66aeba79c0d1891eea477a0", "PINS")
+    if str(source.name) != "infer.c":
+        raise ValueError("SOURCE_PATH")
+    require_inputs(source, targets, ndk)
+    with targets.open(newline="") as stream:
+        rows ∈ list[dict[str, str]] ← list(csv.DictReader(stream, delimiter="\t"))
+    if len(rows) != 2 or rows[0]["device"] != "MIRO_A1" or rows[1]["device"] != "MIRO_C67":
+        raise ValueError("TARGET_ORDER")
+    output.mkdir(parents=True, exist_ok=False)
+    snapshot ∈ object ← output.joinpath("inputs")
+    snapshot.mkdir()
+    shutil.copyfile(source, snapshot.joinpath("infer.c"))
+    shutil.copyfile(source.with_name("Makefile"), snapshot.joinpath("Makefile"))
+    require_inputs(snapshot.joinpath("infer.c"), targets, ndk)
+    built ∈ list[dict[str, Any]] ← []
+    for row in rows:
+        device ∈ str ← row["device"]
+        abi ∈ str ← row["abi"]
+        driver ∈ object ← Path(args.ick_a1)
+        qualification ∈ object ← Path(args.qualification_a1)
+        triple ∈ str ← "arm-linux-gnueabi"
+        if device == "MIRO_C67":
+            driver ← Path(args.ick_c67)
+            qualification ← Path(args.qualification_c67)
+            triple ← "aarch64-linux-gnu"
+        logs ∈ object ← output.joinpath(device)
+        logs.mkdir()
+        check_driver(driver, qualification, abi, triple, ndk, logs)
+        run(["make", "-f", str(snapshot.joinpath("Makefile")), "android", "TARGET=" + device, "BUILD=" + str(output), "ICK=" + str(driver), "NDK=" + str(ndk)], logs.joinpath("make.txt"))
+        artifact ∈ object ← logs.joinpath("infer")
+        readelf ∈ object ← ndk.joinpath("toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf")
+        report ∈ str ← run([str(readelf), "-h", "-l", "-d", "-r", str(artifact)], logs.joinpath("inspect.txt"))
+        check_pair_member(artifact.read_bytes(), report, abi)
+        check_driver(driver, qualification, abi, triple, ndk, logs)
+        require_inputs(snapshot.joinpath("infer.c"), targets, ndk)
+        final ∈ object ← output.joinpath("infer-" + device)
+        shutil.copyfile(artifact, final)
+        final.chmod(0o755)
+        pin(final, digest(artifact), "COPY")
+        built.append({"device": device, "abi": abi, "api": row["api"], "ick_target": triple, "compile_route": "ICK assembly", "link_route": "NDK", "artifact": final.name, "sha256": digest(final), "post_strip_bytes": final.stat().st_size, "pre_strip_bytes": logs.joinpath("infer.debug").stat().st_size, "driver_sha256": digest(driver), "compiler_manifest_sha256": digest(qualification.joinpath("compiler.sha256")), "ndk_manifest_sha256": digest(qualification.joinpath("ndk.sha256")), "physical_runtime": "NOT_RUN"})
+    if str(built[0]["sha256"]) == str(built[1]["sha256"]):
+        raise ValueError("IDENTICAL_PAIR")
+    receipt ∈ dict[str, Any] ← {"acceptance": "CROSS_BUILD_ONLY", "exchanged_abi_labels": "BOTH_REJECTED_ELF_IDENTITY", "producer_sha256": digest(__file__), "source_sha256": digest(snapshot.joinpath("infer.c")), "targets_sha256": digest(targets), "makefile_sha256": digest(snapshot.joinpath("Makefile")), "pins": Path(__file__).with_name("SOURCE.tsv").read_text(), "targets": built}
+    encoded ∈ str ← json.dumps(receipt, indent=2)
+    output.joinpath("build.json").write_text(encoded + "\n")
+    output.joinpath("COMPLETE.txt").write_text("paired-cross-build=PASS\nphysical-A1=NOT_RUN\nphysical-C67=NOT_RUN\n")
+
+
+if __name__ == "__main__":
+    parser ∈ object ← argparse.ArgumentParser()
+    for name in ("source", "targets", "ndk", "ick-a1", "ick-c67", "qualification-a1", "qualification-c67", "output"):
+        parser.add_argument("--" + name, required=True)
+    build(parser.parse_args())
