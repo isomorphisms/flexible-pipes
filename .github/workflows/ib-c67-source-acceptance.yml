@@ -64,6 +64,30 @@ jobs:
           persist-credentials: false
       - id: ick
         uses: isomorphisms/ai-ci/ick-host@015cc7901ae0b3ad262b476f24e129b53c56db95
+      - name: Bind the qualified compiler before exercising the input guard
+        env:
+          ICK: ${{ steps.ick.outputs.compiler }}
+        run: echo "QUALIFIED_ICK_SHA256=$(sha256sum "$ICK" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
+      - name: Reject modified source, another checkout revision and compiler drift before compilation
+        env:
+          ICK: ${{ steps.ick.outputs.compiler }}
+        run: |
+          set -eu
+          guard=tasks/ib-c67-source-acceptance/check-pins.sh
+          sh "$guard"
+          input=.deps/icu/native/transport.c
+          printf '\n/* altered bytes at same revision */\n' >> "$input"
+          if sh "$guard" 2> "$RUNNER_TEMP/refusal"; then exit 1; fi
+          grep -Fx 'changed input: icu/native/transport.c' "$RUNNER_TEMP/refusal"
+          git -C .deps/icu restore --worktree -- native/transport.c
+          original=$(git -C .deps/icu rev-parse HEAD)
+          git -C .deps/icu -c user.name=fixture -c user.email=ci@example.invalid commit --allow-empty -m 'local pin control'
+          if sh "$guard" 2> "$RUNNER_TEMP/refusal"; then exit 1; fi
+          grep -F 'wrong source icu:' "$RUNNER_TEMP/refusal"
+          git -C .deps/icu checkout --detach "$original"
+          if QUALIFIED_ICK_SHA256=invalid sh "$guard" 2> "$RUNNER_TEMP/refusal"; then exit 1; fi
+          grep -Fx 'wrong ICK executable' "$RUNNER_TEMP/refusal"
+          sh "$guard"
       - name: Execute checked FP stage and independently observed Ike receipt
         env:
           ICK: ${{ steps.ick.outputs.compiler }}
