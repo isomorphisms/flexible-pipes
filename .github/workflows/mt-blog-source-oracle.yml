@@ -1,0 +1,68 @@
+name: Mock Theta blog source and oracle
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/mt-blog-source-oracle.yml"
+      - "assets/mock-theta-blog/**"
+      - "oracle/mock-theta-blog.c"
+      - "pipelines/mt-blog-source-oracle.json"
+      - "scripts/run-pipeline-legacy.py"
+      - "tasks/mock-theta/recover.grease"
+      - "tasks/mock-theta/STAR-MT-BLOG-01.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-oracle:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out exact Flexible Pipes source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Check out exact Mock Theta candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphismes/mock-theta
+          ref: 7ca1571429f457c3a32d5d6436906a0c6ba16a7c
+          path: source
+          persist-credentials: false
+
+      - name: Check out exact AI-CI policy
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: isomorphisms/ai-ci
+          ref: 2843a804fea1bbc4e3e40b6c236064bb1d41f316
+          path: oracle-policy
+          persist-credentials: false
+
+      - id: grease
+        uses: isomorphisms/ai-ci/grease-fixtures@4af22ecd368f3af81594a49f8231b4ba0822e018
+      - name: Recover canonical source bytes
+        env:
+          GREASE: ${{ steps.grease.outputs.executable }}
+        run: '"$GREASE" tasks/mock-theta/recover.grease'
+
+      - name: Qualify pinned host ICK
+        id: host-ick
+        uses: isomorphisms/ai-ci/ick-host@ba3ff90023b09e525313793554edecf2141ff95b
+
+      - name: Run checked Flexible Pipes stages
+        env:
+          ICK_HOST_CC: ${{ steps.host-ick.outputs.compiler }}
+        run: python3 scripts/run-pipeline-legacy.py mt-blog-source-oracle --param "compiler=$ICK_HOST_CC"
+
+      - name: Retain source, oracle, render, and stage receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mt-blog-source-oracle-${{ github.run_id }}
+          path: |
+            .flexible-pipes/runs/
+            build/mt-blog/*.tsv
+            build/mt-blog/*.ppm
+          if-no-files-found: error
